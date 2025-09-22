@@ -30,71 +30,8 @@ export type Student = {
 };
 
 export const initialStudents: Student[] = [
-  {
-    id: 'S001',
-    firstName: 'Sam',
-    lastName: 'Wilson',
-    email: 'student@educentral.com',
-    dateOfBirth: '2008-05-12',
-    grade: 10,
-    status: 'Active',
-    parentName: 'Sarah Wilson',
-    parentContact: '555-0101',
-    avatar: 'https://picsum.photos/seed/user3/100/100',
-    grades: { Math: 'A', Science: 'B', History: 'A-', English: 'B+' },
-  },
-  {
-    id: 'S002',
-    firstName: 'Maria',
-    lastName: 'Garcia',
-    email: 'maria.g@example.com',
-    dateOfBirth: '2009-02-20',
-    grade: 9,
-    status: 'Active',
-    parentName: 'Carlos Garcia',
-    parentContact: '555-0102',
-    avatar: 'https://picsum.photos/seed/student2/100/100',
-    grades: { Math: 'B', Science: 'C', History: 'B', English: 'A' },
-  },
-  {
-    id: 'S003',
-    firstName: 'David',
-    lastName: 'Smith',
-    email: 'david.s@example.com',
-    dateOfBirth: '2007-11-30',
-    grade: 11,
-    status: 'Active',
-    parentName: 'John Smith',
-    parentContact: '555-0103',
-    avatar: 'https://picsum.photos/seed/student3/100/100',
-    grades: { Math: 'C', Science: 'D', History: 'C', English: 'B' },
-  },
-  {
-    id: 'S004',
-    firstName: 'Aisha',
-    lastName: 'Khan',
-    email: 'aisha.k@example.com',
-    dateOfBirth: '2008-09-15',
-    grade: 10,
-    status: 'Active',
-    parentName: 'Fatima Khan',
-    parentContact: '555-0104',
-    avatar: 'https://picsum.photos/seed/student4/100/100',
-    grades: { Math: 'A', Science: 'A', History: 'A', English: 'A' },
-  },
-  {
-    id: 'S005',
-    firstName: 'Ken',
-    lastName: 'Watanabe',
-    email: 'ken.w@example.com',
-    dateOfBirth: '2006-07-22',
-    grade: 12,
-    status: 'Active',
-    parentName: 'Yuki Watanabe',
-    parentContact: '555-0105',
-    avatar: 'https://picsum.photos/seed/student5/100/100',
-    grades: { Math: 'F', Science: 'C', History: 'B', English: 'D' },
-  },
+  // This data is now fetched from Firestore.
+  // Keeping this here for reference, but it's no longer used.
 ];
 
 export const subjects = ['Math', 'Science', 'History', 'English', 'Art', 'Physical Education'];

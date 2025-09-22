@@ -47,13 +47,21 @@ export default function AddStudentPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof addStudentSchema>) {
-    addStudent(values);
-    toast({
-        title: "Student Added",
-        description: `${values.firstName} ${values.lastName} has been successfully enrolled.`,
-    })
-    router.push("/students");
+  async function onSubmit(values: z.infer<typeof addStudentSchema>) {
+    try {
+        await addStudent(values);
+        toast({
+            title: "Student Added",
+            description: `${values.firstName} ${values.lastName} has been successfully enrolled.`,
+        })
+        router.push("/students");
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to add student. Please try again.",
+        })
+    }
   }
 
   return (
@@ -200,7 +208,9 @@ export default function AddStudentPage() {
                     <Button type="button" variant="outline" onClick={() => router.back()}>
                         Cancel
                     </Button>
-                    <Button type="submit">Add Student</Button>
+                    <Button type="submit" disabled={form.formState.isSubmitting}>
+                        {form.formState.isSubmitting ? "Adding..." : "Add Student"}
+                    </Button>
                 </div>
                 </form>
             </Form>

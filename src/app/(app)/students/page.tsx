@@ -10,9 +10,10 @@ import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StudentsPage() {
-  const { students } = useStudents();
+  const { students, loading } = useStudents();
 
   return (
     <div>
@@ -41,7 +42,16 @@ export default function StudentsPage() {
                     <CardDescription>Search, filter, and manage all student records.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <DataTable columns={columns} data={students} />
+                    {loading ? (
+                        <div className="space-y-4">
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-10 w-full" />
+                        </div>
+                    ) : (
+                        <DataTable columns={columns} data={students} />
+                    )}
                 </CardContent>
             </Card>
         </TabsContent>
