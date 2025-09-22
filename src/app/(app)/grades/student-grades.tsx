@@ -3,11 +3,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/context/auth-context";
-import { students, subjects } from "@/lib/placeholder-data";
+import { subjects } from "@/lib/placeholder-data";
 import { GradeGuidanceButton } from "./grade-guidance-button";
+import { useStudents } from "@/context/student-context";
 
 export function StudentGrades() {
   const { user } = useAuth();
+  const { students } = useStudents();
   const student = students.find(s => s.email === user?.email);
 
   if (!student) {

@@ -1,4 +1,7 @@
-import { students } from "@/lib/placeholder-data";
+
+"use client";
+
+import { useStudents } from "@/context/student-context";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { PageHeader } from "@/components/page-header";
@@ -9,6 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function StudentsPage() {
+  const { students } = useStudents();
+
   return (
     <div>
       <PageHeader

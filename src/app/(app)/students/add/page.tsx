@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -10,13 +11,14 @@ import { format } from "date-fns";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { useStudents } from "@/context/student-context";
 
 const addStudentSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
@@ -31,6 +33,7 @@ const addStudentSchema = z.object({
 export default function AddStudentPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { addStudent } = useStudents();
 
   const form = useForm<z.infer<typeof addStudentSchema>>({
     resolver: zodResolver(addStudentSchema),
@@ -45,7 +48,7 @@ export default function AddStudentPage() {
   });
 
   function onSubmit(values: z.infer<typeof addStudentSchema>) {
-    console.log(values);
+    addStudent(values);
     toast({
         title: "Student Added",
         description: `${values.firstName} ${values.lastName} has been successfully enrolled.`,

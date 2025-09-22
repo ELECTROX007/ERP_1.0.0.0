@@ -1,3 +1,4 @@
+
 export type User = {
   id: string;
   name: string;
@@ -28,7 +29,7 @@ export type Student = {
   };
 };
 
-export const students: Student[] = [
+export const initialStudents: Student[] = [
   {
     id: 'S001',
     firstName: 'Sam',

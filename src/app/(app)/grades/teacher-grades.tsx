@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { students, subjects } from "@/lib/placeholder-data";
+import { subjects } from "@/lib/placeholder-data";
 import {
   Select,
   SelectContent,
@@ -15,8 +15,10 @@ import { Input } from "@/components/ui/input";
 import { GradeGuidanceButton } from "./grade-guidance-button";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useStudents } from "@/context/student-context";
 
 export function TeacherGrades() {
+  const { students } = useStudents();
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [studentGrades, setStudentGrades] = useState<Record<string, string>>({});
   const { toast } = useToast();
