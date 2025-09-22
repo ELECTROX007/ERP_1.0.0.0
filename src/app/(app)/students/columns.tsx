@@ -15,11 +15,16 @@ import {
 import { Student } from "@/lib/placeholder-data"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { cn } from "@/lib/utils"
 
 export const columns: ColumnDef<Student>[] = [
   {
+    accessorKey: "id",
+    header: "Adm No.",
+  },
+  {
     accessorKey: "name",
-    header: "Name",
+    header: "Student Name",
     cell: ({ row }) => {
       const student = row.original;
       const name = `${student.firstName} ${student.lastName}`;
@@ -33,22 +38,27 @@ export const columns: ColumnDef<Student>[] = [
 
       return (
         <div className="flex items-center gap-3">
-          <Avatar>
+          <Avatar className="h-8 w-8">
             <AvatarImage src={student.avatar} alt={name} />
             <AvatarFallback>{getInitials(name)}</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
-            <span className="font-medium">{name}</span>
-            <span className="text-sm text-muted-foreground">{student.email}</span>
-          </div>
+          <span className="font-medium">{name}</span>
         </div>
       );
     },
   },
   {
     accessorKey: "grade",
-    header: "Grade",
+    header: "Class",
     cell: ({ row }) => <div className="text-center">{row.getValue("grade")}</div>,
+  },
+  {
+    accessorKey: "parentName",
+    header: "Parent's Name",
+  },
+  {
+    accessorKey: "parentContact",
+    header: "Phone"
   },
   {
     accessorKey: "status",
@@ -56,7 +66,6 @@ export const columns: ColumnDef<Student>[] = [
     cell: ({ row }) => {
         const status = row.getValue("status") as string;
         const variant = status === 'Active' ? 'default' : status === 'Graduated' ? 'secondary' : 'destructive';
-        // The default variant has a dark background. Let's use outline for Active to make it less prominent.
         const finalVariant = variant === 'default' ? 'outline' : variant;
         const badgeClass = status === 'Active' ? 'border-green-500 text-green-700' : '';
 
@@ -64,11 +73,8 @@ export const columns: ColumnDef<Student>[] = [
     }
   },
   {
-    accessorKey: "parentContact",
-    header: "Parent Contact"
-  },
-  {
     id: "actions",
+    header: "Actions",
     cell: ({ row }) => {
       const student = row.original
 
@@ -82,12 +88,6 @@ export const columns: ColumnDef<Student>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(student.id)}
-            >
-              Copy student ID
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem>View details</DropdownMenuItem>
             <DropdownMenuItem>Edit student</DropdownMenuItem>
             <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete student</DropdownMenuItem>
