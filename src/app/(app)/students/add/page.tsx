@@ -130,16 +130,20 @@ export default function AddStudentPage() {
   }
 
   const handleAutofill = (data: any) => {
-    // We need to handle each field carefully, especially dates
     const formData = { ...form.getValues() };
+    
     for (const key in data) {
       if (key === 'dateOfBirth' && data.dateOfBirth) {
-        (formData as any)[key] = new Date(data.dateOfBirth);
+        form.setValue(key, new Date(data.dateOfBirth));
+      } else if (key === 'grade' && data.grade) {
+        form.setValue(key, Number(data.grade));
+      } else if (key === 'gender' && data.gender) {
+        form.setValue(key, data.gender);
       } else if (data[key] !== undefined && data[key] !== null) {
-        (formData as any)[key] = data[key];
+        form.setValue(key as keyof AddStudentFormValues, data[key]);
       }
     }
-    form.reset(formData);
+
     toast({
       title: "Form Autofilled",
       description: "The student details have been filled in. Please review and complete the form.",
@@ -167,8 +171,8 @@ export default function AddStudentPage() {
                           <FormField control={form.control} name="lastName" render={({ field }) => ( <FormItem><FormLabel>Last Name</FormLabel><FormControl><Input placeholder="Doe" {...field} /></FormControl><FormMessage /></FormItem> )} />
                           <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="john.doe@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
                           <FormField control={form.control} name="dateOfBirth" render={({ field }) => ( <FormItem className="flex flex-col pt-2"><FormLabel>Date of Birth</FormLabel><Popover><PopoverTrigger asChild><FormControl><Button variant={"outline"} className={cn( "w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground" )}>{field.value ? (format(field.value, "PPP")) : (<span>Pick a date</span>)}<CalendarIcon className="ml-auto h-4 w-4 opacity-50" /></Button></FormControl></PopoverTrigger><PopoverContent className="w-auto p-0" align="start"><Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date() || date < new Date("1950-01-01")} initialFocus /></PopoverContent></Popover><FormMessage /></FormItem> )} />
-                          <FormField control={form.control} name="grade" render={({ field }) => ( <FormItem><FormLabel>Grade</FormLabel><Select onValueChange={(value) => field.onChange(parseInt(value))} defaultValue={String(field.value)}><FormControl><SelectTrigger><SelectValue placeholder="Select a grade" /></SelectTrigger></FormControl><SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(grade => ( <SelectItem key={grade} value={String(grade)}>Grade {grade}</SelectItem> ))}</SelectContent></Select><FormMessage /></FormItem> )} />
-                          <FormField control={form.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
+                          <FormField control={form.control} name="grade" render={({ field }) => ( <FormItem><FormLabel>Grade</FormLabel><Select onValueChange={(value) => field.onChange(parseInt(value))} value={String(field.value ?? '')}><FormControl><SelectTrigger><SelectValue placeholder="Select a grade" /></SelectTrigger></FormControl><SelectContent>{Array.from({length: 12}, (_, i) => i + 1).map(grade => ( <SelectItem key={grade} value={String(grade)}>Grade {grade}</SelectItem> ))}</SelectContent></Select><FormMessage /></FormItem> )} />
+                          <FormField control={form.control} name="gender" render={({ field }) => ( <FormItem><FormLabel>Gender</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl><SelectContent><SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
                           <FormField control={form.control} name="nationality" render={({ field }) => ( <FormItem><FormLabel>Nationality</FormLabel><FormControl><Input placeholder="e.g. Indian" {...field} /></FormControl><FormMessage /></FormItem> )} />
                         </div>
                       </AccordionContent>

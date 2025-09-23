@@ -59,6 +59,8 @@ export async function autofillStudentForm(input: AutofillStudentFormInput): Prom
       - If a value for a field is not present in the description, you should omit the field from the output.
       - Pay close attention to the data types and formats, especially for dates (YYYY-MM-DD).
       - Be as accurate as possible. Do not invent information.
+      - For grade, extract only the number (e.g., from 'Grade 8', extract 8).
+      - For gender, provide one of the following values: 'Male', 'Female', or 'Other'.
 
       Student Description:
       {{{description}}}
