@@ -4,13 +4,14 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { Student } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/firestore";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 
 interface StudentContextType {
   students: Student[];
   addStudent: (student: NewStudentData) => Promise<void>;
+  deleteStudent: (id: string) => Promise<void>;
   loading: boolean;
 }
 
@@ -42,21 +43,38 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const addStudent = async (studentData: NewStudentData) => {
-    const newStudentData = {
-      ...studentData,
-      dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
-      avatar: `https://picsum.photos/seed/student${students.length + 1}/100/100`,
-      status: 'Active',
-      grades: {},
-      createdAt: serverTimestamp(),
-    };
-    await addDoc(collection(db, "students"), newStudentData);
-    // Refresh student list to show the new student
-    await fetchStudents();
+    try {
+      const newStudentData = {
+        ...studentData,
+        dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
+        avatar: `https://picsum.photos/seed/student${students.length + 1}/100/100`,
+        status: 'Active',
+        grades: {},
+        createdAt: serverTimestamp(),
+      };
+      const docRef = await addDoc(collection(db, "students"), newStudentData);
+      const newStudent = { id: docRef.id, ...newStudentData } as Student;
+      setStudents(prevStudents => [...prevStudents, newStudent]);
+    } catch (error) {
+      console.error("Error adding student:", error);
+      throw error;
+    }
   };
 
+  const deleteStudent = async (id: string) => {
+    try {
+        const studentDoc = doc(db, "students", id);
+        await deleteDoc(studentDoc);
+        setStudents(prevStudents => prevStudents.filter(student => student.id !== id));
+    } catch (error) {
+        console.error("Error deleting student:", error);
+        throw error;
+    }
+  };
+
+
   return (
-    <StudentContext.Provider value={{ students, addStudent, loading }}>
+    <StudentContext.Provider value={{ students, addStudent, deleteStudent, loading }}>
       {children}
     </StudentContext.Provider>
   );

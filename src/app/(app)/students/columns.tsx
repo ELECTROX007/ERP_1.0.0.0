@@ -2,6 +2,18 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
+import Link from "next/link";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,11 +28,79 @@ import { Student } from "@/lib/placeholder-data"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
+import { useStudents } from "@/context/student-context";
+import { useToast } from "@/hooks/use-toast";
+
+const StudentActions = ({ student }: { student: Student }) => {
+    const { deleteStudent } = useStudents();
+    const { toast } = useToast();
+
+    const handleDelete = async () => {
+        try {
+            await deleteStudent(student.id);
+            toast({
+                title: "Student Deleted",
+                description: `${student.firstName} ${student.lastName} has been removed from the system.`,
+            });
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to delete student.",
+            });
+            console.error("Error deleting student:", error);
+        }
+    };
+
+    return (
+        <AlertDialog>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                    <Link href={`/students/add`}>View details</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href={`/students/add`}>Edit student</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <AlertDialogTrigger asChild>
+                    <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                        Delete student
+                    </DropdownMenuItem>
+                </AlertDialogTrigger>
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the student record for {student.firstName} {student.lastName} from the database.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                        Delete
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+};
+
 
 export const columns: ColumnDef<Student>[] = [
   {
     accessorKey: "id",
     header: "Adm No.",
+    cell: ({ row }) => <div className="truncate w-24">{row.getValue("id")}</div>,
   },
   {
     accessorKey: "name",
@@ -53,11 +133,11 @@ export const columns: ColumnDef<Student>[] = [
     cell: ({ row }) => <div className="text-center">{row.getValue("grade")}</div>,
   },
   {
-    accessorKey: "parentName",
+    accessorKey: "fatherName",
     header: "Parent's Name",
   },
   {
-    accessorKey: "parentContact",
+    accessorKey: "fatherContact",
     header: "Phone"
   },
   {
@@ -75,25 +155,6 @@ export const columns: ColumnDef<Student>[] = [
   {
     id: "actions",
     header: "Actions",
-    cell: ({ row }) => {
-      const student = row.original
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem>View details</DropdownMenuItem>
-            <DropdownMenuItem>Edit student</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete student</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
+    cell: ({ row }) => <StudentActions student={row.original} />,
   },
 ]
