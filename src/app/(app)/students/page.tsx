@@ -11,6 +11,7 @@ import { PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdmissionManagement } from "./admission-management";
 
 export default function StudentsPage() {
   const { students, loading } = useStudents();
@@ -55,15 +56,8 @@ export default function StudentsPage() {
                 </CardContent>
             </Card>
         </TabsContent>
-        <TabsContent value="admission">
-          <Card>
-            <CardHeader>
-              <CardTitle>Admission Management</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Admission management features are coming soon.</p>
-            </CardContent>
-          </Card>
+        <TabsContent value="admission" className="mt-6">
+          <AdmissionManagement />
         </TabsContent>
         <TabsContent value="lifecycle">
           <Card>

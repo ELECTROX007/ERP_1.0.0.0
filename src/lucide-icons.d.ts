@@ -1,9 +1,10 @@
+
 // lucide-icons.d.ts
 declare module 'lucide-react' {
     import {SVGProps} from 'react';
 
     // Find the list of all icons here: https://lucide.dev/icons/
-    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left';
+    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left' | 'user-check' | 'user-clock' | 'user-cog';
 
     export type LucideIcon = (props: SVGProps<SVGSVGElement> & {
         size?: number;
@@ -52,5 +53,8 @@ declare module 'lucide-react' {
     export const Download: LucideIcon;
     export const Sparkles: LucideIcon;
     export const PanelLeft: LucideIcon;
+    export const UserCheck: LucideIcon;
+    export const UserClock: LucideIcon;
+    export const UserCog: LucideIcon;
     // Add other icons as needed...
 }
