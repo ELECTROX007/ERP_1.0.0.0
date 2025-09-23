@@ -12,11 +12,12 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+export type AutofillStudentFormInput = z.infer<typeof AutofillStudentFormInputSchema>;
 const AutofillStudentFormInputSchema = z.object({
     description: z.string().describe("A natural language description of a new student to be enrolled."),
 });
-export type AutofillStudentFormInput = z.infer<typeof AutofillStudentFormInputSchema>;
 
+export type AutofillStudentFormOutput = z.infer<typeof AutofillStudentFormOutputSchema>;
 const AutofillStudentFormOutputSchema = z.object({
   firstName: z.string().min(2, "First name is required.").optional(),
   lastName: z.string().min(2, "Last name is required.").optional(),
@@ -25,8 +26,8 @@ const AutofillStudentFormOutputSchema = z.object({
   grade: z.coerce.number().min(1).max(12).optional(),
   gender: z.string().min(1, "Gender is required.").optional(),
   nationality: z.string().min(1, "Nationality is required.").optional(),
-  passportPhotoUrl: z.string().url().optional().or(z.literal('')),
-  birthCertificateUrl: z.string().url().optional().or(z.literal('')),
+  passportPhotoUrl: z.string().url().optional(),
+  birthCertificateUrl: z.string().url().optional(),
   bloodGroup: z.string().optional(),
   allergies: z.string().optional(),
   medicalConditions: z.string().optional(),
@@ -46,7 +47,6 @@ const AutofillStudentFormOutputSchema = z.object({
   previousSchoolGrade: z.string().optional(),
   notes: z.string().optional(),
 });
-export type AutofillStudentFormOutput = z.infer<typeof AutofillStudentFormOutputSchema>;
 
 
 export async function autofillStudentForm(input: AutofillStudentFormInput): Promise<AutofillStudentFormOutput> {
