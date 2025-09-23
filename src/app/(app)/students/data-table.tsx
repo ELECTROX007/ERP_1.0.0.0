@@ -9,6 +9,7 @@ import {
   SortingState,
   getSortedRowModel,
   getPaginationRowModel,
+  ColumnFiltersState,
 } from "@tanstack/react-table"
 import * as React from "react"
 import {
@@ -41,6 +42,9 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = React.useState('')
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  )
 
   const table = useReactTable({
     data,
@@ -49,58 +53,61 @@ export function DataTable<TData, TValue>({
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
       sorting,
       globalFilter,
+      columnFilters,
     },
   })
 
   return (
     <div>
-        <div className="flex items-center gap-4 py-4">
+        <div className="flex flex-wrap items-center gap-4 py-4">
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                    placeholder="Search..."
+                    placeholder="Search all columns..."
                     value={globalFilter ?? ''}
                     onChange={e => setGlobalFilter(e.target.value)}
                     className="max-w-sm pl-10"
                 />
             </div>
-            <Select>
+            <Select
+              value={(table.getColumn("grade")?.getFilterValue() as string) ?? ""}
+              onValueChange={(value) =>
+                table.getColumn("grade")?.setFilterValue(value === 'all' ? '' : value)
+              }
+            >
                 <SelectTrigger className="w-[180px]">
                     <SelectValue placeholder="Filter by Class" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="9">Grade 9</SelectItem>
-                    <SelectItem value="10">Grade 10</SelectItem>
-                    <SelectItem value="11">Grade 11</SelectItem>
-                    <SelectItem value="12">Grade 12</SelectItem>
+                    <SelectItem value="all">All Classes</SelectItem>
+                    {Array.from({length: 12}, (_, i) => i + 1).map(grade => (
+                        <SelectItem key={grade} value={String(grade)}>Grade {grade}</SelectItem>
+                    ))}
                 </SelectContent>
             </Select>
-            <Select>
-                <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by Section" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="a">Section A</SelectItem>
-                    <SelectItem value="b">Section B</SelectItem>
-                    <SelectItem value="c">Section C</SelectItem>
-                </SelectContent>
-            </Select>
-             <Select>
+            
+             <Select
+                value={(table.getColumn("status")?.getFilterValue() as string) ?? ""}
+                onValueChange={(value) =>
+                    table.getColumn("status")?.setFilterValue(value === 'all' ? '' : value)
+                }
+             >
                 <SelectTrigger className="w-[180px]">
                     <SelectValue placeholder="Filter by Status" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                    <SelectItem value="graduated">Graduated</SelectItem>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="Active">Active</SelectItem>
+                    <SelectItem value="Inactive">Inactive</SelectItem>
+                    <SelectItem value="Graduated">Graduated</SelectItem>
                 </SelectContent>
             </Select>
-            <Button variant="outline">Apply Filters</Button>
         </div>
         <div className="rounded-md border">
         <Table>
@@ -139,7 +146,7 @@ export function DataTable<TData, TValue>({
             ) : (
                 <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                    No students found.
+                    No students found matching your filters.
                 </TableCell>
                 </TableRow>
             )}

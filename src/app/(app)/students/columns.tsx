@@ -1,6 +1,6 @@
 "use client"
 
-import { ColumnDef } from "@tanstack/react-table"
+import { ColumnDef, FilterFn, Row, SortDirection } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 import Link from "next/link";
 import {
@@ -30,6 +30,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 import { useStudents } from "@/context/student-context";
 import { useToast } from "@/hooks/use-toast";
+import { ArrowUpDown } from "lucide-react";
+
 
 const StudentActions = ({ student }: { student: Student }) => {
     const { deleteStudent } = useStudents();
@@ -95,6 +97,48 @@ const StudentActions = ({ student }: { student: Student }) => {
     );
 };
 
+const gradeFilter: FilterFn<Student> = (row: Row<Student>, columnId: string, value: any, addMeta: (meta: any) => void) => {
+    const grade = row.original.grade;
+    return grade.toString() === value;
+};
+
+const DataTableColumnHeader = ({
+  column,
+  title,
+  className,
+}: {
+  column: any;
+  title: string;
+  className?: string;
+}) => {
+  if (!column.getCanSort()) {
+    return <div className={cn(className)}>{title}</div>;
+  }
+
+  const sortIcon = (direction: false | SortDirection) => {
+    if (!direction) {
+      return <ArrowUpDown className="ml-2 h-4 w-4" />;
+    }
+    return direction === "desc" ? (
+      <ArrowUpDown className="ml-2 h-4 w-4" /> // Replace with specific down icon if desired
+    ) : (
+      <ArrowUpDown className="ml-2 h-4 w-4" /> // Replace with specific up icon if desired
+    );
+  };
+
+  return (
+    <div className={cn("flex items-center space-x-2", className)}>
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        <span>{title}</span>
+        {sortIcon(column.getIsSorted())}
+      </Button>
+    </div>
+  );
+};
+
 
 export const columns: ColumnDef<Student>[] = [
   {
@@ -103,8 +147,8 @@ export const columns: ColumnDef<Student>[] = [
     cell: ({ row }) => <div className="truncate w-24">{row.getValue("id")}</div>,
   },
   {
-    accessorKey: "name",
-    header: "Student Name",
+    accessorKey: "firstName",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Student Name" />,
     cell: ({ row }) => {
       const student = row.original;
       const name = `${student.firstName} ${student.lastName}`;
@@ -131,6 +175,7 @@ export const columns: ColumnDef<Student>[] = [
     accessorKey: "grade",
     header: "Class",
     cell: ({ row }) => <div className="text-center">{row.getValue("grade")}</div>,
+    filterFn: gradeFilter,
   },
   {
     accessorKey: "fatherName",
@@ -154,7 +199,7 @@ export const columns: ColumnDef<Student>[] = [
   },
   {
     id: "actions",
-    header: "Actions",
-    cell: ({ row }) => <StudentActions student={row.original} />,
+    header: () => <div className="text-right">Actions</div>,
+    cell: ({ row }) => <div className="flex justify-end"><StudentActions student={row.original} /></div>,
   },
 ]
