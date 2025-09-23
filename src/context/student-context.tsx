@@ -4,13 +4,16 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { Student } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc } from "firebase/firestore";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
+type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
+
 
 interface StudentContextType {
   students: Student[];
   addStudent: (student: NewStudentData) => Promise<void>;
+  updateStudent: (id: string, student: UpdateStudentData) => Promise<void>;
   deleteStudent: (id: string) => Promise<void>;
   loading: boolean;
 }
@@ -53,11 +56,33 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         createdAt: serverTimestamp(),
       };
       const docRef = await addDoc(collection(db, "students"), newStudentData);
+      // Optimistically update local state
+      // Note: `createdAt` will be a server timestamp object, not a JS Date. Firestore handles this.
       const newStudent = { id: docRef.id, ...newStudentData } as Student;
       setStudents(prevStudents => [...prevStudents, newStudent]);
     } catch (error) {
       console.error("Error adding student:", error);
       throw error;
+    }
+  };
+
+  const updateStudent = async (id: string, studentData: UpdateStudentData) => {
+    try {
+        const studentDoc = doc(db, "students", id);
+        const updatedData = { ...studentData };
+        if (studentData.dateOfBirth) {
+            updatedData.dateOfBirth = studentData.dateOfBirth.toISOString().split('T')[0];
+        }
+        await updateDoc(studentDoc, updatedData);
+        // Optimistically update local state
+        setStudents(prevStudents => 
+            prevStudents.map(student => 
+                student.id === id ? { ...student, ...updatedData } as Student : student
+            )
+        );
+    } catch (error) {
+        console.error("Error updating student:", error);
+        throw error;
     }
   };
 
@@ -74,7 +99,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
 
   return (
-    <StudentContext.Provider value={{ students, addStudent, deleteStudent, loading }}>
+    <StudentContext.Provider value={{ students, addStudent, updateStudent, deleteStudent, loading }}>
       {children}
     </StudentContext.Provider>
   );
@@ -87,5 +112,3 @@ export const useStudents = () => {
   }
   return context;
 };
-
-    
