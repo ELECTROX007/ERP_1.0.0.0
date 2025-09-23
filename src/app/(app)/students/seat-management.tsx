@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { seatManagementData } from "@/lib/placeholder-data";
-import { Users, UserCheck, UserClock, UserCog } from "lucide-react";
+import { Users, UserCheck, Clock, UserCog } from "lucide-react";
 
 export function SeatManagement() {
     const [selectedGrade, setSelectedGrade] = useState<number>(1);
@@ -59,7 +59,7 @@ export function SeatManagement() {
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                 <CardTitle className="text-sm font-medium">Waitlisted</CardTitle>
-                                <UserClock className="h-4 w-4 text-muted-foreground" />
+                                <Clock className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-bold">{gradeData.waitlisted}</div>
