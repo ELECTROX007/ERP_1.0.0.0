@@ -6,9 +6,11 @@ import { Student } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
 
+type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
+
 interface StudentContextType {
   students: Student[];
-  addStudent: (student: Omit<Student, 'id' | 'avatar' | 'status' | 'grades'> & { dateOfBirth: Date }) => Promise<void>;
+  addStudent: (student: NewStudentData) => Promise<void>;
   loading: boolean;
 }
 
@@ -20,21 +22,26 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchStudents = async () => {
     setLoading(true);
-    const studentsCollection = collection(db, "students");
-    const studentSnapshot = await getDocs(studentsCollection);
-    const studentList = studentSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-    } as Student));
-    setStudents(studentList);
-    setLoading(false);
+    try {
+        const studentsCollection = collection(db, "students");
+        const studentSnapshot = await getDocs(studentsCollection);
+        const studentList = studentSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        } as Student));
+        setStudents(studentList);
+    } catch (error) {
+        console.error("Error fetching students from Firestore:", error);
+    } finally {
+        setLoading(false);
+    }
   };
 
   useEffect(() => {
     fetchStudents();
   }, []);
 
-  const addStudent = async (studentData: Omit<Student, 'id' | 'avatar' | 'status' | 'grades'> & { dateOfBirth: Date }) => {
+  const addStudent = async (studentData: NewStudentData) => {
     const newStudentData = {
       ...studentData,
       dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
@@ -43,9 +50,9 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
       grades: {},
       createdAt: serverTimestamp(),
     };
-    const docRef = await addDoc(collection(db, "students"), newStudentData);
+    await addDoc(collection(db, "students"), newStudentData);
     // Refresh student list to show the new student
-    fetchStudents();
+    await fetchStudents();
   };
 
   return (
@@ -62,3 +69,5 @@ export const useStudents = () => {
   }
   return context;
 };
+
+    

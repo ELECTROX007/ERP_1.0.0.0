@@ -15,19 +15,56 @@ export const users: User[] = [
 
 export type Student = {
   id: string;
+  // Personal Details
   firstName: string;
   lastName: string;
   email: string;
   dateOfBirth: string;
+  gender: string;
+  nationality: string;
+  avatar: string;
+  passportPhotoUrl?: string;
+  birthCertificateUrl?: string;
+  
+  // Academic
   grade: number;
   status: 'Active' | 'Inactive' | 'Graduated';
-  parentName: string;
-  parentContact: string;
-  avatar: string;
+  
+  // Medical
+  bloodGroup?: string;
+  allergies?: string;
+  medicalConditions?: string;
+
+  // SEN
+  hasSEN?: boolean;
+  senDetails?: string;
+
+  // Family
+  fatherName: string;
+  fatherContact: string;
+  fatherOccupation?: string;
+  motherName: string;
+  motherContact: string;
+  motherOccupation?: string;
+  guardianName?: string;
+  guardianRelation?: string;
+  guardianContact?: string;
+
+  // Address
+  currentAddress: string;
+  permanentAddress?: string;
+
+  // Previous School
+  previousSchoolName?: string;
+  previousSchoolGrade?: string;
+
+  // Grades & Notes
   grades: {
     [subject: string]: string;
   };
+  notes?: string;
 };
+
 
 export const initialStudents: Student[] = [
   // This data is now fetched from Firestore.
@@ -53,3 +90,5 @@ export const timetable: TimetableEntry[] = [
   { time: '13:00 - 14:00', Monday: 'History (G11)', Tuesday: 'English (G10)', Wednesday: 'Science (G12)', Thursday: 'English (G10)', Friday: 'History (G11)' },
   { time: '14:00 - 15:00', Monday: 'PE (All)', Tuesday: 'Math (G9)', Wednesday: 'History (G12)', Thursday: 'Art (All)', Friday: 'English (G12)' },
 ];
+
+    
