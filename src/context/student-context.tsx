@@ -4,7 +4,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { Student } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
@@ -13,6 +13,7 @@ type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfB
 interface StudentContextType {
   students: Student[];
   addStudent: (student: NewStudentData) => Promise<void>;
+  bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
   updateStudent: (id: string, student: UpdateStudentData) => Promise<void>;
   deleteStudent: (id: string) => Promise<void>;
   loading: boolean;
@@ -50,19 +51,44 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
       const newStudentData = {
         ...studentData,
         dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
-        avatar: `https://picsum.photos/seed/student${students.length + 1}/100/100`,
+        avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
         status: 'Active',
         grades: {},
         createdAt: serverTimestamp(),
       };
       const docRef = await addDoc(collection(db, "students"), newStudentData);
-      // Optimistically update local state
-      // Note: `createdAt` will be a server timestamp object, not a JS Date. Firestore handles this.
       const newStudent = { id: docRef.id, ...newStudentData } as Student;
       setStudents(prevStudents => [...prevStudents, newStudent]);
     } catch (error) {
       console.error("Error adding student:", error);
       throw error;
+    }
+  };
+
+  const bulkAddStudents = async (studentData: NewStudentData[]) => {
+    const batch = writeBatch(db);
+    const studentsCollection = collection(db, "students");
+
+    studentData.forEach(student => {
+      const newStudentData = {
+        ...student,
+        dateOfBirth: student.dateOfBirth.toISOString().split('T')[0],
+        avatar: `https://picsum.photos/seed/student${Date.now()}${Math.random()}/100/100`,
+        status: 'Active',
+        grades: {},
+        createdAt: serverTimestamp(),
+      };
+      const docRef = doc(studentsCollection);
+      batch.set(docRef, newStudentData);
+    });
+
+    try {
+        await batch.commit();
+        // After successful commit, refetch all students to get the updated list
+        await fetchStudents();
+    } catch (error) {
+        console.error("Error adding students in bulk: ", error);
+        throw error;
     }
   };
 
@@ -99,7 +125,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
 
   return (
-    <StudentContext.Provider value={{ students, addStudent, updateStudent, deleteStudent, loading }}>
+    <StudentContext.Provider value={{ students, addStudent, bulkAddStudents, updateStudent, deleteStudent, loading }}>
       {children}
     </StudentContext.Provider>
   );

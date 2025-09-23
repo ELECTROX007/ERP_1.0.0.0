@@ -32,6 +32,8 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import * as XLSX from 'xlsx';
 import { Student } from "@/lib/placeholder-data"
+import { useStudents } from "@/context/student-context"
+import { useToast } from "@/hooks/use-toast"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -48,6 +50,8 @@ export function DataTable<TData, TValue>({
     []
   )
   const importInputRef = React.useRef<HTMLInputElement>(null);
+  const { bulkAddStudents } = useStudents();
+  const { toast } = useToast();
 
   const table = useReactTable({
     data,
@@ -71,21 +75,27 @@ export function DataTable<TData, TValue>({
         const original = row.original as Student;
         // Flatten the data for easier export
         return {
-            'Admission No': original.id,
-            'First Name': original.firstName,
-            'Last Name': original.lastName,
+            // 'Admission No': original.id, // We don't export the ID as it's auto-generated on import
+            'FirstName': original.firstName,
+            'LastName': original.lastName,
             'Email': original.email,
             'Grade': original.grade,
             'Status': original.status,
-            'Father Name': original.fatherName,
-            'Father Contact': original.fatherContact,
+            'FatherName': original.fatherName,
+            'FatherContact': original.fatherContact,
+            'MotherName': original.motherName,
+            'MotherContact': original.motherContact,
+            'CurrentAddress': original.currentAddress,
+            'Gender': original.gender,
+            'Nationality': original.nationality,
+            'DateOfBirth': original.dateOfBirth,
         };
     });
 
     const worksheet = XLSX.utils.json_to_sheet(tableData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
-    XLSX.writeFile(workbook, "student_data.xlsx");
+    XLSX.writeFile(workbook, "student_data_template.xlsx");
   };
 
   const handleImportClick = () => {
@@ -95,10 +105,48 @@ export function DataTable<TData, TValue>({
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-          // You can add file processing logic here
-          // For now, we will just log it
-          console.log("File selected for import:", file.name);
-          alert(`You've selected ${file.name}. The next step is to build the logic to process this file.`);
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+              try {
+                const data = event.target?.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+                const sheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[sheetName];
+                const json = XLSX.utils.sheet_to_json(worksheet) as any[];
+
+                // Map excel columns to student object keys
+                const newStudents = json.map(row => ({
+                    firstName: row.FirstName || 'N/A',
+                    lastName: row.LastName || 'N/A',
+                    email: row.Email || `temp${Date.now()}@example.com`,
+                    grade: parseInt(row.Grade) || 1,
+                    fatherName: row.FatherName || 'N/A',
+                    fatherContact: String(row.FatherContact) || '0000000000',
+                    motherName: row.MotherName || 'N/A',
+                    motherContact: String(row.MotherContact) || '0000000000',
+                    currentAddress: row.CurrentAddress || 'N/A',
+                    gender: row.Gender || 'Other',
+                    nationality: row.Nationality || 'N/A',
+                    dateOfBirth: new Date(row.DateOfBirth || '2010-01-01'),
+                }));
+                
+                await bulkAddStudents(newStudents);
+
+                toast({
+                    title: "Import Successful",
+                    description: `${newStudents.length} students have been added to the database.`,
+                })
+
+              } catch (error) {
+                console.error("Error importing students:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Import Failed",
+                    description: "There was an error processing your file. Please ensure it's in the correct format.",
+                })
+              }
+          };
+          reader.readAsBinaryString(file);
       }
       // Reset the input value to allow selecting the same file again
       e.target.value = '';
