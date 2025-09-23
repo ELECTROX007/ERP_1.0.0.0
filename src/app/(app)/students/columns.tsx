@@ -64,7 +64,7 @@ const StudentActions = ({ student }: { student: Student }) => {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                 <DropdownMenuItem asChild>
-                    <Link href={`/students/add`}>View details</Link>
+                    <Link href={`/students/${student.id}`}>View details</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                     <Link href={`/students/add`}>Edit student</Link>
