@@ -1,0 +1,56 @@
+// lucide-icons.d.ts
+declare module 'lucide-react' {
+    import {SVGProps} from 'react';
+
+    // Find the list of all icons here: https://lucide.dev/icons/
+    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left';
+
+    export type LucideIcon = (props: SVGProps<SVGSVGElement> & {
+        size?: number;
+        color?: string;
+        strokeWidth?: number;
+        absoluteStrokeWidth?: boolean;
+    }) => JSX.Element;
+
+    type Icon = {
+        [key in IconName]: LucideIcon;
+    };
+
+    export const Mail: LucideIcon;
+    export const Calendar: LucideIcon;
+    export const User: LucideIcon;
+    export const Settings: LucideIcon;
+    export const Search: LucideIcon;
+    export const Menu: LucideIcon;
+    export const X: LucideIcon;
+    export const ChevronLeft: LucideIcon;
+    export const ChevronRight: LucideIcon;
+    export const ChevronDown: LucideIcon;
+    export const ChevronUp: LucideIcon;
+    export const ArrowLeft: LucideIcon;
+    export const ArrowRight: LucideIcon;
+    export const Plus: LucideIcon;
+    export const Minus: LucideIcon;
+    export const Edit: LucideIcon;
+    export const Trash: LucideIcon;
+    export const Copy: LucideIcon;
+    export const LogOut: LucideIcon;
+    export const GraduationCap: LucideIcon;
+    export const BookOpen: LucideIcon;
+    export const Users: LucideIcon;
+    export const LayoutDashboard: LucideIcon;
+    export const BookOpenCheck: LucideIcon;
+    export const Activity: LucideIcon;
+    export const BarChart3: LucideIcon;
+    export const Clock: LucideIcon;
+    export const Wand2: LucideIcon;
+    export const PlusCircle: LucideIcon;
+    export const FileText: LucideIcon;
+    export const ArrowUpDown: LucideIcon;
+    export const MoreHorizontal: LucideIcon;
+    export const Upload: LucideIcon;
+    export const Download: LucideIcon;
+    export const Sparkles: LucideIcon;
+    export const PanelLeft: LucideIcon;
+    // Add other icons as needed...
+}

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 
 import { PageHeader } from "@/components/page-header";
@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useStudents } from "@/context/student-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
+import { AutofillStudentForm } from "./autofill-student-form";
 
 const addStudentSchema = z.object({
   // Student Details
@@ -70,12 +71,14 @@ const addStudentSchema = z.object({
   notes: z.string().optional(),
 });
 
+type AddStudentFormValues = z.infer<typeof addStudentSchema>;
+
 export default function AddStudentPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { addStudent } = useStudents();
 
-  const form = useForm<z.infer<typeof addStudentSchema>>({
+  const form = useForm<AddStudentFormValues>({
     resolver: zodResolver(addStudentSchema),
     defaultValues: {
         firstName: "",
@@ -108,7 +111,7 @@ export default function AddStudentPage() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof addStudentSchema>) {
+  async function onSubmit(values: AddStudentFormValues) {
     try {
         await addStudent(values);
         toast({
@@ -126,12 +129,31 @@ export default function AddStudentPage() {
     }
   }
 
+  const handleAutofill = (data: any) => {
+    // We need to handle each field carefully, especially dates
+    const formData = { ...form.getValues() };
+    for (const key in data) {
+      if (key === 'dateOfBirth' && data.dateOfBirth) {
+        (formData as any)[key] = new Date(data.dateOfBirth);
+      } else if (data[key] !== undefined && data[key] !== null) {
+        (formData as any)[key] = data[key];
+      }
+    }
+    form.reset(formData);
+    toast({
+      title: "Form Autofilled",
+      description: "The student details have been filled in. Please review and complete the form.",
+    });
+  };
+
   return (
     <div>
       <PageHeader
         title="Add New Student"
-        description="Fill out the form below to enroll a new student."
-      />
+        description="Fill out the form below or use AI to autofill from a description."
+      >
+        <AutofillStudentForm onDataExtracted={handleAutofill} />
+      </PageHeader>
       <Card>
         <CardContent className="p-6">
             <Form {...form}>
@@ -256,5 +278,3 @@ export default function AddStudentPage() {
     </div>
   );
 }
-
-    
