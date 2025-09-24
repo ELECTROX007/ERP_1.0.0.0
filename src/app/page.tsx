@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Bell, BookOpen, Calendar, GraduationCap, Users } from 'lucide-react';
 import { Logo } from '@/components/logo';
-import VantaBackground from '@/components/vanta-background';
 
 const features = [
   {
@@ -76,7 +75,13 @@ export default function Home() {
 
       <main className="flex-1">
         <section className="relative container py-20 text-center md:py-32">
-          <VantaBackground />
+          <Image
+            src="https://picsum.photos/seed/hero-bg/1200/800"
+            alt="Hero background"
+            fill
+            className="object-cover -z-10 opacity-20"
+            data-ai-hint="abstract modern"
+          />
           <div className="relative z-10">
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
               The Future of School Management
