@@ -12,7 +12,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table"
-import { collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 import {
@@ -24,10 +24,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import type { Applicant } from "@/lib/placeholder-data"
+import type { Applicant, Student } from "@/lib/placeholder-data"
 import { applicationColumns } from "./application-columns"
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStudents } from "@/context/student-context";
 
 
 export function ApplicationTrackingTable() {
@@ -35,6 +36,7 @@ export function ApplicationTrackingTable() {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [loading, setLoading] = React.useState(true);
   const { toast } = useToast();
+  const { addStudentToState } = useStudents();
 
   React.useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "applications"), (snapshot) => {
@@ -55,14 +57,22 @@ export function ApplicationTrackingTable() {
             if (applicant) {
                 // Create a new student record
                 const { id, submitted, ...studentData } = applicant;
-                const newStudent = {
+                const newStudentPayload = {
                     ...studentData,
                     status: 'Active',
                     grades: {},
                     avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
                     createdAt: serverTimestamp(),
                 };
-                await addDoc(collection(db, "students"), newStudent);
+                const studentDocRef = await addDoc(collection(db, "students"), newStudentPayload);
+                
+                // Fetch the newly created student to get the server timestamp resolved
+                const newStudentSnap = await getDoc(studentDocRef);
+                const newStudent = { id: newStudentSnap.id, ...newStudentSnap.data() } as Student;
+
+                // Update the local state in StudentProvider
+                addStudentToState(newStudent);
+
                 toast({
                     title: "Student Enrolled",
                     description: `${applicant.firstName} ${applicant.lastName} has been approved and added to the student directory.`,

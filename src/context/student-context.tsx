@@ -13,6 +13,7 @@ type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfB
 interface StudentContextType {
   students: Student[];
   addStudent: (student: NewStudentData) => Promise<void>;
+  addStudentToState: (student: Student) => void;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
   updateStudent: (id: string, student: UpdateStudentData) => Promise<void>;
   deleteStudent: (id: string) => Promise<void>;
@@ -46,6 +47,10 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
     fetchStudents();
   }, []);
 
+  const addStudentToState = (student: Student) => {
+    setStudents(prevStudents => [...prevStudents, student]);
+  };
+
   const addStudent = async (studentData: NewStudentData) => {
     try {
       const newStudentData = {
@@ -58,7 +63,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
       };
       const docRef = await addDoc(collection(db, "students"), newStudentData);
       const newStudent = { id: docRef.id, ...newStudentData } as Student;
-      setStudents(prevStudents => [...prevStudents, newStudent]);
+      addStudentToState(newStudent);
     } catch (error) {
       console.error("Error adding student:", error);
       throw error;
@@ -125,7 +130,7 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
 
   return (
-    <StudentContext.Provider value={{ students, addStudent, bulkAddStudents, updateStudent, deleteStudent, loading }}>
+    <StudentContext.Provider value={{ students, addStudent, addStudentToState, bulkAddStudents, updateStudent, deleteStudent, loading }}>
       {children}
     </StudentContext.Provider>
   );
