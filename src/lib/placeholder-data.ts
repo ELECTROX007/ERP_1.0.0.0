@@ -66,7 +66,7 @@ export type Student = {
 
   // Alumni
   graduationYear?: number;
-  alumniStatus?: 'Alumni Network Joined' | 'Profile Update Pending';
+  alumniStatus?: 'Alumni Network Joined' | 'Profile Update Pending' | 'Not Joined';
 };
 
 
@@ -143,7 +143,7 @@ export type LeaveRequest = {
     id: string;
     studentName: string;
     studentId: string;
-    class: number;
+    grade: number;
     dateFrom: string;
     dateTo: string;
     reason: string;
@@ -152,9 +152,10 @@ export type LeaveRequest = {
 
 export type TCRequest = {
     id: string;
-    studentName: string;
     studentId: string;
+    studentName: string;
     graduationYear: number;
+    reason: string;
     clearanceStatus: {
         fees: 'Cleared' | 'Pending';
         library: 'Cleared' | 'Pending';
