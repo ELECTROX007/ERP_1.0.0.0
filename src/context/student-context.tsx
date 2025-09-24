@@ -27,8 +27,7 @@ interface StudentContextType {
 
   handleLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
-  handleAlumniAction: (id: string, action: 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
-
+  
   loading: {
     students: boolean;
     applications: boolean;
@@ -183,29 +182,6 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const handleAlumniAction = async (id: string, action: 'delete' | 'add' | 'edit', payload?: any) => {
-    if (action === 'add') {
-        const newAlumnus = { 
-            ...payload, 
-            status: 'Graduated', 
-            createdAt: serverTimestamp(),
-            dateOfBirth: payload.dateOfBirth instanceof Date ? payload.dateOfBirth.toISOString().split('T')[0] : payload.dateOfBirth,
-        };
-        await addDoc(collection(db, "students"), newAlumnus);
-    } else {
-        const alumnusRef = doc(db, "students", id);
-        if (action === 'delete') {
-            await deleteDoc(alumnusRef);
-        } else if (action === 'edit') {
-            const updatePayload = {
-                ...payload,
-                dateOfBirth: payload.dateOfBirth instanceof Date ? payload.dateOfBirth.toISOString().split('T')[0] : payload.dateOfBirth,
-            }
-            await updateDoc(alumnusRef, updatePayload);
-        }
-    }
-  };
-
   const handleTCAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit', payload?: any) => {
     if (action === 'add') {
         const newRequest = {
@@ -242,7 +218,6 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         deleteApplication,
         handleLeaveAction,
         handleTCAction,
-        handleAlumniAction,
         loading 
     }}>
       {children}

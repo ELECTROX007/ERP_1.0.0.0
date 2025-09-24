@@ -10,7 +10,6 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeaveManagement } from "./leave/leave-management";
 import { TcManagement } from "./tc/tc-management";
-import { AlumniManagement } from "./alumni/alumni-management";
 
 export function StudentLifecycle() {
   return (
@@ -33,12 +32,6 @@ export function StudentLifecycle() {
                     <AccordionTrigger>Transfer Certificate (TC) Workflow</AccordionTrigger>
                     <AccordionContent className="p-1">
                         <TcManagement />
-                    </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-3">
-                    <AccordionTrigger>Alumni Management</AccordionTrigger>
-                    <AccordionContent className="p-1">
-                        <AlumniManagement />
                     </AccordionContent>
                 </AccordionItem>
             </Accordion>
