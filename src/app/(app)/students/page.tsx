@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdmissionManagement } from "./admission-management";
+import { StudentLifecycle } from "./student-lifecycle";
 
 export default function StudentsPage() {
   const { students, loading } = useStudents();
@@ -62,15 +63,8 @@ export default function StudentsPage() {
         <TabsContent value="admission" className="mt-6">
           <AdmissionManagement />
         </TabsContent>
-        <TabsContent value="lifecycle">
-          <Card>
-            <CardHeader>
-              <CardTitle>Student Lifecycle</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Student lifecycle management features are coming soon.</p>
-            </CardContent>
-          </Card>
+        <TabsContent value="lifecycle" className="mt-6">
+          <StudentLifecycle />
         </TabsContent>
       </Tabs>
     </div>

@@ -63,6 +63,10 @@ export type Student = {
     [subject: string]: string;
   };
   notes?: string;
+
+  // Alumni
+  graduationYear?: number;
+  alumniStatus?: 'Alumni Network Joined' | 'Profile Update Pending';
 };
 
 
@@ -133,4 +137,27 @@ export const seatManagementData: SeatManagement = {
     10: { totalCapacity: 70, seatsFilled: 65, waitlisted: 8, reservedSeats: 4 },
     11: { totalCapacity: 80, seatsFilled: 75, waitlisted: 15, reservedSeats: 5 },
     12: { totalCapacity: 80, seatsFilled: 78, waitlisted: 5, reservedSeats: 5 },
-}
+};
+
+export type LeaveRequest = {
+    id: string;
+    studentName: string;
+    studentId: string;
+    class: number;
+    dateFrom: string;
+    dateTo: string;
+    reason: string;
+    status: 'Pending Approval' | 'Approved' | 'Rejected';
+};
+
+export type TCRequest = {
+    id: string;
+    studentName: string;
+    studentId: string;
+    graduationYear: number;
+    clearanceStatus: {
+        fees: 'Cleared' | 'Pending';
+        library: 'Cleared' | 'Pending';
+        sports: 'Cleared' | 'Pending';
+    };
+};
