@@ -3,7 +3,6 @@
 
 import * as React from "react";
 import {
-  ColumnDef,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -13,7 +12,7 @@ import {
 } from "@tanstack/react-table";
 import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { TCRequest } from "@/lib/placeholder-data";
+import { Student, TCRequest } from "@/lib/placeholder-data";
 import { useToast } from "@/hooks/use-toast";
 import { tcColumns } from "./tc-columns";
 import {
@@ -30,12 +29,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, Upload } from "lucide-react";
 import * as XLSX from 'xlsx';
 import { TCFormDialog } from "./tc-form-dialog";
+import { useStudents } from "@/context/student-context";
+import { generateTCDocument } from "@/lib/tc-generator";
 
 export function TcManagement() {
   const [data, setData] = React.useState<TCRequest[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
+  const { students } = useStudents();
   const importInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
@@ -47,7 +49,18 @@ export function TcManagement() {
     return () => unsubscribe();
   }, []);
 
-  const handleAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit', payload?: any) => {
+  const handleAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => {
+    if (action === 'generate_tc') {
+        const tcRequest = data.find(req => req.id === id);
+        const student = students.find(s => s.id === tcRequest?.studentId);
+        if (tcRequest && student) {
+            generateTCDocument(student, tcRequest);
+        } else {
+            toast({ variant: "destructive", title: "Error", description: "Could not find student or TC request data." });
+        }
+        return;
+    }
+    
     try {
         if (action === 'add') {
             const newRequest = {
@@ -55,7 +68,8 @@ export function TcManagement() {
                 clearanceStatus: { fees: 'Pending', library: 'Pending', sports: 'Pending' },
                 createdAt: serverTimestamp()
             };
-            await addDoc(collection(db, "tcRequests"), newRequest);
+            const docRef = await addDoc(collection(db, "tcRequests"), newRequest);
+            setData(prev => [...prev, {id: docRef.id, ...newRequest} as TCRequest]);
             toast({ title: "Request Added", description: "The new TC request has been created." });
         } else {
             const requestRef = doc(db, "tcRequests", id);
@@ -125,7 +139,7 @@ export function TcManagement() {
     }
   };
 
-  const columns = React.useMemo(() => tcColumns(handleAction), []);
+  const columns = React.useMemo(() => tcColumns(handleAction), [data, students]);
 
   const table = useReactTable({
     data,

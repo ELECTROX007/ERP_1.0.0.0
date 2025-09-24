@@ -2,7 +2,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { TCRequest } from "@/lib/placeholder-data";
+import { TCRequest, Student } from "@/lib/placeholder-data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown, MoreHorizontal, Trash2 } from "lucide-react";
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TCFormDialog } from "./tc-form-dialog";
 
-type ActionHandler = (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'edit', payload?: any) => void;
+type ActionHandler = (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'edit' | 'generate_tc', payload?: any) => void;
 
 const ClearanceBadge = ({ status, department, handler, id }: { status: string, department: 'fees' | 'library' | 'sports', handler: ActionHandler, id: string }) => (
     <div className="flex items-center gap-2">
@@ -63,7 +63,9 @@ export const tcColumns = (handleAction: ActionHandler): ColumnDef<TCRequest>[] =
 
       return (
         <div className="text-right flex items-center justify-end gap-2">
-            <Button size="sm" disabled={!allCleared}>Generate TC</Button>
+            <Button size="sm" disabled={!allCleared} onClick={() => handleAction(request.id, 'generate_tc')}>
+                Generate TC
+            </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
