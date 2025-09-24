@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -74,7 +75,7 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="relative container py-20 text-center md:py-32">
+        <section className="relative py-20 text-center md:py-32 flex items-center justify-center">
           <Image
             src="https://picsum.photos/seed/hero-bg/1200/800"
             alt="Hero background"
@@ -82,7 +83,7 @@ export default function Home() {
             className="object-cover -z-10 opacity-20"
             data-ai-hint="abstract modern"
           />
-          <div className="relative z-10">
+          <div className="relative z-10 container">
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
               The Future of School Management
             </h1>
