@@ -117,7 +117,7 @@ export default function Home() {
                 src="https://picsum.photos/seed/vision/600/400"
                 alt="School vision"
                 fill
-                objectFit="cover"
+                className="object-cover"
                 data-ai-hint="school building"
               />
             </div>
@@ -158,7 +158,7 @@ export default function Home() {
                       src={announcement.image}
                       alt={announcement.title}
                       fill
-                      objectFit="cover"
+                      className="object-cover"
                       data-ai-hint={announcement.imageHint}
                     />
                   </div>
