@@ -11,9 +11,9 @@ declare global {
 }
 
 export default function VantaBackground() {
-  const { theme } = useTheme();
   const [vantaEffect, setVantaEffect] = React.useState<any>(null);
   const vantaRef = React.useRef(null);
+  const { resolvedTheme } = useTheme();
 
   React.useEffect(() => {
     if (window.VANTA && !vantaEffect) {
@@ -22,34 +22,31 @@ export default function VantaBackground() {
         mouseControls: true,
         touchControls: true,
         gyroControls: false,
-        minHeight: 200.00,
-        minWidth: 200.00,
-        scale: 1.00,
-        scaleMobile: 1.00,
+        minHeight: 200.0,
+        minWidth: 200.0,
+        scale: 1.0,
+        scaleMobile: 1.0,
         color: 0x2962ff,
+        backgroundColor: resolvedTheme === 'dark' ? 0x0 : 0xffffff,
         size: 0.8,
-        backgroundColor: 0xffffff, // Default light background
       });
       setVantaEffect(effect);
     }
-    
-    // Cleanup function to destroy the effect
+
     return () => {
       if (vantaEffect) {
         vantaEffect.destroy();
       }
     };
-  }, [vantaEffect]); // Only re-run if vantaEffect is not set
+  }, [vantaEffect]);
 
   React.useEffect(() => {
-    // Update background color when theme changes
     if (vantaEffect) {
-        const newBgColor = theme === 'dark' ? 0x0 : 0xffffff; // 0x0 is black
-        vantaEffect.setOptions({
-          backgroundColor: newBgColor,
-        });
+      vantaEffect.setOptions({
+        backgroundColor: resolvedTheme === 'dark' ? 0x0 : 0xffffff,
+      });
     }
-  }, [theme, vantaEffect]);
+  }, [resolvedTheme, vantaEffect]);
 
   return <div ref={vantaRef} className="absolute inset-0 -z-10 h-full w-full" />;
 }
