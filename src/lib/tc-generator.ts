@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } from "docx";
 import { saveAs } from "file-saver";
 import { Student, TCRequest } from "@/lib/placeholder-data";
