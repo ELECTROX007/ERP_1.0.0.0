@@ -49,15 +49,7 @@ export function TcManagement() {
 
   const handleAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit', payload?: any) => {
     try {
-        const requestRef = doc(db, "tcRequests", id);
-        if (action.startsWith('clear_')) {
-            const department = action.split('_')[1] as keyof TCRequest['clearanceStatus'];
-            await updateDoc(requestRef, { [`clearanceStatus.${department}`]: 'Cleared' });
-            toast({ title: "Clearance Updated", description: `The ${department} department has cleared the student.` });
-        } else if (action === 'delete') {
-            await deleteDoc(requestRef);
-            toast({ title: "Request Deleted", description: "The TC request has been removed." });
-        } else if (action === 'add') {
+        if (action === 'add') {
             const newRequest = {
                 ...payload,
                 clearanceStatus: { fees: 'Pending', library: 'Pending', sports: 'Pending' },
@@ -65,9 +57,19 @@ export function TcManagement() {
             };
             await addDoc(collection(db, "tcRequests"), newRequest);
             toast({ title: "Request Added", description: "The new TC request has been created." });
-        } else if (action === 'edit') {
-            await updateDoc(requestRef, payload);
-            toast({ title: "Request Updated", description: "The TC request has been successfully updated." });
+        } else {
+            const requestRef = doc(db, "tcRequests", id);
+            if (action.startsWith('clear_')) {
+                const department = action.split('_')[1] as keyof TCRequest['clearanceStatus'];
+                await updateDoc(requestRef, { [`clearanceStatus.${department}`]: 'Cleared' });
+                toast({ title: "Clearance Updated", description: `The ${department} department has cleared the student.` });
+            } else if (action === 'delete') {
+                await deleteDoc(requestRef);
+                toast({ title: "Request Deleted", description: "The TC request has been removed." });
+            } else if (action === 'edit') {
+                await updateDoc(requestRef, payload);
+                toast({ title: "Request Updated", description: "The TC request has been successfully updated." });
+            }
         }
     } catch (error) {
         console.error(`Error performing action ${action}:`, error);
