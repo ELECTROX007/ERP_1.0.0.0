@@ -93,19 +93,22 @@ export const timetable: TimetableEntry[] = [
 
 export type Applicant = {
     id: string;
-    name: string;
+    firstName: string;
+    lastName: string;
     grade: number;
-    submitted: string;
+    submitted: string; // Should be an ISO string
     status: 'Pending Review' | 'Approved' | 'Waitlisted' | 'Rejected';
+    [key: string]: any; // Allow other student properties
 };
 
+
 export const applicants: Applicant[] = [
-    { id: 'APP-001', name: 'Rohan Sharma', grade: 1, submitted: '2024-08-15', status: 'Approved' },
-    { id: 'APP-002', name: 'Priya Singh', grade: 5, submitted: '2024-08-14', status: 'Pending Review' },
-    { id: 'APP-003', name: 'Amit Patel', grade: 9, submitted: '2024-08-12', status: 'Waitlisted' },
-    { id: 'APP-004', name: 'Sneha Reddy', grade: 1, submitted: '2024-08-11', status: 'Rejected' },
-    { id: 'APP-005', name: 'Vikram Rao', grade: 11, submitted: '2024-08-10', status: 'Pending Review' },
-    { id: 'APP-006', name: 'Anika Desai', grade: 5, submitted: '2024-08-09', status: 'Approved' },
+    { id: 'APP-001', firstName: 'Rohan', lastName: 'Sharma', grade: 1, submitted: '2024-08-15', status: 'Approved' },
+    { id: 'APP-002', firstName: 'Priya', lastName: 'Singh', grade: 5, submitted: '2024-08-14', status: 'Pending Review' },
+    { id: 'APP-003', firstName: 'Amit', lastName: 'Patel', grade: 9, submitted: '2024-08-12', status: 'Waitlisted' },
+    { id: 'APP-004', firstName: 'Sneha', lastName: 'Reddy', grade: 1, submitted: '2024-08-11', status: 'Rejected' },
+    { id: 'APP-005', firstName: 'Vikram', lastName: 'Rao', grade: 11, submitted: '2024-08-10', status: 'Pending Review' },
+    { id: 'APP-006', firstName: 'Anika', lastName: 'Desai', grade: 5, submitted: '2024-08-09', status: 'Approved' },
 ];
 
 export type SeatManagement = {

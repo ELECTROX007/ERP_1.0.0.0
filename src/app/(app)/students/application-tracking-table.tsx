@@ -12,6 +12,8 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table"
+import { collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 import {
   Table,
@@ -22,16 +24,67 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { applicants as defaultData } from "@/lib/placeholder-data"
 import type { Applicant } from "@/lib/placeholder-data"
 import { applicationColumns } from "./application-columns"
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 export function ApplicationTrackingTable() {
-  const [data, setData] = React.useState(defaultData)
+  const [data, setData] = React.useState<Applicant[]>([])
   const [sorting, setSorting] = React.useState<SortingState>([])
+  const [loading, setLoading] = React.useState(true);
+  const { toast } = useToast();
 
-  const columns = React.useMemo(() => applicationColumns(data, setData), [data]);
+  React.useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "applications"), (snapshot) => {
+      const applicantsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Applicant));
+      setData(applicantsData);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleStatusUpdate = async (applicantId: string, status: Applicant['status']) => {
+    const applicantRef = doc(db, "applications", applicantId);
+    try {
+        await updateDoc(applicantRef, { status });
+
+        if (status === 'Approved') {
+            const applicant = data.find(app => app.id === applicantId);
+            if (applicant) {
+                // Create a new student record
+                const { id, submitted, ...studentData } = applicant;
+                const newStudent = {
+                    ...studentData,
+                    status: 'Active',
+                    grades: {},
+                    avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
+                    createdAt: serverTimestamp(),
+                };
+                await addDoc(collection(db, "students"), newStudent);
+                toast({
+                    title: "Student Enrolled",
+                    description: `${applicant.firstName} ${applicant.lastName} has been approved and added to the student directory.`,
+                });
+            }
+        } else {
+             toast({
+                title: "Status Updated",
+                description: `Applicant status has been changed to ${status}.`,
+            });
+        }
+    } catch (error) {
+        console.error("Error updating status or enrolling student: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "There was a problem updating the applicant's status.",
+        });
+    }
+  };
+
+  const columns = React.useMemo(() => applicationColumns(), []);
 
   const table = useReactTable({
     data,
@@ -45,21 +98,20 @@ export function ApplicationTrackingTable() {
       sorting,
     },
      meta: {
-      updateData: (rowIndex: number, columnId: string, value: unknown) => {
-        setData(old =>
-          old.map((row, index) => {
-            if (index === rowIndex) {
-              return {
-                ...old[rowIndex]!,
-                [columnId]: value,
-              }
-            }
-            return row
-          })
-        )
-      },
+      updateStatus: handleStatusUpdate,
     },
   })
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -106,7 +158,7 @@ export function ApplicationTrackingTable() {
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  No pending applications found.
                 </TableCell>
               </TableRow>
             )}
@@ -139,4 +191,3 @@ export function ApplicationTrackingTable() {
     </div>
   )
 }
-

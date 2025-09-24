@@ -62,9 +62,14 @@ export default function Home() {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <Logo />
-          <Button asChild>
-            <Link href="/login">Login</Link>
-          </Button>
+          <div className="flex items-center gap-4">
+            <Button asChild>
+                <Link href="/apply">Apply Now</Link>
+            </Button>
+            <Button asChild variant="secondary">
+                <Link href="/login">Login</Link>
+            </Button>
+          </div>
         </div>
       </header>
 

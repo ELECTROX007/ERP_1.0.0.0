@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useStudents } from "@/context/student-context";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -15,6 +16,8 @@ import { AdmissionManagement } from "./admission-management";
 
 export default function StudentsPage() {
   const { students, loading } = useStudents();
+  const searchParams = useSearchParams();
+  const defaultTab = searchParams.get("tab") || "directory";
 
   return (
     <div>
@@ -30,7 +33,7 @@ export default function StudentsPage() {
         </Button>
       </PageHeader>
 
-      <Tabs defaultValue="directory">
+      <Tabs defaultValue={defaultTab}>
         <TabsList>
           <TabsTrigger value="directory">Student Directory</TabsTrigger>
           <TabsTrigger value="admission">Admission Management</TabsTrigger>

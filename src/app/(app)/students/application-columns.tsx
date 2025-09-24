@@ -37,26 +37,22 @@ const StatusBadge = ({ status }: { status: Applicant["status"] }) => {
 }
 
 const StatusSelector = ({
-  getValue,
-  row: { index },
-  column: { id },
+  row,
   table,
 }: {
-  getValue: () => any,
-  row: { index: number },
-  column: { id: string },
+  row: any,
   table: any
 }) => {
-  const initialValue = getValue()
+  const applicant = row.original;
   
   return (
     <Select
-      onValueChange={(value) => table.options.meta?.updateData(index, id, value)}
-      defaultValue={initialValue}
+      onValueChange={(value) => table.options.meta?.updateStatus(applicant.id, value)}
+      defaultValue={applicant.status}
     >
       <SelectTrigger className="w-48">
         <SelectValue asChild>
-            <StatusBadge status={initialValue} />
+            <StatusBadge status={applicant.status} />
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -70,14 +66,11 @@ const StatusSelector = ({
 };
 
 
-export const applicationColumns = (
-    data: Applicant[],
-    setData: React.Dispatch<React.SetStateAction<Applicant[]>>
-): ColumnDef<Applicant>[] => [
+export const applicationColumns = (): ColumnDef<Applicant>[] => [
     {
         accessorKey: "id",
         header: "Application ID",
-        cell: ({ row }) => <div className="font-mono">{row.getValue("id")}</div>,
+        cell: ({ row }) => <div className="font-mono truncate w-24">{row.getValue("id")}</div>,
     },
     {
         accessorKey: "name",
@@ -92,7 +85,10 @@ export const applicationColumns = (
             </Button>
         )
         },
-        cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
+        cell: ({ row }) => {
+            const applicant = row.original;
+            return <div className="font-medium">{applicant.firstName} {applicant.lastName}</div>
+        },
     },
     {
         accessorKey: "grade",
@@ -112,12 +108,8 @@ export const applicationColumns = (
     {
         id: "actions",
         enableHiding: false,
-        cell: ({ row }) => {
+        cell: ({ row, table }) => {
             const applicant = row.original
-
-            const handleStatusUpdate = (status: Applicant['status']) => {
-                setData(prev => prev.map(a => a.id === applicant.id ? { ...a, status } : a));
-            }
 
             return (
                 <DropdownMenu>
@@ -130,13 +122,13 @@ export const applicationColumns = (
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
-                           <Link href="#">View Application</Link>
+                           <Link href={`/students/application/${applicant.id}`}>View Application</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => handleStatusUpdate('Approved')}>
+                        <DropdownMenuItem onClick={() => table.options.meta?.updateStatus(applicant.id, 'Approved')}>
                            <Check className="mr-2 h-4 w-4"/> Approve
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleStatusUpdate('Rejected')}>
+                        <DropdownMenuItem className="text-destructive" onClick={() => table.options.meta?.updateStatus(applicant.id, 'Rejected')}>
                            <X className="mr-2 h-4 w-4"/> Reject
                         </DropdownMenuItem>
                     </DropdownMenuContent>
