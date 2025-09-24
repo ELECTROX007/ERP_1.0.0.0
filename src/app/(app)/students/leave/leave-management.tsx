@@ -3,7 +3,6 @@
 
 import * as React from "react";
 import {
-  ColumnDef,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -11,9 +10,8 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { writeBatch, collection, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { LeaveRequest } from "@/lib/placeholder-data";
 import { useToast } from "@/hooks/use-toast";
 import { leaveColumns } from "./leave-columns";
 import {
@@ -30,43 +28,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, Upload } from "lucide-react";
 import * as XLSX from 'xlsx';
 import { LeaveFormDialog } from "./leave-form-dialog";
+import { useStudents } from "@/context/student-context";
 
 export function LeaveManagement() {
-  const [data, setData] = React.useState<LeaveRequest[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const { leaveRequests, loading, handleLeaveAction } = useStudents();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
   const importInputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, "leaveRequests"), (snapshot) => {
-      const requests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as LeaveRequest));
-      setData(requests);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handleAction = async (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => {
+  const performAction = async (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => {
     try {
-        if (action === 'approve' || action === 'reject') {
-            const requestRef = doc(db, "leaveRequests", id);
-            const status = action === 'approve' ? 'Approved' : 'Rejected';
-            await updateDoc(requestRef, { status });
-            toast({ title: "Request Updated", description: `The leave request has been ${status.toLowerCase()}.` });
-        } else if (action === 'delete') {
-            const requestRef = doc(db, "leaveRequests", id);
-            await deleteDoc(requestRef);
-            toast({ title: "Request Deleted", description: "The leave request has been removed." });
-        } else if (action === 'add') {
-            const newRequest = { ...payload, createdAt: serverTimestamp() };
-            await addDoc(collection(db, "leaveRequests"), newRequest);
-            toast({ title: "Request Added", description: "The new leave request has been created." });
-        } else if (action === 'edit') {
-            const requestRef = doc(db, "leaveRequests", id);
-            await updateDoc(requestRef, payload);
-            toast({ title: "Request Updated", description: "The leave request has been successfully updated." });
-        }
+        await handleLeaveAction(id, action, payload);
+        toast({ title: "Success", description: `Action ${action} performed successfully.` });
     } catch (error) {
         console.error(`Error performing action ${action}:`, error);
         toast({ variant: "destructive", title: "Error", description: "An unexpected error occurred." });
@@ -74,7 +47,7 @@ export function LeaveManagement() {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data);
+    const ws = XLSX.utils.json_to_sheet(leaveRequests);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "LeaveRequests");
     XLSX.writeFile(wb, "leave_requests.xlsx");
@@ -95,11 +68,7 @@ export function LeaveManagement() {
                 const batch = writeBatch(db);
                 json.forEach(row => {
                     const docRef = doc(collection(db, "leaveRequests"));
-                    batch.set(docRef, {
-                        ...row,
-                        status: row.status || 'Pending Approval',
-                        createdAt: serverTimestamp()
-                    });
+                    batch.set(docRef, { ...row, status: row.status || 'Pending Approval' });
                 });
                 await batch.commit();
                 toast({ title: "Import Successful", description: `${json.length} records imported.` });
@@ -111,10 +80,10 @@ export function LeaveManagement() {
     }
   };
 
-  const columns = React.useMemo(() => leaveColumns(handleAction), []);
+  const columns = React.useMemo(() => leaveColumns(performAction), [leaveRequests]);
 
   const table = useReactTable({
-    data,
+    data: leaveRequests,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
@@ -135,12 +104,12 @@ export function LeaveManagement() {
                 <input type="file" ref={importInputRef} className="hidden" onChange={handleImport} accept=".xlsx, .xls"/>
                 <Button variant="outline" onClick={() => importInputRef.current?.click()}><Upload className="mr-2 h-4 w-4" /> Import</Button>
                 <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
-                <LeaveFormDialog onSave={(data) => handleAction('', 'add', data)} />
+                <LeaveFormDialog onSave={(data) => performAction('', 'add', data)} />
             </div>
           </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
+        {loading.leave ? (
           <div className="space-y-2">
             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
           </div>

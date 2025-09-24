@@ -47,7 +47,7 @@ export default function StudentsPage() {
                     <CardDescription>Search, filter, and manage all student records.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {loading ? (
+                    {loading.students ? (
                         <div className="space-y-4">
                             <Skeleton className="h-10 w-full" />
                             <Skeleton className="h-10 w-full" />

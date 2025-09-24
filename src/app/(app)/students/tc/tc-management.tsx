@@ -10,9 +10,8 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, doc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { Student, TCRequest } from "@/lib/placeholder-data";
 import { useToast } from "@/hooks/use-toast";
 import { tcColumns } from "./tc-columns";
 import {
@@ -33,25 +32,14 @@ import { useStudents } from "@/context/student-context";
 import { generateTCDocument } from "@/lib/tc-generator";
 
 export function TcManagement() {
-  const [data, setData] = React.useState<TCRequest[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const { students, tcRequests, loading, handleTCAction } = useStudents();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
-  const { students } = useStudents();
   const importInputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, "tcRequests"), (snapshot) => {
-      const requests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as TCRequest));
-      setData(requests);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handleAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => {
+  const performAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => {
     if (action === 'generate_tc') {
-        const tcRequest = data.find(req => req.id === id);
+        const tcRequest = tcRequests.find(req => req.id === id);
         const student = students.find(s => s.id === tcRequest?.studentId);
         if (tcRequest && student) {
             generateTCDocument(student, tcRequest);
@@ -62,29 +50,8 @@ export function TcManagement() {
     }
     
     try {
-        if (action === 'add') {
-            const newRequest = {
-                ...payload,
-                clearanceStatus: { fees: 'Pending', library: 'Pending', sports: 'Pending' },
-                createdAt: serverTimestamp()
-            };
-            const docRef = await addDoc(collection(db, "tcRequests"), newRequest);
-            setData(prev => [...prev, {id: docRef.id, ...newRequest} as TCRequest]);
-            toast({ title: "Request Added", description: "The new TC request has been created." });
-        } else {
-            const requestRef = doc(db, "tcRequests", id);
-            if (action.startsWith('clear_')) {
-                const department = action.split('_')[1] as keyof TCRequest['clearanceStatus'];
-                await updateDoc(requestRef, { [`clearanceStatus.${department}`]: 'Cleared' });
-                toast({ title: "Clearance Updated", description: `The ${department} department has cleared the student.` });
-            } else if (action === 'delete') {
-                await deleteDoc(requestRef);
-                toast({ title: "Request Deleted", description: "The TC request has been removed." });
-            } else if (action === 'edit') {
-                await updateDoc(requestRef, payload);
-                toast({ title: "Request Updated", description: "The TC request has been successfully updated." });
-            }
-        }
+        await handleTCAction(id, action as any, payload);
+        toast({ title: "Success", description: `Action ${action} performed successfully.` });
     } catch (error) {
         console.error(`Error performing action ${action}:`, error);
         toast({ variant: "destructive", title: "Error", description: "An unexpected error occurred." });
@@ -92,7 +59,7 @@ export function TcManagement() {
   };
   
   const handleExport = () => {
-    const exportData = data.map(d => ({
+    const exportData = tcRequests.map(d => ({
         ...d,
         fees_clearance: d.clearanceStatus.fees,
         library_clearance: d.clearanceStatus.library,
@@ -126,7 +93,6 @@ export function TcManagement() {
                             library: row.library_clearance || 'Pending',
                             sports: row.sports_clearance || 'Pending',
                         },
-                        createdAt: serverTimestamp()
                     });
                 });
                 await batch.commit();
@@ -139,10 +105,10 @@ export function TcManagement() {
     }
   };
 
-  const columns = React.useMemo(() => tcColumns(handleAction), [data, students]);
+  const columns = React.useMemo(() => tcColumns(performAction), [tcRequests, students]);
 
   const table = useReactTable({
-    data,
+    data: tcRequests,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
@@ -163,12 +129,12 @@ export function TcManagement() {
                 <input type="file" ref={importInputRef} className="hidden" onChange={handleImport} accept=".xlsx, .xls"/>
                 <Button variant="outline" onClick={() => importInputRef.current?.click()}><Upload className="mr-2 h-4 w-4" /> Import</Button>
                 <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
-                <TCFormDialog onSave={(data) => handleAction('', 'add', data)} />
+                <TCFormDialog onSave={(data) => performAction('', 'add', data)} />
             </div>
         </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
+        {loading.tc ? (
           <div className="space-y-2">
             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
           </div>

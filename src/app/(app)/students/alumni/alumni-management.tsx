@@ -3,7 +3,6 @@
 
 import * as React from "react";
 import {
-  ColumnDef,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -11,7 +10,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, where, query, writeBatch } from "firebase/firestore";
+import { collection, doc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Student } from "@/lib/placeholder-data";
 import { useToast } from "@/hooks/use-toast";
@@ -30,49 +29,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, Upload } from "lucide-react";
 import * as XLSX from 'xlsx';
 import { AlumniFormDialog } from "./alumni-form-dialog";
+import { useStudents } from "@/context/student-context";
 
 export function AlumniManagement() {
-  const [data, setData] = React.useState<Student[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const { students, loading, handleAlumniAction } = useStudents();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
   const importInputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    const q = query(collection(db, "students"), where("status", "==", "Graduated"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const alumniList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
-      setData(alumniList);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  const alumniData = React.useMemo(() => students.filter(s => s.status === 'Graduated'), [students]);
 
-  const handleAction = async (id: string, action: 'delete' | 'add' | 'edit', payload?: any) => {
+  const performAction = async (id: string, action: 'delete' | 'add' | 'edit', payload?: any) => {
     try {
-        if (action === 'delete') {
-            await deleteDoc(doc(db, "students", id));
-            toast({ title: "Alumnus Removed", description: "The alumni record has been deleted." });
-        } else if (action === 'add') {
-            const newAlumnus = { 
-                ...payload, 
-                status: 'Graduated', 
-                createdAt: serverTimestamp(),
-                // Ensure date is a string
-                dateOfBirth: payload.dateOfBirth instanceof Date ? payload.dateOfBirth.toISOString().split('T')[0] : payload.dateOfBirth,
-            };
-            await addDoc(collection(db, "students"), newAlumnus);
-            toast({ title: "Alumnus Added", description: "The new alumni record has been created." });
-        } else if (action === 'edit') {
-            const alumnusRef = doc(db, "students", id);
-            const updatePayload = {
-                ...payload,
-                // Ensure date is a string if it's a Date object
-                dateOfBirth: payload.dateOfBirth instanceof Date ? payload.dateOfBirth.toISOString().split('T')[0] : payload.dateOfBirth,
-            }
-            await updateDoc(alumnusRef, updatePayload);
-            toast({ title: "Alumnus Updated", description: "The alumni record has been successfully updated." });
-        }
+      await handleAlumniAction(id, action, payload);
+      toast({ title: "Success", description: `Alumni record ${action} successful.` });
     } catch (error) {
         console.error(`Error performing action ${action}:`, error);
         toast({ variant: "destructive", title: "Error", description: "An unexpected error occurred." });
@@ -80,7 +50,7 @@ export function AlumniManagement() {
   };
 
   const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(data);
+    const ws = XLSX.utils.json_to_sheet(alumniData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Alumni");
     XLSX.writeFile(wb, "alumni_data.xlsx");
@@ -105,7 +75,6 @@ export function AlumniManagement() {
                         ...row,
                         status: 'Graduated',
                         alumniStatus: row.alumniStatus || 'Not Joined',
-                        createdAt: serverTimestamp()
                     });
                 });
                 await batch.commit();
@@ -120,10 +89,10 @@ export function AlumniManagement() {
   };
 
 
-  const columns = React.useMemo(() => alumniColumns(handleAction), []);
+  const columns = React.useMemo(() => alumniColumns(performAction), [alumniData]);
 
   const table = useReactTable({
-    data,
+    data: alumniData,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
@@ -144,12 +113,12 @@ export function AlumniManagement() {
                 <input type="file" ref={importInputRef} className="hidden" onChange={handleImport} accept=".xlsx, .xls"/>
                 <Button variant="outline" onClick={() => importInputRef.current?.click()}><Upload className="mr-2 h-4 w-4" /> Import</Button>
                 <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
-                <AlumniFormDialog onSave={(data) => handleAction('', 'add', data)} />
+                <AlumniFormDialog onSave={(data) => performAction('', 'add', data)} />
             </div>
         </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
+        {loading.students ? (
           <div className="space-y-2">
             {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
           </div>

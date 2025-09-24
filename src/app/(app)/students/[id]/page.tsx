@@ -3,8 +3,6 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { Student } from "@/lib/placeholder-data";
 import { PageHeader } from "@/components/page-header";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit, FileText } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
+import { useStudents } from "@/context/student-context";
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => {
     if (!value) return null;
@@ -30,33 +29,19 @@ export default function StudentDetailPage() {
     const router = useRouter();
     const params = useParams();
     const studentId = params.id as string;
+    const { students, loading } = useStudents();
     const [student, setStudent] = useState<Student | null>(null);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!studentId) return;
-
-        const fetchStudent = async () => {
-            setLoading(true);
-            try {
-                const studentDocRef = doc(db, "students", studentId);
-                const studentSnap = await getDoc(studentDocRef);
-
-                if (studentSnap.exists()) {
-                    setStudent({ id: studentSnap.id, ...studentSnap.data() } as Student);
-                } else {
-                    console.error("No such student!");
-                    // Handle not found case, e.g., redirect
-                }
-            } catch (error) {
-                console.error("Error fetching student:", error);
-            } finally {
-                setLoading(false);
+        if (!loading.students && studentId) {
+            const foundStudent = students.find(s => s.id === studentId);
+            if (foundStudent) {
+                setStudent(foundStudent);
+            } else {
+                 console.error("No such student!");
             }
-        };
-
-        fetchStudent();
-    }, [studentId]);
+        }
+    }, [studentId, students, loading.students]);
 
     const getInitials = (name: string = '') => {
         const names = name.split(' ');
@@ -66,10 +51,10 @@ export default function StudentDetailPage() {
         return name.substring(0, 2);
     };
 
-    if (loading) {
+    if (loading.students || !student) {
         return (
             <div>
-                <Skeleton className="h-10 w-1/2 mb-8" />
+                <PageHeader title="Student Profile" description="Loading student data..." />
                 <Card>
                     <CardHeader className="flex flex-row items-center gap-4">
                         <Skeleton className="h-24 w-24 rounded-full" />
@@ -90,18 +75,6 @@ export default function StudentDetailPage() {
         );
     }
     
-    if (!student) {
-        return (
-            <div>
-                <PageHeader title="Student Not Found" />
-                <p>The requested student could not be found.</p>
-                <Button onClick={() => router.push('/students')} className="mt-4">
-                    Back to Directory
-                </Button>
-            </div>
-        );
-    }
-
     const fullName = `${student.firstName} ${student.lastName}`;
 
     return (
