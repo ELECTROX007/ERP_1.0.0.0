@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Bell, BookOpen, Calendar, GraduationCap, Users } from 'lucide-react';
 import { Logo } from '@/components/logo';
+import VantaBackground from '@/components/vanta-background';
 
 const features = [
   {
@@ -74,23 +75,26 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        <section className="container py-20 text-center md:py-32">
-          <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-            The Future of School Management
-          </h1>
-          <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground md:text-xl">
-            EduCentral is the all-in-one platform to streamline school operations, foster collaboration, and enhance the learning experience for everyone.
-          </p>
-          <div className="mt-8 flex justify-center gap-4">
-            <Button size="lg" asChild>
-              <Link href="/login">
-                Access Portal
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline">
-              Learn More
-            </Button>
+        <section className="relative container py-20 text-center md:py-32">
+          <VantaBackground />
+          <div className="relative z-10">
+            <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
+              The Future of School Management
+            </h1>
+            <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground md:text-xl">
+              EduCentral is the all-in-one platform to streamline school operations, foster collaboration, and enhance the learning experience for everyone.
+            </p>
+            <div className="mt-8 flex justify-center gap-4">
+              <Button size="lg" asChild>
+                <Link href="/login">
+                  Access Portal
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline">
+                Learn More
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -106,7 +110,7 @@ export default function Home() {
               <Image
                 src="https://picsum.photos/seed/vision/600/400"
                 alt="School vision"
-                layout="fill"
+                fill
                 objectFit="cover"
                 data-ai-hint="school building"
               />
@@ -147,7 +151,7 @@ export default function Home() {
                     <Image
                       src={announcement.image}
                       alt={announcement.title}
-                      layout="fill"
+                      fill
                       objectFit="cover"
                       data-ai-hint={announcement.imageHint}
                     />
