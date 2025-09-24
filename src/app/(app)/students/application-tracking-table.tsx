@@ -59,6 +59,7 @@ export function ApplicationTrackingTable() {
                 const { id, submitted, ...studentData } = applicant;
                 const newStudentPayload = {
                     ...studentData,
+                    dateOfBirth: applicant.dateOfBirth, // Ensure dateOfBirth is included
                     status: 'Active',
                     grades: {},
                     avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
