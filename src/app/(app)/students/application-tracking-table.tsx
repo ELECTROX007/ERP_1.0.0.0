@@ -12,7 +12,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table"
-import { collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp, getDoc } from "firebase/firestore";
+import { collection, onSnapshot, doc, updateDoc, addDoc, serverTimestamp, getDoc, deleteDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 import {
@@ -94,6 +94,25 @@ export function ApplicationTrackingTable() {
     }
   };
 
+  const handleApplicationDelete = async (applicantId: string) => {
+    const applicantRef = doc(db, "applications", applicantId);
+    try {
+        await deleteDoc(applicantRef);
+        toast({
+            title: "Application Deleted",
+            description: "The application has been successfully removed.",
+        });
+    } catch (error) {
+        console.error("Error deleting application: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "There was a problem deleting the application.",
+        });
+    }
+  };
+
+
   const columns = React.useMemo(() => applicationColumns(), []);
 
   const table = useReactTable({
@@ -109,6 +128,7 @@ export function ApplicationTrackingTable() {
     },
      meta: {
       updateStatus: handleStatusUpdate,
+      deleteApplication: handleApplicationDelete,
     },
   })
 

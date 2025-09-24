@@ -4,7 +4,7 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Applicant } from "@/lib/placeholder-data"
 import { Button } from "@/components/ui/button"
-import { ArrowUpDown, Check, MoreHorizontal, X } from "lucide-react"
+import { ArrowUpDown, Check, MoreHorizontal, Trash2, X } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +22,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import Link from "next/link"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { cn } from "@/lib/utils"
 
 const StatusBadge = ({ status }: { status: Applicant["status"] }) => {
     const variant: "default" | "secondary" | "destructive" | "outline" =
@@ -112,27 +124,52 @@ export const applicationColumns = (): ColumnDef<Applicant>[] => [
             const applicant = row.original
 
             return (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
-                        <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem asChild>
-                           <Link href={`/students/application/${applicant.id}`}>View Application</Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => table.options.meta?.updateStatus(applicant.id, 'Approved')}>
-                           <Check className="mr-2 h-4 w-4"/> Approve
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => table.options.meta?.updateStatus(applicant.id, 'Rejected')}>
-                           <X className="mr-2 h-4 w-4"/> Reject
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <AlertDialog>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem asChild>
+                            <Link href={`/students/application/${applicant.id}`}>View Application</Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => table.options.meta?.updateStatus(applicant.id, 'Approved')}>
+                            <Check className="mr-2 h-4 w-4"/> Approve
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => table.options.meta?.updateStatus(applicant.id, 'Rejected')}>
+                            <X className="mr-2 h-4 w-4"/> Reject
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" /> Delete Application
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the application for {applicant.firstName} {applicant.lastName}.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction 
+                                onClick={() => table.options.meta?.deleteApplication(applicant.id)}
+                                className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}
+                            >
+                                Delete
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             )
         },
     },
