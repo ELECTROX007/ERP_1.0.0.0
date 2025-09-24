@@ -53,10 +53,13 @@ export function ApplicationTrackingTable() {
         await updateDoc(applicantRef, { status });
 
         if (status === 'Approved') {
-            const applicant = data.find(app => app.id === applicantId);
-            if (applicant) {
+            // Get the latest data from firestore instead of relying on component state
+            const applicantSnap = await getDoc(applicantRef);
+            if (applicantSnap.exists()) {
+                const applicant = applicantSnap.data() as Omit<Applicant, 'id'>;
+
                 // Create a new student record
-                const { id, submitted, ...studentData } = applicant;
+                const { submitted, ...studentData } = applicant;
                 const newStudentPayload = {
                     ...studentData,
                     dateOfBirth: applicant.dateOfBirth, // Ensure dateOfBirth is included
