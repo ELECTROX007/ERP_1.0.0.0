@@ -9,6 +9,7 @@ import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
 type NewStaffData = Omit<Staff, 'avatar'>;
+type UpdateStaffData = Partial<Omit<Staff, 'id' | 'avatar'>>;
 
 
 interface AppContextType {
@@ -31,6 +32,8 @@ interface AppContextType {
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
+  updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
+  deleteStaffMember: (id: string) => Promise<void>;
 
 
   loading: {
@@ -159,6 +162,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await setDoc(doc(db, "staff", id), newStaffPayload);
   };
 
+  const updateStaffMember = async (id: string, staffData: UpdateStaffData) => {
+    const staffDoc = doc(db, "staff", id);
+    await updateDoc(staffDoc, staffData);
+  };
+
+  const deleteStaffMember = async (id: string) => {
+    await deleteDoc(doc(db, "staff", id));
+  };
+
   const bulkAddStudents = async (studentData: NewStudentData[]) => {
     const batch = writeBatch(db);
     const studentsCollection = collection(db, "students");
@@ -284,6 +296,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handleTCAction,
         updateSeatManagement,
         addStaffMember,
+        updateStaffMember,
+        deleteStaffMember,
         loading 
     }}>
       {children}
