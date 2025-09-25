@@ -1,6 +1,6 @@
 
 import { AppShell } from "@/components/app-shell";
-import { StudentProvider } from "@/context/student-context";
+import { AppProvider } from "@/context/app-context";
 
 export default function AppLayout({
   children,
@@ -8,8 +8,8 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <StudentProvider>
+    <AppProvider>
       <AppShell>{children}</AppShell>
-    </StudentProvider>
+    </AppProvider>
   );
 }

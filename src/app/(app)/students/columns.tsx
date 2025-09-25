@@ -28,13 +28,13 @@ import { Student } from "@/lib/placeholder-data"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowUpDown } from "lucide-react";
 
 
 const StudentActions = ({ student }: { student: Student }) => {
-    const { deleteStudent } = useStudents();
+    const { deleteStudent } = useApp();
     const { toast } = useToast();
 
     const handleDelete = async () => {

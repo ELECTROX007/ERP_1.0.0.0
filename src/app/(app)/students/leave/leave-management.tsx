@@ -28,10 +28,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, Upload } from "lucide-react";
 import * as XLSX from 'xlsx';
 import { LeaveFormDialog } from "./leave-form-dialog";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 
 export function LeaveManagement() {
-  const { leaveRequests, loading, handleLeaveAction } = useStudents();
+  const { leaveRequests, loading, handleLeaveAction } = useApp();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
   const importInputRef = React.useRef<HTMLInputElement>(null);

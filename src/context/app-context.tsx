@@ -2,23 +2,24 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
+type NewStaffData = Omit<Staff, 'id' | 'avatar'>;
 
 
-interface StudentContextType {
+interface AppContextType {
   students: Student[];
   applications: Applicant[];
   leaveRequests: LeaveRequest[];
   tcRequests: TCRequest[];
   seatManagement: SeatManagementData[];
+  staff: Staff[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
-  addStudentToState: (student: Student) => void;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
   updateStudent: (id: string, student: UpdateStudentData) => Promise<void>;
   deleteStudent: (id: string) => Promise<void>;
@@ -29,6 +30,8 @@ interface StudentContextType {
   handleLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
+  addStaffMember: (staffMember: NewStaffData) => Promise<void>;
+
 
   loading: {
     students: boolean;
@@ -36,17 +39,19 @@ interface StudentContextType {
     leave: boolean;
     tc: boolean;
     seatManagement: boolean;
+    staff: boolean;
   };
 }
 
-const StudentContext = createContext<StudentContextType | undefined>(undefined);
+const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const StudentProvider = ({ children }: { children: ReactNode }) => {
+export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [students, setStudents] = useState<Student[]>([]);
   const [applications, setApplications] = useState<Applicant[]>([]);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
   const [tcRequests, setTcRequests] = useState<TCRequest[]>([]);
   const [seatManagement, setSeatManagement] = useState<SeatManagementData[]>([]);
+  const [staff, setStaff] = useState<Staff[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -54,29 +59,30 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
     leave: true,
     tc: true,
     seatManagement: true,
+    staff: true,
   });
 
-  const setLoadingState = (key: keyof StudentContextType['loading'], value: boolean) => {
+  const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
     setLoading(prev => ({ ...prev, [key]: value }));
   }
 
   useEffect(() => {
-    // Seed initial seat management data if collection is empty
-    const seedSeatManagement = async () => {
-        const seatManagementCollection = collection(db, 'seatManagement');
-        const snapshot = await getDocs(seatManagementCollection);
-        if (snapshot.empty) {
-            console.log("Seeding initial seat management data...");
-            const batch = writeBatch(db);
-            initialSeatManagementData.forEach(data => {
-                const docRef = doc(db, 'seatManagement', data.id);
-                batch.set(docRef, data);
-            });
-            await batch.commit();
-        }
+    const seedData = async (collectionName: string, initialData: any[]) => {
+      const collectionRef = collection(db, collectionName);
+      const snapshot = await getDocs(collectionRef);
+      if (snapshot.empty) {
+        console.log(`Seeding ${collectionName}...`);
+        const batch = writeBatch(db);
+        initialData.forEach(item => {
+            const docRef = doc(db, collectionName, item.id);
+            batch.set(docRef, item);
+        });
+        await batch.commit();
+      }
     };
-    seedSeatManagement();
-
+    
+    seedData('seatManagement', initialSeatManagementData);
+    seedData('staff', initialStaff);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -85,7 +91,14 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
     }, (error) => { console.error("Student listener error:", error); setLoadingState('students', false); });
     
     const unsubApps = onSnapshot(collection(db, "applications"), (snapshot) => {
-        const appList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Applicant));
+        const appList = snapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            submitted: data.submitted?.toDate ? data.submitted.toDate().toISOString() : new Date().toISOString(),
+          } as Applicant;
+        });
         setApplications(appList);
         setLoadingState('applications', false);
     }, (error) => { console.error("Application listener error:", error); setLoadingState('applications', false); });
@@ -108,6 +121,12 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('seatManagement', false);
     }, (error) => { console.error("Seat Management listener error:", error); setLoadingState('seatManagement', false); });
 
+    const unsubStaff = onSnapshot(collection(db, "staff"), (snapshot) => {
+        const staffList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Staff));
+        setStaff(staffList);
+        setLoadingState('staff', false);
+    }, (error) => { console.error("Staff listener error:", error); setLoadingState('staff', false); });
+
 
     return () => {
         unsubStudents();
@@ -115,12 +134,9 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         unsubLeave();
         unsubTC();
         unsubSeats();
+        unsubStaff();
     };
   }, []);
-
-  const addStudentToState = (student: Student) => {
-    setStudents(prevStudents => [...prevStudents, student]);
-  };
 
   const addStudent = async (studentData: NewStudentData) => {
       const newStudentPayload = {
@@ -132,6 +148,15 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         createdAt: serverTimestamp(),
       };
       await addDoc(collection(db, "students"), newStudentPayload);
+  };
+  
+  const addStaffMember = async (staffData: NewStaffData) => {
+    const newStaffPayload = {
+      ...staffData,
+      avatar: `https://picsum.photos/seed/staff${Date.now()}/100/100`,
+      createdAt: serverTimestamp(),
+    };
+    await addDoc(collection(db, "staff"), newStaffPayload);
   };
 
   const bulkAddStudents = async (studentData: NewStudentData[]) => {
@@ -173,19 +198,18 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
     if (status === 'Approved') {
         const applicantSnap = await getDoc(applicantRef);
         if (applicantSnap.exists()) {
-            const applicant = applicantSnap.data() as Omit<Applicant, 'id'>;
+            const applicantData = applicantSnap.data();
 
-            const { submitted, ...studentData } = applicant;
+            const { submitted, ...studentData } = applicantData;
             const newStudentPayload = {
                 ...studentData,
-                dateOfBirth: applicant.dateOfBirth,
+                dateOfBirth: applicantData.dateOfBirth,
                 status: 'Active',
                 grades: {},
                 avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
                 createdAt: serverTimestamp(),
             };
             await addDoc(collection(db, "students"), newStudentPayload);
-            // After enrolling, delete the application
             await deleteDoc(applicantRef);
         }
     } else {
@@ -243,14 +267,14 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <StudentContext.Provider value={{ 
+    <AppContext.Provider value={{ 
         students,
         applications, 
         leaveRequests,
         tcRequests,
         seatManagement,
+        staff,
         addStudent, 
-        addStudentToState, 
         bulkAddStudents, 
         updateStudent, 
         deleteStudent,
@@ -259,17 +283,18 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
         handleLeaveAction,
         handleTCAction,
         updateSeatManagement,
+        addStaffMember,
         loading 
     }}>
       {children}
-    </StudentContext.Provider>
+    </AppContext.Provider>
   );
 };
 
-export const useStudents = () => {
-  const context = useContext(StudentContext);
+export const useApp = () => {
+  const context = useContext(AppContext);
   if (context === undefined) {
-    throw new Error("useStudents must be used within a StudentProvider");
+    throw new Error("useApp must be used within an AppProvider");
   }
   return context;
 };

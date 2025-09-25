@@ -26,11 +26,11 @@ import type { Applicant } from "@/lib/placeholder-data"
 import { applicationColumns } from "./application-columns"
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 
 
 export function ApplicationTrackingTable() {
-  const { applications, loading, updateApplicationStatus, deleteApplication } = useStudents();
+  const { applications, loading, updateApplicationStatus, deleteApplication } = useApp();
   const [sorting, setSorting] = React.useState<SortingState>([])
   const { toast } = useToast();
 

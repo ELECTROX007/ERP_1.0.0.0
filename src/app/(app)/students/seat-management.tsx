@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Users, UserCheck, Clock, UserCog, Edit } from "lucide-react";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { SeatManagementDialog } from "./seat-management-dialog";
 
 export function SeatManagement() {
-    const { students, applications, seatManagement, loading, updateSeatManagement } = useStudents();
+    const { students, applications, seatManagement, loading, updateSeatManagement } = useApp();
     const [selectedGrade, setSelectedGrade] = useState<number>(1);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -20,7 +20,7 @@ export function SeatManagement() {
             return null;
         }
         
-        const baseData = seatManagement.find(s => s.id === selectedGrade);
+        const baseData = seatManagement.find(s => s.id === String(selectedGrade));
         if (!baseData) return null;
 
         const seatsFilled = students.filter(s => s.grade === selectedGrade && s.status === 'Active').length;

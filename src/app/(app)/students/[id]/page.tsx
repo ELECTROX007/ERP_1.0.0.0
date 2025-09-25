@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit, FileText } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => {
     if (!value) return null;
@@ -29,7 +29,7 @@ export default function StudentDetailPage() {
     const router = useRouter();
     const params = useParams();
     const studentId = params.id as string;
-    const { students, loading } = useStudents();
+    const { students, loading } = useApp();
     const [student, setStudent] = useState<Student | null>(null);
 
     useEffect(() => {

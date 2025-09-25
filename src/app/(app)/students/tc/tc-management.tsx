@@ -28,11 +28,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Download, Upload } from "lucide-react";
 import * as XLSX from 'xlsx';
 import { TCFormDialog } from "./tc-form-dialog";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { generateTCDocument } from "@/lib/tc-generator";
 
 export function TcManagement() {
-  const { students, tcRequests, loading, handleTCAction } = useStudents();
+  const { students, tcRequests, loading, handleTCAction } = useApp();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const { toast } = useToast();
   const importInputRef = React.useRef<HTMLInputElement>(null);

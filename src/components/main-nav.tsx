@@ -7,7 +7,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase } from 'lucide-react';
 
 type Role = 'admin' | 'teacher' | 'student';
 
@@ -16,7 +16,10 @@ const navItems = {
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/timetable', label: 'Timetable', icon: Calendar },
   ],
-  admin: [{ href: '/students', label: 'Students', icon: Users }],
+  admin: [
+    { href: '/students', label: 'Students', icon: Users },
+    { href: '/staff', label: 'Staff', icon: Briefcase }
+  ],
   teacher: [{ href: '/grades', label: 'Grades', icon: BookOpenCheck }],
   student: [{ href: '/grades', label: 'My Grades', icon: GraduationCap }],
 };
@@ -46,7 +49,7 @@ export function MainNav({ role }: { role: Role }) {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === item.href}
+            isActive={pathname.startsWith(item.href)}
             tooltip={{ children: item.label, className: 'bg-primary text-primary-foreground' }}
           >
             <Link href={item.href}>

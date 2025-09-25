@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import * as XLSX from 'xlsx';
 import { Student } from "@/lib/placeholder-data"
-import { useStudents } from "@/context/student-context"
+import { useApp } from "@/context/app-context"
 import { useToast } from "@/hooks/use-toast"
 
 interface DataTableProps<TData, TValue> {
@@ -50,7 +50,7 @@ export function DataTable<TData, TValue>({
     []
   )
   const importInputRef = React.useRef<HTMLInputElement>(null);
-  const { bulkAddStudents } = useStudents();
+  const { bulkAddStudents } = useApp();
   const { toast } = useToast();
 
   const table = useReactTable({

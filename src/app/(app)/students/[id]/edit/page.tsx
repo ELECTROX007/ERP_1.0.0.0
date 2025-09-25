@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -81,7 +81,7 @@ export default function EditStudentPage() {
   const studentId = params.id as string;
 
   const { toast } = useToast();
-  const { students, updateStudent, loading: studentsLoading } = useStudents();
+  const { students, updateStudent, loading: studentsLoading } = useApp();
   const [student, setStudent] = useState<Student | null>(null);
 
   const form = useForm<EditStudentFormValues>({

@@ -19,7 +19,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { PlusCircle } from "lucide-react";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import {
   Select,
   SelectContent,
@@ -47,7 +47,7 @@ type TCFormDialogProps = {
 
 export function TCFormDialog({ request, onSave, trigger }: TCFormDialogProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const { students } = useStudents();
+  const { students } = useApp();
   
   const form = useForm<TCFormValues>({
     resolver: zodResolver(tcSchema),

@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { AutofillStudentForm } from "./autofill-student-form";
@@ -76,7 +76,7 @@ type AddStudentFormValues = z.infer<typeof addStudentSchema>;
 export default function AddStudentPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { addStudent } = useStudents();
+  const { addStudent } = useApp();
 
   const form = useForm<AddStudentFormValues>({
     resolver: zodResolver(addStudentSchema),

@@ -7,10 +7,10 @@ import { timetable } from "@/lib/placeholder-data";
 import { BookOpenCheck, Calendar, Users, Activity, BarChart3, Clock } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 
 const AdminDashboard = () => {
-    const { students } = useStudents();
+    const { students } = useApp();
     return (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card>
@@ -97,7 +97,7 @@ const TeacherDashboard = () => {
 };
 
 const StudentDashboard = () => {
-    const { students } = useStudents();
+    const { students } = useApp();
     const student = students.find(s => s.email === 'student@educentral.com');
     const grades = student ? Object.values(student.grades) : [];
     const gpa = (grades.reduce((acc, grade) => {

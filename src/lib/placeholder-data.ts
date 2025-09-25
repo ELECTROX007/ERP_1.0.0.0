@@ -69,6 +69,23 @@ export type Student = {
   alumniStatus?: 'Alumni Network Joined' | 'Profile Update Pending' | 'Not Joined';
 };
 
+export type Staff = {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  email: string;
+  phone: string;
+  avatar: string;
+}
+
+export const initialStaff: Staff[] = [
+    { id: 'STF001', name: 'Dr. Evelyn Reed', role: 'Principal', department: 'Administration', email: 'principal@educentral.com', phone: '123-456-7890', avatar: 'https://picsum.photos/seed/staff1/100/100' },
+    { id: 'STF002', name: 'Mr. David Chen', role: 'Vice Principal', department: 'Administration', email: 'vp@educentral.com', phone: '123-456-7891', avatar: 'https://picsum.photos/seed/staff2/100/100' },
+    { id: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', department: 'Academics', email: 'maria.g@educentral.com', phone: '123-456-7892', avatar: 'https://picsum.photos/seed/staff3/100/100' },
+    { id: 'STF004', name: 'Mr. Samuel Jones', role: 'Librarian', department: 'Library', email: 'sam.j@educentral.com', phone: '123-456-7893', avatar: 'https://picsum.photos/seed/staff4/100/100' },
+];
+
 
 export const initialStudents: Student[] = [
   // This data is now fetched from Firestore.

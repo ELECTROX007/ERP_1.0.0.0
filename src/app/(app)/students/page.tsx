@@ -2,7 +2,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { PageHeader } from "@/components/page-header";
@@ -16,7 +16,7 @@ import { AdmissionManagement } from "./admission-management";
 import { StudentLifecycle } from "./student-lifecycle";
 
 export default function StudentsPage() {
-  const { students, loading } = useStudents();
+  const { students, loading } = useApp();
   const searchParams = useSearchParams();
   const defaultTab = searchParams.get("tab") || "directory";
 

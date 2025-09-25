@@ -5,11 +5,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/context/auth-context";
 import { subjects } from "@/lib/placeholder-data";
 import { GradeGuidanceButton } from "./grade-guidance-button";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 
 export function StudentGrades() {
   const { user } = useAuth();
-  const { students } = useStudents();
+  const { students } = useApp();
   const student = students.find(s => s.email === user?.email);
 
   if (!student) {

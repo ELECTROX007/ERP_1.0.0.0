@@ -20,7 +20,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PlusCircle } from "lucide-react";
-import { useStudents } from "@/context/student-context";
+import { useApp } from "@/context/app-context";
 import {
   Select,
   SelectContent,
@@ -48,7 +48,7 @@ type LeaveFormDialogProps = {
 
 export function LeaveFormDialog({ request, onSave, trigger }: LeaveFormDialogProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const { students } = useStudents();
+  const { students } = useApp();
   
   const form = useForm<LeaveFormValues>({
     resolver: zodResolver(leaveSchema),
