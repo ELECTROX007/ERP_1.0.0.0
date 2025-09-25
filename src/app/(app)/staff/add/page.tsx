@@ -17,6 +17,7 @@ import { useApp } from "@/context/app-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const addStaffSchema = z.object({
+  id: z.string().min(1, "Staff ID is required."),
   name: z.string().min(2, "Name is required."),
   role: z.string().min(2, "Role is required."),
   department: z.string().min(2, "Department is required."),
@@ -34,6 +35,7 @@ export default function AddStaffPage() {
   const form = useForm<AddStaffFormValues>({
     resolver: zodResolver(addStaffSchema),
     defaultValues: {
+      id: "",
       name: "",
       role: "",
       department: "",
@@ -71,6 +73,19 @@ export default function AddStaffPage() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Staff ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., STF005" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="name"

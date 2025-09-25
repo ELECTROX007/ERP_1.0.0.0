@@ -8,7 +8,7 @@ import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
-type NewStaffData = Omit<Staff, 'id' | 'avatar'>;
+type NewStaffData = Omit<Staff, 'avatar'>;
 
 
 interface AppContextType {
@@ -151,12 +151,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const addStaffMember = async (staffData: NewStaffData) => {
+    const { id, ...rest } = staffData;
     const newStaffPayload = {
-      ...staffData,
-      id: `STF${Date.now()}`,
+      ...rest,
       avatar: `https://picsum.photos/seed/staff${Date.now()}/100/100`,
     };
-    await addDoc(collection(db, "staff"), newStaffPayload);
+    await setDoc(doc(db, "staff", id), newStaffPayload);
   };
 
   const bulkAddStudents = async (studentData: NewStudentData[]) => {
