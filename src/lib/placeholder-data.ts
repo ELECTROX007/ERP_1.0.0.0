@@ -84,8 +84,9 @@ export const initialStaff: Staff[] = [
     { id: 'STF002', name: 'Mr. David Chen', role: 'Vice Principal', department: 'Administration', email: 'vp@educentral.com', phone: '123-456-7891', avatar: 'https://picsum.photos/seed/staff2/100/100' },
     { id: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', department: 'Academics', email: 'maria.g@educentral.com', phone: '123-456-7892', avatar: 'https://picsum.photos/seed/staff3/100/100' },
     { id: 'STF004', name: 'Mr. Samuel Jones', role: 'Librarian', department: 'Library', email: 'sam.j@educentral.com', phone: '123-456-7893', avatar: 'https://picsum.photos/seed/staff4/100/100' },
+    { id: 'STF005', name: 'Anjali Gupta', role: 'Science Teacher', department: 'Academics', email: 'anjali.g@educentral.com', phone: '123-456-7894', avatar: 'https://picsum.photos/seed/staff5/100/100' },
+    { id: 'STF006', name: 'Rajesh Singh', role: 'Sports Coach', department: 'Sports', email: 'rajesh.s@educentral.com', phone: '123-456-7895', avatar: 'https://picsum.photos/seed/staff6/100/100' },
 ];
-
 
 export const initialStudents: Student[] = [
   // This data is now fetched from Firestore.
@@ -159,3 +160,19 @@ export type TCRequest = {
         sports: 'Cleared' | 'Pending';
     };
 };
+
+export type StaffLeaveRequest = {
+  id: string;
+  staffId: string;
+  name: string;
+  department: string;
+  dateFrom: string;
+  dateTo: string;
+  reason: string;
+  status: 'Pending Approval' | 'Approved' | 'Rejected';
+};
+
+export const initialStaffLeaveRequests: StaffLeaveRequest[] = [
+  { id: 'SLR001', staffId: 'STF005', name: 'Anjali Gupta', department: 'Academics', dateFrom: '2023-12-04', dateTo: '2023-12-05', reason: 'Personal', status: 'Approved' },
+  { id: 'SLR002', staffId: 'STF006', name: 'Rajesh Singh', department: 'Sports', dateFrom: '2023-12-06', dateTo: '2023-12-06', reason: 'Family Function', status: 'Pending Approval' },
+];

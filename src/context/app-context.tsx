@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -19,6 +19,7 @@ interface AppContextType {
   tcRequests: TCRequest[];
   seatManagement: SeatManagementData[];
   staff: Staff[];
+  staffLeaveRequests: StaffLeaveRequest[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -30,6 +31,7 @@ interface AppContextType {
 
   handleLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
+  handleStaffLeaveAction: (id: string, action: 'approve' | 'reject') => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
@@ -43,6 +45,7 @@ interface AppContextType {
     tc: boolean;
     seatManagement: boolean;
     staff: boolean;
+    staffLeave: boolean;
   };
 }
 
@@ -55,6 +58,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [tcRequests, setTcRequests] = useState<TCRequest[]>([]);
   const [seatManagement, setSeatManagement] = useState<SeatManagementData[]>([]);
   const [staff, setStaff] = useState<Staff[]>([]);
+  const [staffLeaveRequests, setStaffLeaveRequests] = useState<StaffLeaveRequest[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -63,6 +67,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     tc: true,
     seatManagement: true,
     staff: true,
+    staffLeave: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -86,6 +91,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     seedData('seatManagement', initialSeatManagementData);
     seedData('staff', initialStaff);
+    seedData('staffLeaveRequests', initialStaffLeaveRequests);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -130,6 +136,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('staff', false);
     }, (error) => { console.error("Staff listener error:", error); setLoadingState('staff', false); });
 
+    const unsubStaffLeave = onSnapshot(collection(db, "staffLeaveRequests"), (snapshot) => {
+        const leaveList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as StaffLeaveRequest));
+        setStaffLeaveRequests(leaveList);
+        setLoadingState('staffLeave', false);
+    }, (error) => { console.error("Staff Leave listener error:", error); setLoadingState('staffLeave', false); });
+
 
     return () => {
         unsubStudents();
@@ -138,6 +150,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubTC();
         unsubSeats();
         unsubStaff();
+        unsubStaffLeave();
     };
   }, []);
 
@@ -273,6 +286,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const handleStaffLeaveAction = async (id: string, action: 'approve' | 'reject') => {
+    const requestRef = doc(db, "staffLeaveRequests", id);
+    const status = action === 'approve' ? 'Approved' : 'Rejected';
+    await updateDoc(requestRef, { status });
+  };
+
   const updateSeatManagement = async (grade: string, data: { totalCapacity: number, reservedSeats: number }) => {
     const seatDocRef = doc(db, "seatManagement", grade);
     await updateDoc(seatDocRef, data);
@@ -286,6 +305,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         tcRequests,
         seatManagement,
         staff,
+        staffLeaveRequests,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -294,6 +314,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         deleteApplication,
         handleLeaveAction,
         handleTCAction,
+        handleStaffLeaveAction,
         updateSeatManagement,
         addStaffMember,
         updateStaffMember,
