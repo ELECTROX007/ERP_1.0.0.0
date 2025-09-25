@@ -35,7 +35,7 @@ export default function EditStaffPage() {
   const staffId = params.id as string;
 
   const { toast } = useToast();
-  const { staff: staffList, updateStaffMember, loading: staffLoading } = useApp();
+  const { staff: staffList, updateStaffMember, loading } = useApp();
   const [staffMember, setStaffMember] = useState<Staff | null>(null);
 
   const form = useForm<EditStaffFormValues>({
@@ -44,7 +44,7 @@ export default function EditStaffPage() {
   });
 
   useEffect(() => {
-    if (!staffLoading && staffId) {
+    if (!loading.staff && staffId) {
       const currentStaff = staffList.find(s => s.id === staffId);
       if (currentStaff) {
         setStaffMember(currentStaff);
@@ -57,7 +57,7 @@ export default function EditStaffPage() {
         });
       }
     }
-  }, [staffList, staffId, staffLoading, form]);
+  }, [staffList, staffId, loading.staff, form]);
 
 
   async function onSubmit(values: EditStaffFormValues) {
@@ -79,7 +79,7 @@ export default function EditStaffPage() {
     }
   }
 
-   if (staffLoading || !staffMember) {
+   if (loading.staff || !staffMember) {
     return (
       <div>
         <PageHeader
@@ -202,4 +202,3 @@ export default function EditStaffPage() {
     </div>
   );
 }
-
