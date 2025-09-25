@@ -6,6 +6,7 @@ import { PerformanceAppraisal } from "@/lib/placeholder-data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 
 export const performanceColumns: ColumnDef<PerformanceAppraisal>[] = [
   {
@@ -43,7 +44,9 @@ export const performanceColumns: ColumnDef<PerformanceAppraisal>[] = [
     id: "actions",
     cell: ({ row }) => (
       <div className="text-right">
-        <Button variant="outline" size="sm">View Appraisal</Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/staff/performance/${row.original.id}`}>View Appraisal</Link>
+        </Button>
       </div>
     ),
   },
