@@ -42,13 +42,10 @@ export default function StaffPage() {
                     </CardTitle>
                     <CardDescription>Manage departments, teams, and reporting hierarchies.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
-                        <li>Visual Organization Chart</li>
-                        <li>Department Management</li>
-                        <li>Team & Committee Management</li>
-                    </ul>
-                     <Button className="mt-4">Manage Structure</Button>
+                <CardContent className="flex flex-col gap-2">
+                    <Button variant="outline" className="justify-start">Visual Organization Chart</Button>
+                    <Button variant="outline" className="justify-start">Department Management</Button>
+                    <Button variant="outline" className="justify-start">Team & Committee Management</Button>
                 </CardContent>
             </Card>
             <Card>
@@ -59,13 +56,10 @@ export default function StaffPage() {
                     </CardTitle>
                     <CardDescription>Configure roles, permissions, and succession plans.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
-                        <li>Role-Based Access Control (RBAC)</li>
-                        <li>Succession Planning Toolkit</li>
-                        <li>Vacancy Management</li>
-                    </ul>
-                    <Button className="mt-4">Manage Positions</Button>
+                <CardContent className="flex flex-col gap-2">
+                    <Button variant="outline" className="justify-start">Role-Based Access Control (RBAC)</Button>
+                    <Button variant="outline" className="justify-start">Succession Planning Toolkit</Button>
+                    <Button variant="outline" className="justify-start">Vacancy Management</Button>
                 </CardContent>
             </Card>
           </div>
