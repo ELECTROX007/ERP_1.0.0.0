@@ -22,7 +22,7 @@ export function StaffAttendanceLeave() {
       await handleStaffLeaveAction(id, action);
       toast({
         title: "Success",
-        description: `Leave request has been ${action}d.`
+        description: `Leave request status has been updated.`
       });
     } catch (error) {
       console.error("Failed to update leave request:", error);
@@ -35,15 +35,12 @@ export function StaffAttendanceLeave() {
   };
 
   const ActionButtons = ({ request }: { request: any }) => {
-    if (request.status === 'Pending Approval') {
-      return (
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-50 hover:text-green-700" onClick={() => handleAction(request.id, 'approve')}>Approve</Button>
-          <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => handleAction(request.id, 'reject')}>Reject</Button>
-        </div>
-      );
-    }
-    return <span className="text-sm text-muted-foreground">Viewed</span>;
+    return (
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-50 hover:text-green-700 disabled:opacity-50 disabled:bg-green-50" disabled={request.status === 'Approved'} onClick={() => handleAction(request.id, 'approve')}>Approve</Button>
+        <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 disabled:bg-red-50" disabled={request.status === 'Rejected'} onClick={() => handleAction(request.id, 'reject')}>Reject</Button>
+      </div>
+    );
   };
 
   return (
