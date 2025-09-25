@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export const performanceColumns: ColumnDef<PerformanceAppraisal>[] = [
   {
@@ -26,14 +27,11 @@ export const performanceColumns: ColumnDef<PerformanceAppraisal>[] = [
     header: "Appraisal Status",
     cell: ({ row }) => {
         const status = row.getValue("appraisalStatus") as string;
-        const variant = status === 'Completed' ? 'default'
-            : status === 'Manager Review' ? 'secondary'
-            : 'outline';
-        const className = status === 'Completed' ? 'bg-green-100 text-green-800'
-            : status === 'Self-Appraisal Pending' ? 'border-yellow-300 text-yellow-800 bg-yellow-100'
-            : '';
-
-        return <Badge variant={variant} className={className}>{status}</Badge>;
+        
+        return <Badge className={cn({
+            'bg-green-100 text-green-800': status === 'Completed',
+            'bg-yellow-100 text-yellow-800': status === 'Manager Review'
+        })}>{status}</Badge>;
     }
   },
   {
@@ -51,3 +49,5 @@ export const performanceColumns: ColumnDef<PerformanceAppraisal>[] = [
     ),
   },
 ];
+
+    

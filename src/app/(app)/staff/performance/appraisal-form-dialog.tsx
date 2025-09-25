@@ -33,11 +33,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
+import { Textarea } from "@/components/ui/textarea";
 
 const appraisalSchema = z.object({
   employeeId: z.string().min(1, "Employee is required."),
   dueDate: z.date({ required_error: "Due date is required." }),
-  appraisalStatus: z.enum(['Self-Appraisal Pending', 'Manager Review', 'Completed']),
+  employeeSelfAppraisal: z.string().min(10, "Self-appraisal must be at least 10 characters."),
 });
 
 type AppraisalFormValues = z.infer<typeof appraisalSchema>;
@@ -57,10 +58,10 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
     defaultValues: appraisal ? {
         employeeId: appraisal.employeeId,
         dueDate: new Date(appraisal.dueDate),
-        appraisalStatus: appraisal.appraisalStatus,
+        employeeSelfAppraisal: appraisal.employeeSelfAppraisal,
     } : {
         employeeId: "",
-        appraisalStatus: 'Self-Appraisal Pending',
+        employeeSelfAppraisal: "",
     },
   });
   
@@ -69,11 +70,11 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
         form.reset(appraisal ? {
             employeeId: appraisal.employeeId,
             dueDate: new Date(appraisal.dueDate),
-            appraisalStatus: appraisal.appraisalStatus,
+            employeeSelfAppraisal: appraisal.employeeSelfAppraisal,
         } : {
             employeeId: "",
             dueDate: undefined,
-            appraisalStatus: 'Self-Appraisal Pending',
+            employeeSelfAppraisal: "",
         });
     }
   }, [appraisal, form, isOpen]);
@@ -87,6 +88,7 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
         employeeName: selectedStaff.name,
         role: selectedStaff.role,
         dueDate: values.dueDate.toISOString().split('T')[0],
+        appraisalStatus: 'Manager Review',
     };
     onSave(saveData);
     setIsOpen(false);
@@ -101,7 +103,7 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
           </Button>
         }
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{appraisal ? "Edit" : "Start New"} Appraisal</DialogTitle>
           <DialogDescription>
@@ -116,7 +118,7 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Employee</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!!appraisal}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an employee" />
@@ -163,22 +165,13 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
             />
             <FormField
               control={form.control}
-              name="appraisalStatus"
+              name="employeeSelfAppraisal"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Initial Status</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Self-Appraisal Pending">Self-Appraisal Pending</SelectItem>
-                      <SelectItem value="Manager Review">Manager Review</SelectItem>
-                      <SelectItem value="Completed">Completed</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Employee Self-Appraisal</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter the employee's self-assessment here..." {...field} rows={6} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -195,3 +188,5 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
     </Dialog>
   );
 }
+
+    

@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => {
     if (!value) return null;
@@ -33,6 +35,7 @@ export default function AppraisalDetailPage() {
     const [appraisal, setAppraisal] = useState<PerformanceAppraisal | null>(null);
     const [employeeSelfAppraisal, setEmployeeSelfAppraisal] = useState('');
     const [managerReview, setManagerReview] = useState('');
+    const [appraisalStatus, setAppraisalStatus] = useState<PerformanceAppraisal['appraisalStatus']>('Manager Review');
     const { toast } = useToast();
 
     useEffect(() => {
@@ -42,17 +45,23 @@ export default function AppraisalDetailPage() {
             if (foundAppraisal) {
                 setEmployeeSelfAppraisal(foundAppraisal.employeeSelfAppraisal || '');
                 setManagerReview(foundAppraisal.managerReview || '');
+                setAppraisalStatus(foundAppraisal.appraisalStatus);
             }
         }
     }, [appraisalId, performanceAppraisals, loading.performance]);
     
     const handleSaveChanges = async () => {
         if (!appraisal) return;
+
+        const newStatus = managerReview.trim() ? 'Completed' : 'Manager Review';
+
         try {
             await handlePerformanceAction(appraisal.id, 'edit', {
                 employeeSelfAppraisal,
-                managerReview
+                managerReview,
+                appraisalStatus: newStatus,
             });
+            setAppraisalStatus(newStatus);
             toast({
                 title: "Appraisal Updated",
                 description: "The appraisal details have been saved successfully."
@@ -110,7 +119,10 @@ export default function AppraisalDetailPage() {
                             <DetailItem label="Due Date" value={format(new Date(appraisal.dueDate), "PPP")} />
                             <div>
                                <p className="text-sm font-medium text-muted-foreground">Status</p>
-                               <Badge className="mt-1">{appraisal.appraisalStatus}</Badge>
+                               <Badge className={cn("mt-1", {
+                                'bg-green-100 text-green-800': appraisalStatus === 'Completed',
+                                'bg-yellow-100 text-yellow-800': appraisalStatus === 'Manager Review'
+                               })}>{appraisalStatus}</Badge>
                             </div>
                         </CardContent>
                     </Card>
@@ -133,7 +145,7 @@ export default function AppraisalDetailPage() {
                     <Card>
                         <CardHeader>
                             <CardTitle>Manager's Review</CardTitle>
-                            <CardDescription>Manager's feedback and evaluation.</CardDescription>
+                            <CardDescription>Manager's feedback and evaluation. Completing this will mark the appraisal as 'Completed'.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <Textarea 
@@ -149,3 +161,5 @@ export default function AppraisalDetailPage() {
         </div>
     )
 }
+
+    
