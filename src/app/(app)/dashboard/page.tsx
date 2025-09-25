@@ -1,18 +1,23 @@
+
 "use client";
 
 import { useAuth } from "@/context/auth-context";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { timetable } from "@/lib/placeholder-data";
-import { BookOpenCheck, Calendar, Users, Activity, BarChart3, Clock } from "lucide-react";
+import { BookOpenCheck, Calendar, Users, Activity, BarChart3, Clock, Briefcase, UserCheck } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/context/app-context";
 
 const AdminDashboard = () => {
-    const { students } = useApp();
+    const { students, staff, staffLeaveRequests, performanceAppraisals } = useApp();
+
+    const staffOnLeave = staffLeaveRequests.filter(req => req.status === 'Approved').length;
+    const pendingAppraisals = performanceAppraisals.filter(a => a.appraisalStatus === 'Manager Review').length;
+
     return (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Students</CardTitle>
@@ -25,22 +30,32 @@ const AdminDashboard = () => {
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Active Classes</CardTitle>
-                    <Activity className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Total Staff</CardTitle>
+                    <Briefcase className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">12</div>
-                    <p className="text-xs text-muted-foreground">Across all grades</p>
+                    <div className="text-2xl font-bold">{staff.length}</div>
+                    <p className="text-xs text-muted-foreground">Active members</p>
                 </CardContent>
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Upcoming Events</CardTitle>
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Staff on Leave</CardTitle>
+                    <UserCheck className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">3</div>
-                    <p className="text-xs text-muted-foreground">This month</p>
+                    <div className="text-2xl font-bold">{staffOnLeave}</div>
+                    <p className="text-xs text-muted-foreground">Approved leave today</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Pending Appraisals</CardTitle>
+                    <BookOpenCheck className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{pendingAppraisals}</div>
+                    <p className="text-xs text-muted-foreground">Awaiting manager review</p>
                 </CardContent>
             </Card>
         </div>
