@@ -31,7 +31,7 @@ interface AppContextType {
 
   handleLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
-  handleStaffLeaveAction: (id: string, action: 'approve' | 'reject') => Promise<void>;
+  handleStaffLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
@@ -286,10 +286,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const handleStaffLeaveAction = async (id: string, action: 'approve' | 'reject') => {
-    const requestRef = doc(db, "staffLeaveRequests", id);
-    const status = action === 'approve' ? 'Approved' : 'Rejected';
-    await updateDoc(requestRef, { status });
+  const handleStaffLeaveAction = async (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => {
+    if (action === 'add') {
+        const newRequest = { ...payload, createdAt: serverTimestamp() };
+        await addDoc(collection(db, "staffLeaveRequests"), newRequest);
+    } else {
+        const requestRef = doc(db, "staffLeaveRequests", id);
+        if (action === 'approve' || action === 'reject') {
+            const status = action === 'approve' ? 'Approved' : 'Rejected';
+            await updateDoc(requestRef, { status });
+        } else if (action === 'delete') {
+            await deleteDoc(requestRef);
+        } else if (action === 'edit') {
+            await updateDoc(requestRef, payload);
+        }
+    }
   };
 
   const updateSeatManagement = async (grade: string, data: { totalCapacity: number, reservedSeats: number }) => {

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StaffDirectory } from "./staff-directory";
-import { StaffAttendanceLeave } from "./attendance-leave";
+import { LeaveManagement } from "./leave/leave-management";
 
 export default function StaffPage() {
   return (
@@ -27,13 +27,13 @@ export default function StaffPage() {
       <Tabs defaultValue="database">
         <TabsList>
           <TabsTrigger value="database">Staff Database</TabsTrigger>
-          <TabsTrigger value="operations">Staff Operations Management</TabsTrigger>
+          <TabsTrigger value="leave">Leave Management</TabsTrigger>
         </TabsList>
         <TabsContent value="database" className="mt-6">
           <StaffDirectory />
         </TabsContent>
-        <TabsContent value="operations" className="mt-6">
-          <StaffAttendanceLeave />
+        <TabsContent value="leave" className="mt-6">
+          <LeaveManagement />
         </TabsContent>
       </Tabs>
     </div>

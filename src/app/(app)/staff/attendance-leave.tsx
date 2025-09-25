@@ -37,8 +37,8 @@ export function StaffAttendanceLeave() {
   const ActionButtons = ({ request }: { request: any }) => {
     return (
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-50 hover:text-green-700 disabled:opacity-50 disabled:bg-green-50" disabled={request.status === 'Approved'} onClick={() => handleAction(request.id, 'approve')}>Approve</Button>
-        <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50 disabled:bg-red-50" disabled={request.status === 'Rejected'} onClick={() => handleAction(request.id, 'reject')}>Reject</Button>
+        <Button size="sm" variant="outline" className="text-green-600 border-green-600 hover:bg-green-50 hover:text-green-700 disabled:opacity-50" disabled={request.status === 'Approved'} onClick={() => handleAction(request.id, 'approve')}>Approve</Button>
+        <Button size="sm" variant="outline" className="text-red-600 border-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50" disabled={request.status === 'Rejected'} onClick={() => handleAction(request.id, 'reject')}>Reject</Button>
       </div>
     );
   };
@@ -100,7 +100,7 @@ export function StaffAttendanceLeave() {
                         <TableCell>{request.dateFrom}</TableCell>
                         <TableCell>{request.dateTo}</TableCell>
                         <TableCell>
-                          <Badge variant={
+                           <Badge variant={
                             request.status === 'Approved' ? 'default' : 
                             request.status === 'Rejected' ? 'destructive' : 'secondary'
                           } className={cn({
@@ -120,9 +120,6 @@ export function StaffAttendanceLeave() {
               )}
             </CardContent>
           </Card>
-        </div>
-        <div className="flex justify-start">
-            <Button>Open Leave Management System</Button>
         </div>
       </CardContent>
     </Card>
