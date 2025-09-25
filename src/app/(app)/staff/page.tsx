@@ -40,10 +40,15 @@ export default function StaffPage() {
                         <Building2 className="h-5 w-5" />
                         Organization Structure
                     </CardTitle>
-                    <CardDescription>View and manage the school's departmental and reporting structure.</CardDescription>
+                    <CardDescription>Manage departments, teams, and reporting hierarchies.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button>View Org Chart</Button>
+                    <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
+                        <li>Visual Organization Chart</li>
+                        <li>Department Management</li>
+                        <li>Team & Committee Management</li>
+                    </ul>
+                     <Button className="mt-4">Manage Structure</Button>
                 </CardContent>
             </Card>
             <Card>
@@ -52,10 +57,15 @@ export default function StaffPage() {
                         <Workflow className="h-5 w-5" />
                         Position Management
                     </CardTitle>
-                    <CardDescription>Define roles, responsibilities, and permissions across the institution.</CardDescription>
+                    <CardDescription>Configure roles, permissions, and succession plans.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button>Manage Positions</Button>
+                    <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
+                        <li>Role-Based Access Control (RBAC)</li>
+                        <li>Succession Planning Toolkit</li>
+                        <li>Vacancy Management</li>
+                    </ul>
+                    <Button className="mt-4">Manage Positions</Button>
                 </CardContent>
             </Card>
           </div>
