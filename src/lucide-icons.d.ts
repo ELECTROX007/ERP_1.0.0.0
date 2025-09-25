@@ -4,7 +4,7 @@ declare module 'lucide-react' {
     import {SVGProps} from 'react';
 
     // Find the list of all icons here: https://lucide.dev/icons/
-    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left' | 'user-check' | 'user-cog' | 'trash-2' | 'check' | 'briefcase' | 'save';
+    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left' | 'user-check' | 'user-cog' | 'trash-2' | 'check' | 'briefcase' | 'save' | 'folder-kanban' | 'book-copy' | 'file-clock' | 'clipboard-check' | 'library' | 'line-chart' | 'life-buoy' | 'circle-dollar-sign' | 'receipt' | 'trending-down' | 'percent' | 'shield-check';
 
     export type LucideIcon = (props: SVGProps<SVGSVGElement> & {
         size?: number;
@@ -59,5 +59,17 @@ declare module 'lucide-react' {
     export const Check: LucideIcon;
     export const Briefcase: LucideIcon;
     export const Save: LucideIcon;
+    export const FolderKanban: LucideIcon;
+    export const BookCopy: LucideIcon;
+    export const FileClock: LucideIcon;
+    export const ClipboardCheck: LucideIcon;
+    export const Library: LucideIcon;
+    export const LineChart: LucideIcon;
+    export const LifeBuoy: LucideIcon;
+    export const CircleDollarSign: LucideIcon;
+    export const Receipt: LucideIcon;
+    export const TrendingDown: LucideIcon;
+    export const Percent: LucideIcon;
+    export const ShieldCheck: LucideIcon;
     // Add other icons as needed...
 }

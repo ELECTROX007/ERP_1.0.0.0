@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from 'next/navigation';
@@ -5,9 +6,11 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarGroup,
+  SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase, FolderKanban, BookCopy, FileClock, ClipboardCheck, Library, LineChart, LifeBuoy, CircleDollarSign, Receipt, TrendingDown, Percent, Settings, ShieldCheck } from 'lucide-react';
 
 type Role = 'admin' | 'teacher' | 'student';
 
@@ -16,49 +19,119 @@ const navItems = {
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/timetable', label: 'Timetable', icon: Calendar },
   ],
-  admin: [
-    { href: '/students', label: 'Students', icon: Users },
-    { href: '/staff', label: 'Staff', icon: Briefcase }
-  ],
+  admin: {
+      administration: [
+        { href: '/students', label: 'Student Management', icon: Users },
+        { href: '/staff', label: 'Staff Management', icon: Briefcase }
+      ],
+      academic: [
+        { href: '#', label: 'Curriculum', icon: FolderKanban },
+        { href: '/timetable', label: 'Timetable', icon: Calendar },
+        { href: '#', label: 'Lesson Plans', icon: BookCopy },
+        { href: '#', label: 'Assessments', icon: FileClock },
+        { href: '#', label: 'Assignments', icon: ClipboardCheck },
+        { href: '#', label: 'Library', icon: Library },
+        { href: '#', label: 'Progress & Analytics', icon: LineChart },
+        { href: '#', label: 'Support & Development', icon: LifeBuoy },
+      ],
+      finance: [
+        { href: '#', label: 'Fee Collection', icon: Receipt },
+        { href: '#', label: 'Expenses', icon: TrendingDown },
+        { href: '#', label: 'Discounts', icon: Percent },
+        { href: '#', label: 'Financial Reports', icon: CircleDollarSign },
+        { href: '#', label: 'Finance Settings', icon: Settings },
+        { href: '#', label: 'Audit & Archive', icon: ShieldCheck },
+      ]
+  },
   teacher: [{ href: '/grades', label: 'Grades', icon: BookOpenCheck }],
   student: [{ href: '/grades', label: 'My Grades', icon: GraduationCap }],
 };
 
+const AdminNav = () => {
+    const pathname = usePathname();
+    return (
+        <SidebarMenu>
+            <SidebarGroup>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }}>
+                        <Link href="/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarGroup>
+            
+            <SidebarGroup>
+                <SidebarGroupLabel>Administration</SidebarGroupLabel>
+                {navItems.admin.administration.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }}>
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+
+            <SidebarGroup>
+                <SidebarGroupLabel>Academic</SidebarGroupLabel>
+                {navItems.admin.academic.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href) && item.href !== '#'} tooltip={{ children: item.label }} disabled={item.href === '#'}>
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+
+            <SidebarGroup>
+                <SidebarGroupLabel>Finance</SidebarGroupLabel>
+                {navItems.admin.finance.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }} disabled>
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+        </SidebarMenu>
+    )
+}
+
+const TeacherStudentNav = ({ role }: { role: 'teacher' | 'student'}) => {
+    const pathname = usePathname();
+    const getNavItems = () => {
+        let items = [...navItems.all];
+        if (role === 'teacher') {
+            items = [...items, ...navItems.teacher];
+        }
+        if (role === 'student') {
+            items = [...items, ...navItems.student];
+        }
+        return items;
+    };
+    const userNavItems = getNavItems();
+    
+    return (
+        <SidebarMenu>
+            {userNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith(item.href)}
+                    tooltip={{ children: item.label, className: 'bg-primary text-primary-foreground' }}
+                >
+                    <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+    )
+}
+
 export function MainNav({ role }: { role: Role }) {
-  const pathname = usePathname();
-
-  const getNavItems = () => {
-    let items = [...navItems.all];
-    if (role === 'admin') {
-      items = [...items, ...navItems.admin];
-    }
-    if (role === 'teacher') {
-      items = [...items, ...navItems.teacher];
-    }
-    if (role === 'student') {
-      items = [...items, ...navItems.student];
-    }
-    return items;
-  };
-
-  const userNavItems = getNavItems();
-
-  return (
-    <SidebarMenu>
-      {userNavItems.map((item) => (
-        <SidebarMenuItem key={item.href}>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname.startsWith(item.href)}
-            tooltip={{ children: item.label, className: 'bg-primary text-primary-foreground' }}
-          >
-            <Link href={item.href}>
-              <item.icon />
-              <span>{item.label}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
-    </SidebarMenu>
-  );
+  if (role === 'admin') {
+      return <AdminNav />;
+  }
+  return <TeacherStudentNav role={role} />
 }
