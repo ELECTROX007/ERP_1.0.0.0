@@ -176,3 +176,18 @@ export const initialStaffLeaveRequests: StaffLeaveRequest[] = [
   { id: 'SLR001', staffId: 'STF005', name: 'Anjali Gupta', department: 'Academics', dateFrom: '2023-12-04', dateTo: '2023-12-05', reason: 'Personal', status: 'Approved' },
   { id: 'SLR002', staffId: 'STF006', name: 'Rajesh Singh', department: 'Sports', dateFrom: '2023-12-06', dateTo: '2023-12-06', reason: 'Family Function', status: 'Pending Approval' },
 ];
+
+export type PerformanceAppraisal = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  role: string;
+  appraisalStatus: 'Self-Appraisal Pending' | 'Manager Review' | 'Completed';
+  dueDate: string;
+};
+
+export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
+    { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Self-Appraisal Pending', dueDate: '2023-12-15' },
+    { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10' },
+    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30' },
+];

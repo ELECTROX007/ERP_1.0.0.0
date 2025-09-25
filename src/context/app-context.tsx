@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -20,6 +20,7 @@ interface AppContextType {
   seatManagement: SeatManagementData[];
   staff: Staff[];
   staffLeaveRequests: StaffLeaveRequest[];
+  performanceAppraisals: PerformanceAppraisal[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -46,6 +47,7 @@ interface AppContextType {
     seatManagement: boolean;
     staff: boolean;
     staffLeave: boolean;
+    performance: boolean;
   };
 }
 
@@ -59,6 +61,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [seatManagement, setSeatManagement] = useState<SeatManagementData[]>([]);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [staffLeaveRequests, setStaffLeaveRequests] = useState<StaffLeaveRequest[]>([]);
+  const [performanceAppraisals, setPerformanceAppraisals] = useState<PerformanceAppraisal[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -68,6 +71,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seatManagement: true,
     staff: true,
     staffLeave: true,
+    performance: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -92,6 +96,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('seatManagement', initialSeatManagementData);
     seedData('staff', initialStaff);
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
+    seedData('performanceAppraisals', initialPerformanceAppraisals);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -142,6 +147,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('staffLeave', false);
     }, (error) => { console.error("Staff Leave listener error:", error); setLoadingState('staffLeave', false); });
 
+    const unsubPerformance = onSnapshot(collection(db, "performanceAppraisals"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PerformanceAppraisal));
+        setPerformanceAppraisals(list);
+        setLoadingState('performance', false);
+    }, (error) => { console.error("Performance Appraisal listener error:", error); setLoadingState('performance', false); });
+
 
     return () => {
         unsubStudents();
@@ -151,6 +162,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubSeats();
         unsubStaff();
         unsubStaffLeave();
+        unsubPerformance();
     };
   }, []);
 
@@ -317,6 +329,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         seatManagement,
         staff,
         staffLeaveRequests,
+        performanceAppraisals,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
