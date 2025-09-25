@@ -184,10 +184,12 @@ export type PerformanceAppraisal = {
   role: string;
   appraisalStatus: 'Self-Appraisal Pending' | 'Manager Review' | 'Completed';
   dueDate: string;
+  employeeSelfAppraisal?: string;
+  managerReview?: string;
 };
 
 export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
-    { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Self-Appraisal Pending', dueDate: '2023-12-15' },
-    { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10' },
-    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30' },
+    { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Self-Appraisal Pending', dueDate: '2023-12-15', employeeSelfAppraisal: 'Exceeded expectations in student engagement and curriculum development.', managerReview: 'Anjali has shown exceptional leadership in the science fair project.' },
+    { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10', employeeSelfAppraisal: 'Coached the football team to the district finals.', managerReview: '' },
+    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
 ];

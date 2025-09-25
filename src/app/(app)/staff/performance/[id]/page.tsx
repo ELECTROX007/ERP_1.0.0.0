@@ -9,10 +9,11 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 const DetailItem = ({ label, value }: { label: string; value?: string | null }) => {
     if (!value) return null;
@@ -28,15 +29,44 @@ export default function AppraisalDetailPage() {
     const router = useRouter();
     const params = useParams();
     const appraisalId = params.id as string;
-    const { performanceAppraisals, loading } = useApp();
+    const { performanceAppraisals, loading, handlePerformanceAction } = useApp();
     const [appraisal, setAppraisal] = useState<PerformanceAppraisal | null>(null);
+    const [employeeSelfAppraisal, setEmployeeSelfAppraisal] = useState('');
+    const [managerReview, setManagerReview] = useState('');
+    const { toast } = useToast();
 
     useEffect(() => {
         if (!loading.performance && appraisalId) {
             const foundAppraisal = performanceAppraisals.find(a => a.id === appraisalId);
             setAppraisal(foundAppraisal || null);
+            if (foundAppraisal) {
+                setEmployeeSelfAppraisal(foundAppraisal.employeeSelfAppraisal || '');
+                setManagerReview(foundAppraisal.managerReview || '');
+            }
         }
     }, [appraisalId, performanceAppraisals, loading.performance]);
+    
+    const handleSaveChanges = async () => {
+        if (!appraisal) return;
+        try {
+            await handlePerformanceAction(appraisal.id, 'edit', {
+                employeeSelfAppraisal,
+                managerReview
+            });
+            toast({
+                title: "Appraisal Updated",
+                description: "The appraisal details have been saved successfully."
+            });
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to save appraisal details."
+            });
+            console.error(error);
+        }
+    };
+
 
     if (loading.performance || !appraisal) {
         return (
@@ -57,10 +87,16 @@ export default function AppraisalDetailPage() {
                 title="Performance Appraisal"
                 description={`Reviewing for ${appraisal.employeeName}`}
             >
-                <Button variant="outline" onClick={() => router.push('/staff?tab=performance')}>
-                    <ArrowLeft className="mr-2 h-4 w-4"/>
-                    Back to Appraisals
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" onClick={() => router.push('/staff?tab=performance')}>
+                        <ArrowLeft className="mr-2 h-4 w-4"/>
+                        Back to Appraisals
+                    </Button>
+                     <Button onClick={handleSaveChanges}>
+                        <Save className="mr-2 h-4 w-4"/>
+                        Save Changes
+                    </Button>
+                </div>
             </PageHeader>
             
             <div className="grid gap-6 lg:grid-cols-3">
@@ -86,7 +122,12 @@ export default function AppraisalDetailPage() {
                              <CardDescription>Employee's assessment of their own performance.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Textarea placeholder="Pending self-appraisal from employee..." rows={8} />
+                            <Textarea 
+                                placeholder="Pending self-appraisal from employee..." 
+                                rows={8} 
+                                value={employeeSelfAppraisal}
+                                onChange={(e) => setEmployeeSelfAppraisal(e.target.value)}
+                            />
                         </CardContent>
                     </Card>
                     <Card>
@@ -95,7 +136,12 @@ export default function AppraisalDetailPage() {
                             <CardDescription>Manager's feedback and evaluation.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Textarea placeholder="Manager has not yet reviewed this appraisal." rows={8} />
+                            <Textarea 
+                                placeholder="Manager has not yet reviewed this appraisal." 
+                                rows={8}
+                                value={managerReview}
+                                onChange={(e) => setManagerReview(e.target.value)}
+                            />
                         </CardContent>
                     </Card>
                 </div>
