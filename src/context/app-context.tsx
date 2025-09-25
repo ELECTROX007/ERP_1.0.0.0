@@ -33,6 +33,7 @@ interface AppContextType {
   handleLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handleTCAction: (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => Promise<void>;
   handleStaffLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
+  handlePerformanceAction: (id: string, action: 'add' | 'edit' | 'delete', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
@@ -275,7 +276,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const handleTCAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit', payload?: any) => {
+  const handleTCAction = async (id: string, action: 'clear_fees' | 'clear_library' | 'clear_sports' | 'delete' | 'add' | 'edit' | 'generate_tc', payload?: any) => {
     if (action === 'add') {
         const newRequest = {
             ...payload,
@@ -315,6 +316,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const handlePerformanceAction = async (id: string, action: 'add' | 'edit' | 'delete', payload?: any) => {
+    if (action === 'add') {
+      const newAppraisal = { ...payload, createdAt: serverTimestamp() };
+      await addDoc(collection(db, "performanceAppraisals"), newAppraisal);
+    } else {
+      const appraisalRef = doc(db, "performanceAppraisals", id);
+      if (action === 'delete') {
+        await deleteDoc(appraisalRef);
+      } else if (action === 'edit') {
+        await updateDoc(appraisalRef, payload);
+      }
+    }
+  };
+
   const updateSeatManagement = async (grade: string, data: { totalCapacity: number, reservedSeats: number }) => {
     const seatDocRef = doc(db, "seatManagement", grade);
     await updateDoc(seatDocRef, data);
@@ -339,6 +354,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handleLeaveAction,
         handleTCAction,
         handleStaffLeaveAction,
+        handlePerformanceAction,
         updateSeatManagement,
         addStaffMember,
         updateStaffMember,

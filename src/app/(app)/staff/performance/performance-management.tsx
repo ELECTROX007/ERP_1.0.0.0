@@ -23,10 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApp } from "@/context/app-context";
-import { PlusCircle } from "lucide-react";
+import { AppraisalFormDialog } from "./appraisal-form-dialog";
 
 export function PerformanceManagement() {
-  const { performanceAppraisals, loading } = useApp();
+  const { performanceAppraisals, loading, handlePerformanceAction } = useApp();
   const [sorting, setSorting] = React.useState<SortingState>([]);
 
   const columns = React.useMemo(() => performanceColumns, []);
@@ -49,9 +49,7 @@ export function PerformanceManagement() {
             <CardTitle>Performance Management System</CardTitle>
             <CardDescription>Manage appraisals, goals, and professional development.</CardDescription>
           </div>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Start New Appraisal
-          </Button>
+          <AppraisalFormDialog onSave={(data) => handlePerformanceAction('', 'add', data)} />
         </div>
       </CardHeader>
       <CardContent>
