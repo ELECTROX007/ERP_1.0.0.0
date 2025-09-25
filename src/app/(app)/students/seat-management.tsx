@@ -20,7 +20,7 @@ export function SeatManagement() {
             return null;
         }
         
-        const baseData = seatManagement.find(s => s.id === String(selectedGrade));
+        const baseData = seatManagement.find(s => s.id === selectedGrade);
         if (!baseData) return null;
 
         const seatsFilled = students.filter(s => s.grade === selectedGrade && s.status === 'Active').length;
@@ -50,7 +50,7 @@ export function SeatManagement() {
                         <CardDescription>Overview of enrollment capacity for the upcoming academic year.</CardDescription>
                     </div>
                     <div className="flex gap-2 mt-2 sm:mt-0">
-                         <Button variant="outline" size="icon" onClick={() => setIsDialogOpen(true)}>
+                         <Button variant="outline" size="icon" onClick={() => setIsDialogOpen(true)} disabled={!gradeData}>
                             <Edit className="h-4 w-4" />
                             <span className="sr-only">Edit Capacities</span>
                         </Button>
