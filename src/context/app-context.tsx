@@ -153,8 +153,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addStaffMember = async (staffData: NewStaffData) => {
     const newStaffPayload = {
       ...staffData,
+      id: `STF${Date.now()}`,
       avatar: `https://picsum.photos/seed/staff${Date.now()}/100/100`,
-      createdAt: serverTimestamp(),
     };
     await addDoc(collection(db, "staff"), newStaffPayload);
   };
