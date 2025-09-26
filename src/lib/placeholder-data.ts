@@ -201,6 +201,17 @@ export type AcademicTerm = {
   endDate: string;
 };
 
+export type AssessmentItem = {
+  id: string;
+  name: string;
+};
+
+export type AssessmentGroup = {
+  id: string;
+  type: string;
+  list: AssessmentItem[];
+};
+
 export type AcademicStructure = {
   id: string; // e.g., "2024-2025"
   academicYear: {
@@ -208,6 +219,7 @@ export type AcademicStructure = {
     endDate: string;
   };
   terms: AcademicTerm[];
+  assessments: AssessmentGroup[];
   grades: number[];
 };
 
@@ -220,6 +232,38 @@ export const initialAcademicStructure: AcademicStructure = {
     terms: [
         { id: "term1", name: "Term 1", startDate: "2024-04-01", endDate: "2024-09-30" },
         { id: "term2", name: "Term 2", startDate: "2024-10-15", endDate: "2025-03-31" },
+    ],
+    assessments: [
+        {
+            id: 'asmt1',
+            type: 'Scholastic Areas',
+            list: [
+                { id: 'item1', name: 'Weekly Test' },
+                { id: 'item2', name: 'Science (PHY, CHEM, BIO)' },
+                { id: 'item3', name: 'Maths' },
+                { id: 'item4', name: 'English' },
+                { id: 'item5', name: 'Social Studies (History, Geography, Economy, Political Science)' },
+                { id: 'item6', name: 'Hindi' },
+                { id: 'item7', name: 'CIA' },
+                { id: 'item8', name: 'Kannada' },
+                { id: 'item9', name: 'Marathi' },
+                { id: 'item10', name: 'French' },
+                { id: 'item11', name: 'German' },
+                { id: 'item12', name: 'Semester 1' },
+                { id: 'item13', name: 'Semester 2' },
+            ]
+        },
+        {
+            id: 'asmt2',
+            type: 'Co-Scholastic Areas',
+            list: [
+                { id: 'item14', name: 'Art' },
+                { id: 'item15', name: 'Music' },
+                { id: 'item16', name: 'DIY' },
+                { id: 'item17', name: 'Robotics' },
+                { id: 'item18', name: 'PE' },
+            ]
+        }
     ],
     grades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
 };

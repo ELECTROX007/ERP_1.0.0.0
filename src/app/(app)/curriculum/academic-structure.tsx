@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AcademicStructureDialog } from './academic-structure-dialog';
 import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
 
 export function AcademicStructure() {
     const { academicStructure, loading } = useApp();
@@ -22,6 +23,7 @@ export function AcademicStructure() {
                 </CardHeader>
                 <CardContent>
                     <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full mt-4" />
                 </CardContent>
                 <CardFooter>
                     <Skeleton className="h-10 w-32" />
@@ -39,7 +41,7 @@ export function AcademicStructure() {
                 </CardHeader>
                 <CardContent>
                     {academicStructure ? (
-                        <div className="space-y-4 text-sm">
+                        <div className="space-y-6 text-sm">
                             <div>
                                 <p className="font-medium">Academic Year</p>
                                 <p className="text-muted-foreground">
@@ -50,6 +52,19 @@ export function AcademicStructure() {
                                 <p className="font-medium">Terms</p>
                                 {academicStructure.terms.map(term => (
                                     <p key={term.id} className="text-muted-foreground">{term.name}: {format(new Date(term.startDate), "MMM d")} - {format(new Date(term.endDate), "MMM d, yyyy")}</p>
+                                ))}
+                            </div>
+                             <div>
+                                <p className="font-medium">Assessment Structure</p>
+                                {academicStructure.assessments.map(group => (
+                                    <div key={group.id} className="mt-2">
+                                        <p className="font-semibold text-foreground">{group.type}</p>
+                                        <div className="flex flex-wrap gap-2 mt-1">
+                                            {group.list.map(item => (
+                                                <Badge key={item.id} variant="secondary">{item.name}</Badge>
+                                            ))}
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
                         </div>
