@@ -236,32 +236,29 @@ export const initialAcademicStructure: AcademicStructure = {
     assessments: [
         {
             id: 'asmt1',
-            type: 'Scholastic Areas',
+            type: 'Formative Assessments (Term 1 & 2)',
             list: [
-                { id: 'item1', name: 'Weekly Test' },
-                { id: 'item2', name: 'Science (PHY, CHEM, BIO)' },
-                { id: 'item3', name: 'Maths' },
-                { id: 'item4', name: 'English' },
-                { id: 'item5', name: 'Social Studies (History, Geography, Economy, Political Science)' },
-                { id: 'item6', name: 'Hindi' },
-                { id: 'item7', name: 'CIA' },
-                { id: 'item8', name: 'Kannada' },
-                { id: 'item9', name: 'Marathi' },
-                { id: 'item10', name: 'French' },
-                { id: 'item11', name: 'German' },
-                { id: 'item12', name: 'Semester 1' },
-                { id: 'item13', name: 'Semester 2' },
+                { id: 'item1', name: 'Periodic Test (Weightage: 10%)' },
+                { id: 'item2', name: 'Multiple Assessment (Weightage: 5%)' },
+                { id: 'item3', name: 'Portfolio (Weightage: 5%)' },
+                { id: 'item4', name: 'Subject Enrichment Activities (Weightage: 5%)' },
             ]
         },
         {
             id: 'asmt2',
-            type: 'Co-Scholastic Areas',
+            type: 'Summative Assessments (Term 1 & 2)',
             list: [
-                { id: 'item14', name: 'Art' },
-                { id: 'item15', name: 'Music' },
-                { id: 'item16', name: 'DIY' },
-                { id: 'item17', name: 'Robotics' },
-                { id: 'item18', name: 'PE' },
+                { id: 'item5', name: 'Mid-Term Exam / Term 1 Exam (Weightage: 25%)' },
+                { id: 'item6', name: 'Final Exam / Term 2 Exam (Weightage: 50%)' },
+            ]
+        },
+        {
+            id: 'asmt3',
+            type: 'Co-Scholastic Activities (Graded)',
+            list: [
+                { id: 'item7', name: 'Work Education' },
+                { id: 'item8', name: 'Art Education' },
+                { id: 'item9', name: 'Health & Physical Education' },
             ]
         }
     ],
