@@ -13,6 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 
 export default function CurriculumPage() {
   return (
@@ -37,11 +38,19 @@ export default function CurriculumPage() {
                 curriculum.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <p>
-                This section will contain tools to build and visualize the
-                curriculum framework.
-              </p>
+            <CardContent className="space-y-4">
+              <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">Academic Structure</CardTitle>
+                    <CardDescription>Define terms, grades, and period structures.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">No academic structure defined yet.</p>
+                </CardContent>
+                 <CardFooter>
+                    <Button variant="outline">Define Structure</Button>
+                </CardFooter>
+              </Card>
             </CardContent>
           </Card>
         </TabsContent>
