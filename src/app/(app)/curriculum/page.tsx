@@ -6,6 +6,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Tabs,
@@ -14,6 +15,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { AcademicStructure } from "./academic-structure";
+import { SubjectStreamManagement } from "./subject-stream-management";
 
 export default function CurriculumPage() {
   return (
@@ -44,21 +46,7 @@ export default function CurriculumPage() {
           </Card>
         </TabsContent>
         <TabsContent value="syllabus">
-          <Card>
-            <CardHeader>
-              <CardTitle>Subject & Syllabus</CardTitle>
-              <CardDescription>
-                Manage subjects offered, and detail the syllabus for each grade
-                level.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <p>
-                This section will allow for detailed syllabus creation and
-                management for each subject.
-              </p>
-            </CardContent>
-          </Card>
+          <SubjectStreamManagement />
         </TabsContent>
         <TabsContent value="sequence">
           <Card>
