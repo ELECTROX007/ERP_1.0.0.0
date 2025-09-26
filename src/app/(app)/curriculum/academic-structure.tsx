@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AcademicStructureDialog } from './academic-structure-dialog';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Edit, Flag, Layers, GitBranch, GitCommit } from 'lucide-react';
+import { Calendar, Edit, Flag, Layers, GitCommit, GitBranch } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 export function AcademicStructure() {
@@ -33,6 +33,20 @@ export function AcademicStructure() {
             </Card>
         )
     }
+    
+    const renderAssessmentItemName = (name: string) => {
+        const match = name.match(/^(.*?)(\s*\(.*?\))$/);
+        if (match) {
+            return (
+                <>
+                    {match[1]}
+                    <span className="text-muted-foreground ml-1">{match[2]}</span>
+                </>
+            );
+        }
+        return name;
+    };
+
 
     return (
         <>
@@ -90,18 +104,20 @@ export function AcademicStructure() {
                                             {academicStructure.assessments?.map((group, index) => (
                                                 <div key={group.id} className="flex items-start gap-4">
                                                     <div className="flex flex-col items-center">
-                                                        <GitCommit className="h-6 w-6 text-primary" />
+                                                        <GitBranch className="h-6 w-6 text-primary" />
                                                         {index < (academicStructure.assessments?.length ?? 0) - 1 && (
                                                             <div className="w-px h-full bg-border my-1"></div>
                                                         )}
                                                     </div>
                                                     <div className="flex-1 space-y-3">
                                                         <p className="font-semibold text-foreground pt-0.5">{group.type}</p>
-                                                        <div className="flex flex-wrap gap-2">
+                                                        <div className="flex flex-col items-start gap-3 pl-4">
                                                             {group.list.map(item => (
                                                                 <div key={item.id} className="flex items-center gap-2">
-                                                                    <div className="w-6 h-px bg-border"></div>
-                                                                    <Badge variant="secondary">{item.name}</Badge>
+                                                                    <GitCommit className="h-4 w-4 text-muted-foreground" />
+                                                                    <Badge variant="secondary" className="whitespace-normal text-left">
+                                                                        {renderAssessmentItemName(item.name)}
+                                                                    </Badge>
                                                                 </div>
                                                             ))}
                                                         </div>
