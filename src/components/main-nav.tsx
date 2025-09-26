@@ -25,7 +25,7 @@ const navItems = {
         { href: '/staff', label: 'Staff Management', icon: Briefcase }
       ],
       academic: [
-        { href: '#', label: 'Curriculum', icon: FolderKanban },
+        { href: '/curriculum', label: 'Curriculum', icon: FolderKanban },
         { href: '/timetable', label: 'Timetable', icon: Calendar },
         { href: '#', label: 'Lesson Plans', icon: BookCopy },
         { href: '#', label: 'Assessments', icon: FileClock },
