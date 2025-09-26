@@ -4,7 +4,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -14,7 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { AcademicStructure } from "./academic-structure";
 
 export default function CurriculumPage() {
   return (
@@ -40,18 +39,7 @@ export default function CurriculumPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Card>
-                <CardHeader>
-                    <CardTitle className="text-lg">Academic Structure</CardTitle>
-                    <CardDescription>Define terms, grades, and period structures.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">No academic structure defined yet.</p>
-                </CardContent>
-                 <CardFooter>
-                    <Button variant="outline">Define Structure</Button>
-                </CardFooter>
-              </Card>
+              <AcademicStructure />
             </CardContent>
           </Card>
         </TabsContent>

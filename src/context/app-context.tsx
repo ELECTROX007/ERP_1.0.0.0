@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -21,6 +21,7 @@ interface AppContextType {
   staff: Staff[];
   staffLeaveRequests: StaffLeaveRequest[];
   performanceAppraisals: PerformanceAppraisal[];
+  academicStructure: AcademicStructure | null;
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -35,6 +36,7 @@ interface AppContextType {
   handleStaffLeaveAction: (id: string, action: 'approve' | 'reject' | 'delete' | 'add' | 'edit', payload?: any) => Promise<void>;
   handlePerformanceAction: (id: string, action: 'add' | 'edit' | 'delete', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
+  updateAcademicStructure: (structure: Partial<AcademicStructure>) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
   deleteStaffMember: (id: string) => Promise<void>;
@@ -49,6 +51,7 @@ interface AppContextType {
     staff: boolean;
     staffLeave: boolean;
     performance: boolean;
+    academicStructure: boolean;
   };
 }
 
@@ -63,6 +66,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [staffLeaveRequests, setStaffLeaveRequests] = useState<StaffLeaveRequest[]>([]);
   const [performanceAppraisals, setPerformanceAppraisals] = useState<PerformanceAppraisal[]>([]);
+  const [academicStructure, setAcademicStructure] = useState<AcademicStructure | null>(null);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -73,6 +77,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     staff: true,
     staffLeave: true,
     performance: true,
+    academicStructure: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -80,14 +85,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   useEffect(() => {
-    const seedData = async (collectionName: string, initialData: any[]) => {
+    const seedData = async (collectionName: string, initialData: any[], idField?: string) => {
       const collectionRef = collection(db, collectionName);
       const snapshot = await getDocs(collectionRef);
       if (snapshot.empty) {
         console.log(`Seeding ${collectionName}...`);
         const batch = writeBatch(db);
         initialData.forEach(item => {
-            const docRef = doc(db, collectionName, item.id);
+            const docId = idField ? item[idField] : item.id;
+            if (!docId) {
+                console.error(`Missing idField '${idField}' for item in ${collectionName}:`, item);
+                return;
+            }
+            const docRef = doc(db, collectionName, docId);
             batch.set(docRef, item);
         });
         await batch.commit();
@@ -98,6 +108,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('staff', initialStaff);
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
     seedData('performanceAppraisals', initialPerformanceAppraisals);
+    seedData('academicStructure', [initialAcademicStructure]);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -154,6 +165,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('performance', false);
     }, (error) => { console.error("Performance Appraisal listener error:", error); setLoadingState('performance', false); });
 
+    const unsubAcademicStructure = onSnapshot(doc(db, "academicStructure", "current"), (doc) => {
+        if (doc.exists()) {
+            setAcademicStructure(doc.data() as AcademicStructure);
+        }
+        setLoadingState('academicStructure', false);
+    }, (error) => { console.error("Academic Structure listener error:", error); setLoadingState('academicStructure', false); });
+
 
     return () => {
         unsubStudents();
@@ -164,6 +182,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubStaff();
         unsubStaffLeave();
         unsubPerformance();
+        unsubAcademicStructure();
     };
   }, []);
 
@@ -334,6 +353,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const seatDocRef = doc(db, "seatManagement", grade);
     await updateDoc(seatDocRef, data);
   };
+  
+  const updateAcademicStructure = async (structure: Partial<AcademicStructure>) => {
+    const structureRef = doc(db, "academicStructure", "current");
+    await updateDoc(structureRef, structure);
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -345,6 +370,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         staff,
         staffLeaveRequests,
         performanceAppraisals,
+        academicStructure,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -356,6 +382,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handleStaffLeaveAction,
         handlePerformanceAction,
         updateSeatManagement,
+        updateAcademicStructure,
         addStaffMember,
         updateStaffMember,
         deleteStaffMember,

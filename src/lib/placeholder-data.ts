@@ -194,4 +194,33 @@ export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
     { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
 ];
 
-    
+export type AcademicTerm = {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+};
+
+export type AcademicStructure = {
+  id: string; // e.g., "2024-2025"
+  academicYear: {
+    startDate: string;
+    endDate: string;
+  };
+  terms: AcademicTerm[];
+  grades: number[];
+};
+
+export const initialAcademicStructure: AcademicStructure = {
+    id: "current",
+    academicYear: {
+        startDate: "2024-04-01",
+        endDate: "2025-03-31",
+    },
+    terms: [
+        { id: "term1", name: "Term 1", startDate: "2024-04-01", endDate: "2024-09-30" },
+        { id: "term2", name: "Term 2", startDate: "2024-10-15", endDate: "2025-03-31" },
+    ],
+    grades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+};
+
