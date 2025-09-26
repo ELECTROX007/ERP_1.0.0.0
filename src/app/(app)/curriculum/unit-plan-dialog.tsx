@@ -31,7 +31,7 @@ const planSchema = z.object({
   endDate: z.string().min(1, "End date is required."),
   progress: z.number().min(0).max(100),
   class: z.coerce.number(),
-  subject: z.string(),
+  subject: z.string().min(1, "Subject is required."),
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
@@ -127,7 +127,7 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
                   <FormItem>
                     <FormLabel>Subject</FormLabel>
                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select a subject"/></SelectTrigger></FormControl>
                         <SelectContent>{subjects.map(s => (<SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>))}</SelectContent>
                      </Select>
                     <FormMessage />

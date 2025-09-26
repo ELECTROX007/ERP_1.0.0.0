@@ -46,7 +46,7 @@ import { cn } from "@/lib/utils";
 function ScopeAndSequence() {
     const { unitPlans, subjects, loading, deleteUnitPlan } = useApp();
     const [selectedClass, setSelectedClass] = useState('10');
-    const [selectedSubject, setSelectedSubject] = useState('Science');
+    const [selectedSubject, setSelectedSubject] = useState('All');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<UnitPlan | undefined>(undefined);
     const { toast } = useToast();
@@ -54,7 +54,7 @@ function ScopeAndSequence() {
     const filteredPlans = useMemo(() => {
         return unitPlans
             .filter(plan => plan.class === parseInt(selectedClass))
-            .filter(plan => plan.subject === selectedSubject);
+            .filter(plan => selectedSubject === 'All' || plan.subject === selectedSubject);
     }, [unitPlans, selectedClass, selectedSubject]);
 
     const handleEditPlan = (plan: UnitPlan) => {
@@ -135,6 +135,7 @@ function ScopeAndSequence() {
                             <SelectValue placeholder="Select Subject" />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="All">All Subjects</SelectItem>
                             {subjects.map(subject => (
                                 <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
                             ))}
@@ -206,7 +207,7 @@ function ScopeAndSequence() {
                 onOpenChange={setIsDialogOpen}
                 plan={selectedPlan}
                 defaultClass={parseInt(selectedClass)}
-                defaultSubject={selectedSubject}
+                defaultSubject={selectedSubject === 'All' ? subjects[0]?.name || '' : selectedSubject}
             />
         </div>
     );
