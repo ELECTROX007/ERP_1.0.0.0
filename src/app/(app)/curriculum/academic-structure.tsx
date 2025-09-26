@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AcademicStructureDialog } from './academic-structure-dialog';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
+import { Calendar, Edit, Flag, Layers } from 'lucide-react';
 
 export function AcademicStructure() {
     const { academicStructure, loading } = useApp();
@@ -36,38 +37,66 @@ export function AcademicStructure() {
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-lg">Academic Structure</CardTitle>
-                    <CardDescription>Define terms, grades, and period structures.</CardDescription>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                        <Calendar className="h-5 w-5" />
+                        <span>Academic Structure</span>
+                    </CardTitle>
+                    <CardDescription>An overview of your school's academic year, terms, and assessment framework.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {academicStructure ? (
-                        <div className="space-y-6 text-sm">
-                            <div>
-                                <p className="font-medium">Academic Year</p>
-                                <p className="text-muted-foreground">
-                                    {academicStructure.academicYear.startDate && academicStructure.academicYear.endDate ? 
-                                    `${format(new Date(academicStructure.academicYear.startDate), "PPP")} - ${format(new Date(academicStructure.academicYear.endDate), "PPP")}`
-                                    : 'Not Set'}
-                                </p>
-                            </div>
-                             <div>
-                                <p className="font-medium">Terms</p>
-                                {academicStructure.terms?.map(term => (
-                                    <p key={term.id} className="text-muted-foreground">{term.name}: {format(new Date(term.startDate), "MMM d")} - {format(new Date(term.endDate), "MMM d, yyyy")}</p>
-                                ))}
-                            </div>
-                             <div>
-                                <p className="font-medium">Assessment Structure</p>
-                                {academicStructure.assessments?.map(group => (
-                                    <div key={group.id} className="mt-2">
-                                        <p className="font-semibold text-foreground">{group.type}</p>
-                                        <div className="flex flex-wrap gap-2 mt-1">
-                                            {group.list.map(item => (
-                                                <Badge key={item.id} variant="secondary">{item.name}</Badge>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
+                        <div className="space-y-8">
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-base flex items-center gap-2">
+                                        <Calendar className="h-4 w-4" /> Academic Year
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-lg font-semibold text-primary">
+                                        {academicStructure.academicYear.startDate && academicStructure.academicYear.endDate ? 
+                                        `${format(new Date(academicStructure.academicYear.startDate), "PPP")} - ${format(new Date(academicStructure.academicYear.endDate), "PPP")}`
+                                        : 'Not Set'}
+                                    </p>
+                                </CardContent>
+                            </Card>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <Card>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-base flex items-center gap-2">
+                                            <Flag className="h-4 w-4" /> Terms / Semesters
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-2">
+                                        {academicStructure.terms?.map(term => (
+                                            <div key={term.id} className="p-2 border rounded-md">
+                                                <p className="font-semibold">{term.name}</p>
+                                                <p className="text-sm text-muted-foreground">{format(new Date(term.startDate), "MMM d")} - {format(new Date(term.endDate), "MMM d, yyyy")}</p>
+                                            </div>
+                                        ))}
+                                    </CardContent>
+                                </Card>
+
+                                <Card>
+                                     <CardHeader className="pb-2">
+                                        <CardTitle className="text-base flex items-center gap-2">
+                                            <Layers className="h-4 w-4" /> Assessment Structure
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        {academicStructure.assessments?.map(group => (
+                                            <div key={group.id}>
+                                                <p className="font-semibold text-foreground mb-2">{group.type}</p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {group.list.map(item => (
+                                                        <Badge key={item.id} variant="secondary">{item.name}</Badge>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </CardContent>
+                                </Card>
                             </div>
                         </div>
                     ) : (
@@ -75,7 +104,10 @@ export function AcademicStructure() {
                     )}
                 </CardContent>
                  <CardFooter>
-                    <Button variant="outline" onClick={() => setIsDialogOpen(true)}>Define Structure</Button>
+                    <Button variant="outline" onClick={() => setIsDialogOpen(true)}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Define Structure
+                    </Button>
                 </CardFooter>
             </Card>
             {academicStructure && (

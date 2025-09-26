@@ -20,6 +20,7 @@ import { AcademicStructure } from "@/lib/placeholder-data";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const assessmentItemSchema = z.object({
   id: z.string(),
@@ -92,56 +93,58 @@ export function AcademicStructureDialog({ isOpen, onOpenChange, structure }: Aca
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-3xl">
+            <DialogContent className="max-w-4xl">
                 <DialogHeader>
                     <DialogTitle>Define Academic Structure</DialogTitle>
                     <DialogDescription>Set the dates for your academic year and define the terms and assessments within it.</DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3']} className="w-full">
-                            <AccordionItem value="item-1">
-                                <AccordionTrigger>Academic Year</AccordionTrigger>
-                                <AccordionContent className="p-4">
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <FormField control={form.control} name="academicYear.startDate" render={({ field }) => ( <FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                        <FormField control={form.control} name="academicYear.endDate" render={({ field }) => ( <FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                    </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="item-2">
-                                <AccordionTrigger>Terms / Semesters</AccordionTrigger>
-                                <AccordionContent className="p-4 space-y-4">
-                                     {termFields.map((field, index) => (
-                                        <div key={field.id} className="grid grid-cols-10 gap-2 items-end">
-                                            <div className="col-span-4"><FormField control={form.control} name={`terms.${index}.name`} render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
-                                            <div className="col-span-3"><FormField control={form.control} name={`terms.${index}.startDate`} render={({ field }) => ( <FormItem><FormLabel>Start</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
-                                            <div className="col-span-3"><FormField control={form.control} name={`terms.${index}.endDate`} render={({ field }) => ( <FormItem><FormLabel>End</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
-                                            <Button type="button" variant="ghost" size="icon" onClick={() => removeTerm(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <ScrollArea className="h-[60vh]">
+                            <Accordion type="multiple" defaultValue={['item-1']} className="w-full pr-6">
+                                <AccordionItem value="item-1">
+                                    <AccordionTrigger>Academic Year</AccordionTrigger>
+                                    <AccordionContent className="p-4">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <FormField control={form.control} name="academicYear.startDate" render={({ field }) => ( <FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                            <FormField control={form.control} name="academicYear.endDate" render={({ field }) => ( <FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                         </div>
-                                     ))}
-                                     <Button type="button" variant="outline" size="sm" onClick={() => appendTerm({ id: `term${Date.now()}`, name: '', startDate: '', endDate: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Term</Button>
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="item-3">
-                                <AccordionTrigger>Assessment Structure</AccordionTrigger>
-                                <AccordionContent className="p-4 space-y-4">
-                                    {assessmentFields.map((field, groupIndex) => (
-                                        <div key={field.id} className="p-4 border rounded-lg">
-                                            <div className="flex justify-between items-center mb-4">
-                                                <FormField control={form.control} name={`assessments.${groupIndex}.type`} render={({ field }) => ( <FormItem className="flex-1 mr-4"><FormLabel>Assessment Type</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                                <Button type="button" variant="ghost" size="icon" onClick={() => removeAssessment(groupIndex)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                <AccordionItem value="item-2">
+                                    <AccordionTrigger>Terms / Semesters</AccordionTrigger>
+                                    <AccordionContent className="p-4 space-y-4">
+                                        {termFields.map((field, index) => (
+                                            <div key={field.id} className="grid grid-cols-10 gap-2 items-end">
+                                                <div className="col-span-4"><FormField control={form.control} name={`terms.${index}.name`} render={({ field }) => ( <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
+                                                <div className="col-span-3"><FormField control={form.control} name={`terms.${index}.startDate`} render={({ field }) => ( <FormItem><FormLabel>Start</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
+                                                <div className="col-span-3"><FormField control={form.control} name={`terms.${index}.endDate`} render={({ field }) => ( <FormItem><FormLabel>End</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} /></div>
+                                                <Button type="button" variant="ghost" size="icon" onClick={() => removeTerm(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                                             </div>
-                                            <div className="space-y-2">
-                                                <AssessmentList control={form.control} groupIndex={groupIndex} />
+                                        ))}
+                                        <Button type="button" variant="outline" size="sm" onClick={() => appendTerm({ id: `term${Date.now()}`, name: '', startDate: '', endDate: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Term</Button>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                <AccordionItem value="item-3">
+                                    <AccordionTrigger>Assessment Structure</AccordionTrigger>
+                                    <AccordionContent className="p-4 space-y-4">
+                                        {assessmentFields.map((field, groupIndex) => (
+                                            <div key={field.id} className="p-4 border rounded-lg">
+                                                <div className="flex justify-between items-center mb-4">
+                                                    <FormField control={form.control} name={`assessments.${groupIndex}.type`} render={({ field }) => ( <FormItem className="flex-1 mr-4"><FormLabel>Assessment Type</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => removeAssessment(groupIndex)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <AssessmentList control={form.control} groupIndex={groupIndex} />
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
-                                    <Button type="button" variant="outline" size="sm" onClick={() => appendAssessment({ id: `group${Date.now()}`, type: '', list: [] })}><PlusCircle className="mr-2 h-4 w-4" /> Add Assessment Type</Button>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                        <DialogFooter>
+                                        ))}
+                                        <Button type="button" variant="outline" size="sm" onClick={() => appendAssessment({ id: `group${Date.now()}`, type: '', list: [] })}><PlusCircle className="mr-2 h-4 w-4" /> Add Assessment Type</Button>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </ScrollArea>
+                        <DialogFooter className="pr-6">
                             <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
                             <Button type="submit" disabled={form.formState.isSubmitting}>
                                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -164,7 +167,7 @@ function AssessmentList({ control, groupIndex }: { control: any, groupIndex: num
   return (
     <div className="pl-4">
       {fields.map((field, index) => (
-        <div key={field.id} className="flex items-center gap-2">
+        <div key={field.id} className="flex items-center gap-2 mb-2">
           <FormField
             control={control}
             name={`assessments.${groupIndex}.list.${index}.name`}
