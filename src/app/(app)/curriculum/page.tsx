@@ -25,7 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Progress } from "@/components/ui/progress";
 import { useApp } from "@/context/app-context";
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
+import { format, differenceInDays, eachDayOfInterval } from "date-fns";
 import { UnitPlanDialog } from "./unit-plan-dialog";
 import { UnitPlan } from "@/lib/placeholder-data";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -44,7 +44,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function ScopeAndSequence() {
-    const { unitPlans, subjects, loading, deleteUnitPlan } = useApp();
+    const { unitPlans, subjects, loading, deleteUnitPlan, academicStructure } = useApp();
     const [selectedClass, setSelectedClass] = useState('10');
     const [selectedSubject, setSelectedSubject] = useState('All');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -75,6 +75,31 @@ function ScopeAndSequence() {
             toast({ variant: "destructive", title: "Error", description: "Failed to delete unit plan." });
         }
     };
+    
+    const calendarData = useMemo(() => {
+        if (!academicStructure) return { totalWorkingDays: 0, holidays: 0, bufferDays: 0, academicYearString: "Not Set" };
+
+        const { academicYear, holidays, bufferDays } = academicStructure;
+        const startDate = new Date(academicYear.startDate);
+        const endDate = new Date(academicYear.endDate);
+        
+        const academicYearString = `${format(startDate, "yyyy")}-${format(endDate, "yyyy")}`;
+        
+        const allDays = eachDayOfInterval({ start: startDate, end: endDate });
+        const totalDays = allDays.length;
+        
+        const weekends = allDays.filter(day => day.getDay() === 0 || day.getDay() === 6).length;
+        
+        const totalWorkingDays = totalDays - weekends - holidays - bufferDays;
+
+        return {
+            totalWorkingDays,
+            holidays,
+            bufferDays,
+            academicYearString,
+        }
+
+    }, [academicStructure]);
 
     return (
         <div className="space-y-6">
@@ -85,8 +110,8 @@ function ScopeAndSequence() {
                   <Calendar className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">220</div>
-                  <p className="text-xs text-muted-foreground">For Academic Year 2024-2025</p>
+                  <div className="text-2xl font-bold">{calendarData.totalWorkingDays}</div>
+                  <p className="text-xs text-muted-foreground">For Academic Year {calendarData.academicYearString}</p>
                 </CardContent>
               </Card>
               <Card>
@@ -95,7 +120,7 @@ function ScopeAndSequence() {
                   <BookOpen className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">45 Days</div>
+                  <div className="text-2xl font-bold">{calendarData.holidays} Days</div>
                   <p className="text-xs text-muted-foreground">Integrated from calendar</p>
                 </CardContent>
               </Card>
@@ -105,7 +130,7 @@ function ScopeAndSequence() {
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">15 Days</div>
+                  <div className="text-2xl font-bold">{calendarData.bufferDays} Days</div>
                   <p className="text-xs text-muted-foreground">Allocated for catch-up and exams</p>
                 </CardContent>
               </Card>

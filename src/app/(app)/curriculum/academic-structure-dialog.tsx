@@ -45,6 +45,8 @@ const structureSchema = z.object({
     startDate: z.string().min(1, "Start date is required."),
     endDate: z.string().min(1, "End date is required."),
   }),
+  holidays: z.coerce.number().min(0, "Holidays cannot be negative."),
+  bufferDays: z.coerce.number().min(0, "Buffer days cannot be negative."),
   terms: z.array(termSchema),
   assessments: z.array(assessmentGroupSchema),
 });
@@ -52,9 +54,9 @@ const structureSchema = z.object({
 type StructureFormValues = z.infer<typeof structureSchema>;
 
 type AcademicStructureDialogProps = {
+  structure: AcademicStructure;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  structure: AcademicStructure;
 };
 
 export function AcademicStructureDialog({ isOpen, onOpenChange, structure }: AcademicStructureDialogProps) {
@@ -65,6 +67,8 @@ export function AcademicStructureDialog({ isOpen, onOpenChange, structure }: Aca
         resolver: zodResolver(structureSchema),
         defaultValues: {
             academicYear: structure.academicYear,
+            holidays: structure.holidays,
+            bufferDays: structure.bufferDays,
             terms: structure.terms,
             assessments: structure.assessments,
         }
@@ -103,11 +107,13 @@ export function AcademicStructureDialog({ isOpen, onOpenChange, structure }: Aca
                         <ScrollArea className="h-[60vh]">
                             <Accordion type="multiple" defaultValue={['item-1']} className="w-full pr-6">
                                 <AccordionItem value="item-1">
-                                    <AccordionTrigger>Academic Year</AccordionTrigger>
+                                    <AccordionTrigger>Academic Year &amp; Calendar</AccordionTrigger>
                                     <AccordionContent className="p-4">
-                                        <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                                             <FormField control={form.control} name="academicYear.startDate" render={({ field }) => ( <FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                             <FormField control={form.control} name="academicYear.endDate" render={({ field }) => ( <FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                            <FormField control={form.control} name="holidays" render={({ field }) => ( <FormItem><FormLabel>Holidays</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                            <FormField control={form.control} name="bufferDays" render={({ field }) => ( <FormItem><FormLabel>Buffer Days</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>

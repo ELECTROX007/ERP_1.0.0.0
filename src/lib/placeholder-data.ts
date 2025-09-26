@@ -222,6 +222,8 @@ export type AcademicStructure = {
   terms: AcademicTerm[];
   assessments: AssessmentGroup[];
   grades: number[];
+  holidays: number;
+  bufferDays: number;
 };
 
 export const initialAcademicStructure: AcademicStructure = {
@@ -264,6 +266,8 @@ export const initialAcademicStructure: AcademicStructure = {
         }
     ],
     grades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    holidays: 45,
+    bufferDays: 15,
 };
 
 export type Subject = {
