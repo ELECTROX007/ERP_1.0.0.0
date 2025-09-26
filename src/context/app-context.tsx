@@ -107,7 +107,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           initialData.forEach(item => {
               const docId = idField ? item[idField] : item.id;
               if (!docId) {
-                  // If no idField and no id, auto-generate one
                   const docRef = doc(collectionRef);
                   batch.set(docRef, item);
               } else {
@@ -122,11 +121,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
     };
     
+    const seedAcademicStructure = async () => {
+        const docRef = doc(db, "academicStructure", "current");
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) {
+             console.log("Seeding academic structure...");
+             await setDoc(docRef, initialAcademicStructure);
+        } else {
+            console.log("Updating academic structure with latest initial data...");
+            await updateDoc(docRef, initialAcademicStructure);
+        }
+    };
+
     seedData('seatManagement', initialSeatManagementData);
     seedData('staff', initialStaff);
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
     seedData('performanceAppraisals', initialPerformanceAppraisals);
-    seedData('academicStructure', [initialAcademicStructure]);
+    seedAcademicStructure();
     seedData('subjects', initialSubjects);
     seedData('streams', initialStreams);
 
