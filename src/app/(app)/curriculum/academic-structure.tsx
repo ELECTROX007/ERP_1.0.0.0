@@ -45,18 +45,20 @@ export function AcademicStructure() {
                             <div>
                                 <p className="font-medium">Academic Year</p>
                                 <p className="text-muted-foreground">
-                                    {format(new Date(academicStructure.academicYear.startDate), "PPP")} - {format(new Date(academicStructure.academicYear.endDate), "PPP")}
+                                    {academicStructure.academicYear.startDate && academicStructure.academicYear.endDate ? 
+                                    `${format(new Date(academicStructure.academicYear.startDate), "PPP")} - ${format(new Date(academicStructure.academicYear.endDate), "PPP")}`
+                                    : 'Not Set'}
                                 </p>
                             </div>
                              <div>
                                 <p className="font-medium">Terms</p>
-                                {academicStructure.terms.map(term => (
+                                {academicStructure.terms?.map(term => (
                                     <p key={term.id} className="text-muted-foreground">{term.name}: {format(new Date(term.startDate), "MMM d")} - {format(new Date(term.endDate), "MMM d, yyyy")}</p>
                                 ))}
                             </div>
                              <div>
                                 <p className="font-medium">Assessment Structure</p>
-                                {academicStructure.assessments.map(group => (
+                                {academicStructure.assessments?.map(group => (
                                     <div key={group.id} className="mt-2">
                                         <p className="font-semibold text-foreground">{group.type}</p>
                                         <div className="flex flex-wrap gap-2 mt-1">
