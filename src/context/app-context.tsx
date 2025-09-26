@@ -1,8 +1,9 @@
 
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -14,6 +15,8 @@ type NewSubjectData = Omit<Subject, 'id'>;
 type UpdateSubjectData = Partial<NewSubjectData>;
 type NewStreamData = Omit<Stream, 'id'>;
 type UpdateStreamData = Partial<NewStreamData>;
+type NewUnitPlanData = Omit<UnitPlan, 'id'>;
+type UpdateUnitPlanData = Partial<NewUnitPlanData>;
 
 
 interface AppContextType {
@@ -28,6 +31,7 @@ interface AppContextType {
   academicStructure: AcademicStructure | null;
   subjects: Subject[];
   streams: Stream[];
+  unitPlans: UnitPlan[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -52,6 +56,9 @@ interface AppContextType {
   addStream: (stream: NewStreamData) => Promise<void>;
   updateStream: (id: string, stream: UpdateStreamData) => Promise<void>;
   deleteStream: (id: string) => Promise<void>;
+  addUnitPlan: (plan: NewUnitPlanData) => Promise<void>;
+  updateUnitPlan: (id: string, plan: UpdateUnitPlanData) => Promise<void>;
+  deleteUnitPlan: (id: string) => Promise<void>;
 
 
   loading: {
@@ -66,6 +73,7 @@ interface AppContextType {
     academicStructure: boolean;
     subjects: boolean;
     streams: boolean;
+    unitPlans: boolean;
   };
 }
 
@@ -83,6 +91,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [academicStructure, setAcademicStructure] = useState<AcademicStructure | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
+  const [unitPlans, setUnitPlans] = useState<UnitPlan[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -96,6 +105,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     academicStructure: true,
     subjects: true,
     streams: true,
+    unitPlans: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -139,6 +149,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedAcademicStructure();
     seedData('subjects', initialSubjects);
     seedData('streams', initialStreams);
+    seedData('unitPlans', initialUnitPlans);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -213,6 +224,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setStreams(list);
         setLoadingState('streams', false);
     }, (error) => { console.error("Streams listener error:", error); setLoadingState('streams', false); });
+    
+    const unsubUnitPlans = onSnapshot(collection(db, "unitPlans"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as UnitPlan));
+        setUnitPlans(list);
+        setLoadingState('unitPlans', false);
+    }, (error) => { console.error("Unit Plans listener error:", error); setLoadingState('unitPlans', false); });
 
 
     return () => {
@@ -227,6 +244,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubAcademicStructure();
         unsubSubjects();
         unsubStreams();
+        unsubUnitPlans();
     };
   }, []);
 
@@ -430,6 +448,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "streams", id));
   }
 
+  const addUnitPlan = async (planData: NewUnitPlanData) => {
+    await addDoc(collection(db, "unitPlans"), planData);
+  };
+
+  const updateUnitPlan = async (id: string, planData: UpdateUnitPlanData) => {
+    const planDoc = doc(db, "unitPlans", id);
+    await updateDoc(planDoc, planData);
+  };
+
+  const deleteUnitPlan = async (id: string) => {
+    await deleteDoc(doc(db, "unitPlans", id));
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -444,6 +475,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         academicStructure,
         subjects,
         streams,
+        unitPlans,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -465,6 +497,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addStream,
         updateStream,
         deleteStream,
+        addUnitPlan,
+        updateUnitPlan,
+        deleteUnitPlan,
         loading 
     }}>
       {children}
@@ -479,3 +514,4 @@ export const useApp = () => {
   }
   return context;
 };
+

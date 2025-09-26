@@ -1,4 +1,6 @@
 
+"use client";
+
 import { PageHeader } from "@/components/page-header";
 import {
   Card,
@@ -17,51 +19,65 @@ import {
 import { AcademicStructure } from "./academic-structure";
 import { SubjectStreamManagement } from "./subject-stream-management";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, BookOpen, PlusCircle } from "lucide-react";
+import { Calendar, Clock, BookOpen, MoreHorizontal, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
+import { useApp } from "@/context/app-context";
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import { UnitPlanDialog } from "./unit-plan-dialog";
+import { UnitPlan } from "@/lib/placeholder-data";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
 
+function ScopeAndSequence() {
+    const { unitPlans, subjects, loading, deleteUnitPlan } = useApp();
+    const [selectedClass, setSelectedClass] = useState('10');
+    const [selectedSubject, setSelectedSubject] = useState('Science');
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [selectedPlan, setSelectedPlan] = useState<UnitPlan | undefined>(undefined);
+    const { toast } = useToast();
 
-const plans = [
-    { unit: "1. Chemical Reactions", hours: "12 hrs", timeline: "Apr 1 - Apr 15", progress: 100 },
-    { unit: "2. Acids, Bases, Salts", hours: "15 hrs", timeline: "Apr 16 - May 5", progress: 75 },
-    { unit: "3. Metals and Non-metals", hours: "18 hrs", timeline: "May 6 - May 25", progress: 40 },
-];
+    const filteredPlans = useMemo(() => {
+        return unitPlans
+            .filter(plan => plan.class === parseInt(selectedClass))
+            .filter(plan => plan.subject === selectedSubject);
+    }, [unitPlans, selectedClass, selectedSubject]);
 
-export default function CurriculumPage() {
-  return (
-    <div>
-      <PageHeader
-        title="Curriculum Management"
-        description="Design, manage, and track curriculum across all subjects and grades."
-      />
-      <Tabs defaultValue="framework">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="framework">Curriculum Framework</TabsTrigger>
-          <TabsTrigger value="syllabus">Subject & Syllabus</TabsTrigger>
-          <TabsTrigger value="sequence">Scope & Sequence</TabsTrigger>
-          <TabsTrigger value="compliance">Compliance Dashboard</TabsTrigger>
-        </TabsList>
-        <TabsContent value="framework">
-          <Card>
-            <CardHeader>
-              <CardTitle>Curriculum Framework</CardTitle>
-              <CardDescription>
-                Define the overall structure and educational goals of your
-                curriculum.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <AcademicStructure />
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="syllabus">
-          <SubjectStreamManagement />
-        </TabsContent>
-        <TabsContent value="sequence">
-          <div className="space-y-6">
+    const handleEditPlan = (plan: UnitPlan) => {
+        setSelectedPlan(plan);
+        setIsDialogOpen(true);
+    };
+
+    const handleCreatePlan = () => {
+        setSelectedPlan(undefined);
+        setIsDialogOpen(true);
+    };
+    
+    const handleDeletePlan = async (id: string) => {
+        try {
+            await deleteUnitPlan(id);
+            toast({ title: "Success", description: "Unit plan has been deleted." });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete unit plan." });
+        }
+    };
+
+    return (
+        <div className="space-y-6">
             <div className="grid gap-6 md:grid-cols-3">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -96,7 +112,7 @@ export default function CurriculumPage() {
             </div>
             <Card>
               <CardHeader>
-                <CardTitle>Scope & Sequence Planning</CardTitle>
+                <CardTitle>Scope &amp; Sequence Planning</CardTitle>
                 <CardDescription>
                   Break down the syllabus into units and map it to the academic calendar.
                 </CardDescription>
@@ -104,24 +120,24 @@ export default function CurriculumPage() {
               <CardContent>
                 <div className="flex items-center gap-4 mb-6">
                     <span className="font-medium">Plan for:</span>
-                    <Select defaultValue="10">
+                    <Select value={selectedClass} onValueChange={setSelectedClass}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select Class" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="10">Class 10</SelectItem>
-                            <SelectItem value="9">Class 9</SelectItem>
-                            <SelectItem value="11">Class 11</SelectItem>
+                            {Array.from({length: 12}, (_, i) => i+1).map(grade => (
+                                <SelectItem key={grade} value={String(grade)}>Class {grade}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
-                     <Select defaultValue="science">
+                     <Select value={selectedSubject} onValueChange={setSelectedSubject}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select Subject" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="science">Science</SelectItem>
-                            <SelectItem value="maths">Maths</SelectItem>
-                            <SelectItem value="english">English</SelectItem>
+                            {subjects.map(subject => (
+                                <SelectItem key={subject.id} value={subject.name}>{subject.name}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
@@ -136,14 +152,42 @@ export default function CurriculumPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {plans.map((plan) => (
-                            <TableRow key={plan.unit}>
+                        {loading.unitPlans ? (
+                            <TableRow><TableCell colSpan={5} className="h-24 text-center">Loading...</TableCell></TableRow>
+                        ) : filteredPlans.map((plan) => (
+                            <TableRow key={plan.id}>
                                 <TableCell className="font-medium">{plan.unit}</TableCell>
-                                <TableCell>{plan.hours}</TableCell>
-                                <TableCell>{plan.timeline}</TableCell>
+                                <TableCell>{plan.hours} hrs</TableCell>
+                                <TableCell>{format(new Date(plan.startDate), 'MMM d')} - {format(new Date(plan.endDate), 'MMM d')}</TableCell>
                                 <TableCell><Progress value={plan.progress} className="w-[60%]" /></TableCell>
                                 <TableCell className="text-right">
-                                    <Button variant="outline" size="sm">View Plan</Button>
+                                    <AlertDialog>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuItem onClick={() => handleEditPlan(plan)}>View / Edit Plan</DropdownMenuItem>
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                    </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>This will permanently delete the unit plan "{plan.unit}".</AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDeletePlan(plan.id)} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                                                    Delete
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -151,13 +195,57 @@ export default function CurriculumPage() {
                 </Table>
               </CardContent>
               <CardFooter>
-                 <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
+                 <Button onClick={handleCreatePlan}>
                     Create Unit Plan
                 </Button>
               </CardFooter>
             </Card>
-          </div>
+
+            <UnitPlanDialog
+                isOpen={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+                plan={selectedPlan}
+                defaultClass={parseInt(selectedClass)}
+                defaultSubject={selectedSubject}
+            />
+        </div>
+    );
+}
+
+
+export default function CurriculumPage() {
+  return (
+    <div>
+      <PageHeader
+        title="Curriculum Management"
+        description="Design, manage, and track curriculum across all subjects and grades."
+      />
+      <Tabs defaultValue="framework">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="framework">Curriculum Framework</TabsTrigger>
+          <TabsTrigger value="syllabus">Subject &amp; Syllabus</TabsTrigger>
+          <TabsTrigger value="sequence">Scope &amp; Sequence</TabsTrigger>
+          <TabsTrigger value="compliance">Compliance Dashboard</TabsTrigger>
+        </TabsList>
+        <TabsContent value="framework">
+          <Card>
+            <CardHeader>
+              <CardTitle>Curriculum Framework</CardTitle>
+              <CardDescription>
+                Define the overall structure and educational goals of your
+                curriculum.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <AcademicStructure />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="syllabus">
+          <SubjectStreamManagement />
+        </TabsContent>
+        <TabsContent value="sequence">
+          <ScopeAndSequence />
         </TabsContent>
         <TabsContent value="compliance">
           <Card>

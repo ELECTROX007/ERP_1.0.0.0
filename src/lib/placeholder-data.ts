@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -285,10 +286,29 @@ export const initialSubjects: Subject[] = [
   { id: 'subj4', code: 'PHY', name: 'Physics', type: 'Core' },
   { id: 'subj5', code: 'CHEM', name: 'Chemistry', type: 'Core' },
   { id: 'subj6', code: 'MATH', name: 'Mathematics', type: 'Core' },
+  { id: 'subj7', code: 'SCI', name: 'Science', type: 'Core' },
 ];
 
 export const initialStreams: Stream[] = [
   { id: 'strm1', name: 'Science', subjects: 'English, Physics, Chemistry, Mathematics, Computer Science' },
   { id: 'strm2', name: 'Commerce', subjects: 'English, Accountancy, Business Studies, Economics, Mathematics' },
   { id: 'strm3', name: 'Humanities', subjects: 'English, History, Political Science, Psychology, Sociology' },
+];
+
+export type UnitPlan = {
+  id: string;
+  class: number;
+  subject: string;
+  unit: string;
+  hours: number;
+  startDate: string;
+  endDate: string;
+  progress: number;
+};
+
+export const initialUnitPlans: UnitPlan[] = [
+    { id: 'plan1', class: 10, subject: 'Science', unit: '1. Chemical Reactions', hours: 12, startDate: '2024-04-01', endDate: '2024-04-15', progress: 100 },
+    { id: 'plan2', class: 10, subject: 'Science', unit: '2. Acids, Bases, Salts', hours: 15, startDate: '2024-04-16', endDate: '2024-05-05', progress: 75 },
+    { id: 'plan3', class: 10, subject: 'Science', unit: '3. Metals and Non-metals', hours: 18, startDate: '2024-05-06', endDate: '2024-05-25', progress: 40 },
+    { id: 'plan4', class: 10, subject: 'Maths', unit: '1. Real Numbers', hours: 10, startDate: '2024-04-01', endDate: '2024-04-12', progress: 90 },
 ];
