@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/tabs";
 import { AcademicStructure } from "./academic-structure";
 import { SubjectStreamManagement } from "./subject-stream-management";
+import { CheckCircle } from "lucide-react";
 
 export default function CurriculumPage() {
   return (
@@ -57,11 +58,28 @@ export default function CurriculumPage() {
                 grade levels.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <p>
-                This section will feature tools for planning the long-term
-                scope and sequence of learning.
-              </p>
+            <CardContent className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Academic Calendar Integration</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 text-muted-foreground">
+                    <li className="flex items-start">
+                      <CheckCircle className="h-5 w-5 mr-3 text-green-500 flex-shrink-0 mt-1" />
+                      <span>Map curriculum to working days and academic calendar</span>
+                    </li>
+                    <li className="flex items-start">
+                      <CheckCircle className="h-5 w-5 mr-3 text-green-500 flex-shrink-0 mt-1" />
+                      <span>Holiday and event integration with curriculum planning</span>
+                    </li>
+                    <li className="flex items-start">
+                      <CheckCircle className="h-5 w-5 mr-3 text-green-500 flex-shrink-0 mt-1" />
+                      <span>Buffer days allocation for revision and catch-up</span>
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
             </CardContent>
           </Card>
         </TabsContent>
