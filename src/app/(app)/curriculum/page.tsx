@@ -222,11 +222,10 @@ export default function CurriculumPage() {
         description="Design, manage, and track curriculum across all subjects and grades."
       />
       <Tabs defaultValue="framework">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="framework">Curriculum Framework</TabsTrigger>
           <TabsTrigger value="syllabus">Subject &amp; Syllabus</TabsTrigger>
           <TabsTrigger value="sequence">Scope &amp; Sequence</TabsTrigger>
-          <TabsTrigger value="compliance">Compliance Dashboard</TabsTrigger>
         </TabsList>
         <TabsContent value="framework">
           <Card>
@@ -247,23 +246,6 @@ export default function CurriculumPage() {
         </TabsContent>
         <TabsContent value="sequence">
           <ScopeAndSequence />
-        </TabsContent>
-        <TabsContent value="compliance">
-          <Card>
-            <CardHeader>
-              <CardTitle>Compliance Dashboard</CardTitle>
-              <CardDescription>
-                Track curriculum adherence to national or state educational
-                standards.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <p>
-                This section will provide a dashboard to monitor compliance
-                with educational standards.
-              </p>
-            </CardContent>
-          </Card>
         </TabsContent>
       </Tabs>
     </div>
