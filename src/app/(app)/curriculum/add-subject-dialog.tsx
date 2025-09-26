@@ -74,7 +74,7 @@ export function AddSubjectDialog({ onSave, subject, trigger }: AddSubjectDialogP
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 {trigger ? (
-                    <div className={cn("w-full h-full cursor-pointer", !subject && "hidden")}>
+                    <div className={cn("relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50", "w-full")}>
                         {trigger}
                     </div>
                 ) : (

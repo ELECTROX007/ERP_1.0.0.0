@@ -12,6 +12,8 @@ type NewStaffData = Omit<Staff, 'avatar'>;
 type UpdateStaffData = Partial<Omit<Staff, 'id' | 'avatar'>>;
 type NewSubjectData = Omit<Subject, 'id'>;
 type UpdateSubjectData = Partial<NewSubjectData>;
+type NewStreamData = Omit<Stream, 'id'>;
+type UpdateStreamData = Partial<NewStreamData>;
 
 
 interface AppContextType {
@@ -46,6 +48,10 @@ interface AppContextType {
   deleteStaffMember: (id: string) => Promise<void>;
   addSubject: (subject: NewSubjectData) => Promise<void>;
   updateSubject: (id: string, subject: UpdateSubjectData) => Promise<void>;
+  deleteSubject: (id: string) => Promise<void>;
+  addStream: (stream: NewStreamData) => Promise<void>;
+  updateStream: (id: string, stream: UpdateStreamData) => Promise<void>;
+  deleteStream: (id: string) => Promise<void>;
 
 
   loading: {
@@ -123,14 +129,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     const seedAcademicStructure = async () => {
         const docRef = doc(db, "academicStructure", "current");
-        const docSnap = await getDoc(docRef);
-        if (!docSnap.exists()) {
-             console.log("Seeding academic structure...");
-             await setDoc(docRef, initialAcademicStructure);
-        } else {
-            console.log("Updating academic structure with latest initial data...");
-            await updateDoc(docRef, initialAcademicStructure);
-        }
+        await updateDoc(docRef, initialAcademicStructure);
     };
 
     seedData('seatManagement', initialSeatManagementData);
@@ -400,8 +399,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const updateAcademicStructure = async (structure: Partial<AcademicStructure>) => {
+    const { id, ...dataToUpdate } = structure;
     const structureRef = doc(db, "academicStructure", "current");
-    await updateDoc(structureRef, structure);
+    await updateDoc(structureRef, dataToUpdate);
   };
 
   const addSubject = async (subjectData: NewSubjectData) => {
@@ -412,6 +412,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const subjectDoc = doc(db, "subjects", id);
     await updateDoc(subjectDoc, subjectData);
   };
+
+  const deleteSubject = async (id: string) => {
+    await deleteDoc(doc(db, "subjects", id));
+  };
+  
+  const addStream = async (streamData: NewStreamData) => {
+    await addDoc(collection(db, "streams"), streamData);
+  };
+  
+  const updateStream = async (id: string, streamData: UpdateStreamData) => {
+    const streamDoc = doc(db, "streams", id);
+    await updateDoc(streamDoc, streamData);
+  };
+
+  const deleteStream = async (id: string) => {
+    await deleteDoc(doc(db, "streams", id));
+  }
 
 
   return (
@@ -444,6 +461,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         deleteStaffMember,
         addSubject,
         updateSubject,
+        deleteSubject,
+        addStream,
+        updateStream,
+        deleteStream,
         loading 
     }}>
       {children}
