@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AcademicStructureDialog } from './academic-structure-dialog';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Edit, Flag, Layers } from 'lucide-react';
+import { Calendar, Edit, Flag, Layers, GitBranch, GitCommit } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 export function AcademicStructure() {
     const { academicStructure, loading } = useApp();
@@ -84,17 +85,30 @@ export function AcademicStructure() {
                                             <Layers className="h-4 w-4" /> Assessment Structure
                                         </CardTitle>
                                     </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        {academicStructure.assessments?.map(group => (
-                                            <div key={group.id}>
-                                                <p className="font-semibold text-foreground mb-2">{group.type}</p>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {group.list.map(item => (
-                                                        <Badge key={item.id} variant="secondary">{item.name}</Badge>
-                                                    ))}
+                                    <CardContent>
+                                        <div className="flex flex-col gap-6">
+                                            {academicStructure.assessments?.map((group, index) => (
+                                                <div key={group.id} className="flex items-start gap-4">
+                                                    <div className="flex flex-col items-center">
+                                                        <GitCommit className="h-6 w-6 text-primary" />
+                                                        {index < (academicStructure.assessments?.length ?? 0) - 1 && (
+                                                            <div className="w-px h-full bg-border my-1"></div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex-1 space-y-3">
+                                                        <p className="font-semibold text-foreground pt-0.5">{group.type}</p>
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {group.list.map(item => (
+                                                                <div key={item.id} className="flex items-center gap-2">
+                                                                    <div className="w-6 h-px bg-border"></div>
+                                                                    <Badge variant="secondary">{item.name}</Badge>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            ))}
+                                        </div>
                                     </CardContent>
                                 </Card>
                             </div>
