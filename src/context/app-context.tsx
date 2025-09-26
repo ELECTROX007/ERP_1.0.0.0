@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -10,6 +10,8 @@ type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dat
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
 type NewStaffData = Omit<Staff, 'avatar'>;
 type UpdateStaffData = Partial<Omit<Staff, 'id' | 'avatar'>>;
+type NewSubjectData = Omit<Subject, 'id'>;
+type UpdateSubjectData = Partial<NewSubjectData>;
 
 
 interface AppContextType {
@@ -22,6 +24,8 @@ interface AppContextType {
   staffLeaveRequests: StaffLeaveRequest[];
   performanceAppraisals: PerformanceAppraisal[];
   academicStructure: AcademicStructure | null;
+  subjects: Subject[];
+  streams: Stream[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -40,6 +44,8 @@ interface AppContextType {
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
   deleteStaffMember: (id: string) => Promise<void>;
+  addSubject: (subject: NewSubjectData) => Promise<void>;
+  updateSubject: (id: string, subject: UpdateSubjectData) => Promise<void>;
 
 
   loading: {
@@ -52,6 +58,8 @@ interface AppContextType {
     staffLeave: boolean;
     performance: boolean;
     academicStructure: boolean;
+    subjects: boolean;
+    streams: boolean;
   };
 }
 
@@ -67,6 +75,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [staffLeaveRequests, setStaffLeaveRequests] = useState<StaffLeaveRequest[]>([]);
   const [performanceAppraisals, setPerformanceAppraisals] = useState<PerformanceAppraisal[]>([]);
   const [academicStructure, setAcademicStructure] = useState<AcademicStructure | null>(null);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [streams, setStreams] = useState<Stream[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -78,6 +88,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     staffLeave: true,
     performance: true,
     academicStructure: true,
+    subjects: true,
+    streams: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -86,21 +98,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const seedData = async (collectionName: string, initialData: any[], idField?: string) => {
-      const collectionRef = collection(db, collectionName);
-      const snapshot = await getDocs(collectionRef);
-      if (snapshot.empty) {
-        console.log(`Seeding ${collectionName}...`);
-        const batch = writeBatch(db);
-        initialData.forEach(item => {
-            const docId = idField ? item[idField] : item.id;
-            if (!docId) {
-                console.error(`Missing idField '${idField}' for item in ${collectionName}:`, item);
-                return;
-            }
-            const docRef = doc(db, collectionName, docId);
-            batch.set(docRef, item);
-        });
-        await batch.commit();
+      try {
+        const collectionRef = collection(db, collectionName);
+        const snapshot = await getDocs(collectionRef);
+        if (snapshot.empty) {
+          console.log(`Seeding ${collectionName}...`);
+          const batch = writeBatch(db);
+          initialData.forEach(item => {
+              const docId = idField ? item[idField] : item.id;
+              if (!docId) {
+                  // If no idField and no id, auto-generate one
+                  const docRef = doc(collectionRef);
+                  batch.set(docRef, item);
+              } else {
+                  const docRef = doc(db, collectionName, docId);
+                  batch.set(docRef, item);
+              }
+          });
+          await batch.commit();
+        }
+      } catch (error) {
+          console.error(`Error seeding ${collectionName}:`, error);
       }
     };
     
@@ -109,6 +127,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
     seedData('performanceAppraisals', initialPerformanceAppraisals);
     seedData('academicStructure', [initialAcademicStructure]);
+    seedData('subjects', initialSubjects);
+    seedData('streams', initialStreams);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -171,6 +191,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
         setLoadingState('academicStructure', false);
     }, (error) => { console.error("Academic Structure listener error:", error); setLoadingState('academicStructure', false); });
+    
+    const unsubSubjects = onSnapshot(collection(db, "subjects"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Subject));
+        setSubjects(list);
+        setLoadingState('subjects', false);
+    }, (error) => { console.error("Subjects listener error:", error); setLoadingState('subjects', false); });
+
+    const unsubStreams = onSnapshot(collection(db, "streams"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Stream));
+        setStreams(list);
+        setLoadingState('streams', false);
+    }, (error) => { console.error("Streams listener error:", error); setLoadingState('streams', false); });
 
 
     return () => {
@@ -183,6 +215,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubStaffLeave();
         unsubPerformance();
         unsubAcademicStructure();
+        unsubSubjects();
+        unsubStreams();
     };
   }, []);
 
@@ -359,6 +393,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await updateDoc(structureRef, structure);
   };
 
+  const addSubject = async (subjectData: NewSubjectData) => {
+    await addDoc(collection(db, "subjects"), subjectData);
+  };
+
+  const updateSubject = async (id: string, subjectData: UpdateSubjectData) => {
+    const subjectDoc = doc(db, "subjects", id);
+    await updateDoc(subjectDoc, subjectData);
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -371,6 +414,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         staffLeaveRequests,
         performanceAppraisals,
         academicStructure,
+        subjects,
+        streams,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -386,6 +431,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addStaffMember,
         updateStaffMember,
         deleteStaffMember,
+        addSubject,
+        updateSubject,
         loading 
     }}>
       {children}
@@ -400,5 +447,3 @@ export const useApp = () => {
   }
   return context;
 };
-
-    

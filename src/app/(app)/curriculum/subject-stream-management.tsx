@@ -23,24 +23,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Edit, PlusCircle } from "lucide-react";
+import { Edit } from "lucide-react";
+import { useApp } from "@/context/app-context";
+import { AddSubjectDialog } from "./add-subject-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const subjects = [
-  { code: 'ENG', name: 'English', type: 'Core' },
-  { code: 'AI', name: 'Artificial Intelligence', type: 'Skill-based' },
-  { code: 'ART', name: 'Visual Arts', type: 'Co-Scholastic' },
-  { code: 'PHY', name: 'Physics', type: 'Core' },
-  { code: 'CHEM', name: 'Chemistry', type: 'Core' },
-  { code: 'MATH', name: 'Mathematics', type: 'Core' },
-];
-
-const streams = [
-  { name: 'Science', subjects: 'English, Physics, Chemistry, Mathematics, Computer Science' },
-  { name: 'Commerce', subjects: 'English, Accountancy, Business Studies, Economics, Mathematics' },
-  { name: 'Humanities', subjects: 'English, History, Political Science, Psychology, Sociology' },
-];
 
 export function SubjectStreamManagement() {
+  const { subjects, streams, loading, addSubject, updateSubject } = useApp();
+  
   return (
     <Card>
       <CardHeader>
@@ -59,61 +50,81 @@ export function SubjectStreamManagement() {
           <TabsContent value="catalog" className="mt-4">
             <Card>
               <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[100px]">Code</TableHead>
-                      <TableHead>Subject Name</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {subjects.map((subject) => (
-                      <TableRow key={subject.code}>
-                        <TableCell className="font-medium">{subject.code}</TableCell>
-                        <TableCell>{subject.name}</TableCell>
-                        <TableCell>{subject.type}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                {loading.subjects ? (
+                    <div className="p-6 space-y-2">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-[100px]">Code</TableHead>
+                          <TableHead>Subject Name</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {subjects.map((subject) => (
+                          <TableRow key={subject.id}>
+                            <TableCell className="font-medium">{subject.code}</TableCell>
+                            <TableCell>{subject.name}</TableCell>
+                            <TableCell>{subject.type}</TableCell>
+                            <TableCell className="text-right">
+                              <AddSubjectDialog
+                                trigger={
+                                  <Button variant="ghost" size="icon">
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                }
+                                onSave={(data) => updateSubject(subject.id, data)}
+                                subject={subject}
+                              />
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                )}
               </CardContent>
               <CardHeader>
-                  <Button><PlusCircle className="mr-2 h-4 w-4" /> Add New Subject</Button>
+                  <AddSubjectDialog onSave={(data) => addSubject(data)} />
               </CardHeader>
             </Card>
           </TabsContent>
           <TabsContent value="streams" className="mt-4">
              <Card>
               <CardContent className="p-0">
-                 <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Stream Name</TableHead>
-                      <TableHead>Subject Combinations</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {streams.map((stream) => (
-                      <TableRow key={stream.name}>
-                        <TableCell className="font-medium">{stream.name}</TableCell>
-                        <TableCell>{stream.subjects}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                 {loading.streams ? (
+                    <div className="p-6 space-y-2">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                 ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Stream Name</TableHead>
+                          <TableHead>Subject Combinations</TableHead>
+                          <TableHead className="text-right">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {streams.map((stream) => (
+                          <TableRow key={stream.id}>
+                            <TableCell className="font-medium">{stream.name}</TableCell>
+                            <TableCell>{stream.subjects}</TableCell>
+                            <TableCell className="text-right">
+                              <Button variant="ghost" size="icon">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                 )}
               </CardContent>
             </Card>
           </TabsContent>

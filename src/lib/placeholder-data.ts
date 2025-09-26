@@ -93,7 +93,7 @@ export const initialStudents: Student[] = [
   // Keeping this here for reference, but it's no longer used.
 ];
 
-export const subjects = ['Math', 'Science', 'History', 'English', 'Art', 'Physical Education'];
+// export const subjects = ['Math', 'Science', 'History', 'English', 'Art', 'Physical Education'];
 
 export type TimetableEntry = {
   time: string;
@@ -224,3 +224,30 @@ export const initialAcademicStructure: AcademicStructure = {
     grades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
 };
 
+export type Subject = {
+  id: string;
+  code: string;
+  name: string;
+  type: 'Core' | 'Skill-based' | 'Co-Scholastic' | 'Language';
+};
+
+export type Stream = {
+  id: string;
+  name: string;
+  subjects: string; // comma-separated list of subject names
+};
+
+export const initialSubjects: Subject[] = [
+  { id: 'subj1', code: 'ENG', name: 'English', type: 'Core' },
+  { id: 'subj2', code: 'AI', name: 'Artificial Intelligence', type: 'Skill-based' },
+  { id: 'subj3', code: 'ART', name: 'Visual Arts', type: 'Co-Scholastic' },
+  { id: 'subj4', code: 'PHY', name: 'Physics', type: 'Core' },
+  { id: 'subj5', code: 'CHEM', name: 'Chemistry', type: 'Core' },
+  { id: 'subj6', code: 'MATH', name: 'Mathematics', type: 'Core' },
+];
+
+export const initialStreams: Stream[] = [
+  { id: 'strm1', name: 'Science', subjects: 'English, Physics, Chemistry, Mathematics, Computer Science' },
+  { id: 'strm2', name: 'Commerce', subjects: 'English, Accountancy, Business Studies, Economics, Mathematics' },
+  { id: 'strm3', name: 'Humanities', subjects: 'English, History, Political Science, Psychology, Sociology' },
+];
