@@ -19,7 +19,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle, Trash2, Bot } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, Bot, FileText } from "lucide-react";
 import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
 import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -75,7 +75,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
-  const { staff, subjects } = useApp();
+  const { staff, subjects, timetables } = useApp();
 
   const form = useForm<TimetableFormValues>({
     resolver: zodResolver(timetableSchema),
@@ -135,6 +135,29 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
       }
   };
 
+  const handleFillWithSample = () => {
+    if (!selectedGrade) {
+        toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
+        return;
+    }
+    const sampleTimetable = timetables.find(t => t.id === selectedGrade);
+    if (!sampleTimetable) {
+        toast({ variant: "destructive", title: "Error", description: "No sample data found for the selected grade." });
+        return;
+    }
+
+    form.setValue("timeSlots", sampleTimetable.timeSlots);
+    const newSchedule: any = {};
+    days.forEach(day => {
+      newSchedule[day] = sampleTimetable.timeSlots.map(time => {
+        return sampleTimetable.schedule[day]?.[time] || { subject: "", teacher: "", room: "" };
+      });
+    });
+    form.setValue("schedule", newSchedule);
+
+    toast({ title: "Form Filled", description: "The form has been populated with sample data." });
+  };
+
 
   const onSubmit = async (data: TimetableFormValues) => {
     try {
@@ -171,7 +194,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
         <DialogHeader>
           <DialogTitle>Add New Timetable</DialogTitle>
           <DialogDescription>
-            Manually create a new timetable for a specific grade, or use AI to generate one.
+            Manually create a new timetable for a specific grade, or use an assistant to generate one.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -265,10 +288,16 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
             </ScrollArea>
             <DialogFooter className="pr-6">
                 <div className="flex w-full justify-between">
-                    <Button type="button" variant="outline" onClick={handleAutogenerate} disabled={isGenerating}>
-                        {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
-                        Auto-generate with AI
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button type="button" variant="outline" onClick={handleAutogenerate} disabled={isGenerating}>
+                            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
+                            Auto-generate with AI
+                        </Button>
+                        <Button type="button" variant="outline" onClick={handleFillWithSample}>
+                            <FileText className="mr-2 h-4 w-4" />
+                            Fill with Sample
+                        </Button>
+                    </div>
                     <div className="flex gap-2">
                         <DialogClose asChild>
                             <Button type="button" variant="secondary">Cancel</Button>
@@ -286,3 +315,5 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
+
+    
