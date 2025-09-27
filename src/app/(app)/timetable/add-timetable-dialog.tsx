@@ -146,11 +146,17 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
         return;
     }
 
-    form.setValue("timeSlots", sampleTimetable.timeSlots);
+    const newTimeSlots = sampleTimetable.timeSlots || defaultTimeSlots;
+    form.setValue("timeSlots", newTimeSlots);
+
     const newSchedule: any = {};
     days.forEach(day => {
-      newSchedule[day] = sampleTimetable.timeSlots.map(time => {
-        return sampleTimetable.schedule[day]?.[time] || { subject: "", teacher: "", room: "" };
+      newSchedule[day] = newTimeSlots.map(time => {
+        const slot = sampleTimetable.schedule[day]?.[time];
+        if (slot) {
+          return slot;
+        }
+        return time === "12:00-13:00" ? { activity: "Lunch Break" } : { subject: "", teacher: "", room: "" };
       });
     });
     form.setValue("schedule", newSchedule);
@@ -315,5 +321,3 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
-
-    
