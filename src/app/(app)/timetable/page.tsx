@@ -155,7 +155,7 @@ function MasterScheduler() {
                                             if (time === '12:00 - 13:00' || !entry || 'activity' in entry) {
                                                 const activity = (entry && 'activity' in entry) ? entry.activity : "Lunch Break";
                                                 return (
-                                                    <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/50 rounded-lg">
+                                                    <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/30 border rounded-lg">
                                                         <p className="font-semibold text-muted-foreground">{activity}</p>
                                                     </div>
                                                 )
@@ -166,7 +166,7 @@ function MasterScheduler() {
                                             return (
                                                 <div key={`${day}-${time}`} className="h-24 p-1">
                                                     {isEditing ? (
-                                                        <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center space-y-1">
+                                                        <div className="border bg-background rounded-lg h-full p-2 flex flex-col justify-center space-y-1">
                                                             <Select 
                                                                 value={slot.subject} 
                                                                 onValueChange={(newSubject) => handleSlotChange(day, time, 'subject', newSubject)}
@@ -184,7 +184,7 @@ function MasterScheduler() {
                                                                 value={slot.teacher} 
                                                                 onValueChange={(newTeacher) => handleSlotChange(day, time, 'teacher', newTeacher)}
                                                             >
-                                                                <SelectTrigger className="text-xs text-slate-300 bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0">
+                                                                <SelectTrigger className="text-xs text-muted-foreground bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0">
                                                                     <SelectValue />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -194,16 +194,16 @@ function MasterScheduler() {
                                                                 </SelectContent>
                                                             </Select>
                                                              <Input 
-                                                                className="text-xs text-slate-400 bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0"
+                                                                className="text-xs text-muted-foreground bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0"
                                                                 value={slot.room}
                                                                 onChange={(e) => handleSlotChange(day, time, 'room', e.target.value)}
                                                             />
                                                         </div>
                                                     ) : (
-                                                         <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
-                                                            <p className="font-bold text-sm">{slot.subject}</p>
-                                                            <p className="text-xs text-slate-300">{slot.teacher}</p>
-                                                            <p className="text-xs text-slate-400 mt-1">{slot.room}</p>
+                                                         <div className="border bg-card rounded-lg h-full p-2 flex flex-col justify-center">
+                                                            <p className="font-bold text-sm text-card-foreground">{slot.subject}</p>
+                                                            <p className="text-xs text-muted-foreground">{slot.teacher}</p>
+                                                            <p className="text-xs text-muted-foreground/80 mt-1">{slot.room}</p>
                                                         </div>
                                                     )}
                                                 </div>
@@ -276,5 +276,3 @@ export default function TimetablePage() {
     </div>
   );
 }
-
-    
