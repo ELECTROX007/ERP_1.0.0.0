@@ -232,7 +232,7 @@ function ScopeAndSequence() {
                 onOpenChange={setIsDialogOpen}
                 plan={selectedPlan}
                 defaultClass={parseInt(selectedClass)}
-                defaultSubject={selectedSubject === 'All' ? subjects[0]?.name || '' : selectedSubject}
+                defaultSubject={selectedSubject === 'All' || !subjects.length ? '' : selectedSubject}
             />
         </div>
     );
@@ -276,3 +276,5 @@ export default function CurriculumPage() {
     </div>
   );
 }
+
+    
