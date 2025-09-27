@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { PageHeader } from "@/components/page-header";
@@ -14,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 
 const timeSlots = [
   "09:00 - 10:00",
@@ -27,7 +27,7 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
     const { toast } = useToast();
-    const { timetables, subjects, updateTimetable, loading } = useApp();
+    const { timetables, subjects, staff, updateTimetable, loading } = useApp();
     const [selectedGrade, setSelectedGrade] = React.useState("10");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
@@ -76,18 +76,17 @@ function MasterScheduler() {
         toast({ title: "Published!", description: "The timetable has been published to all stakeholders." });
     };
 
-    const handleSlotChange = (day: string, time: string, newSubject: string) => {
+    const handleSlotChange = (day: string, time: string, field: 'subject' | 'teacher' | 'room', newValue: string) => {
         if (!localSchedule) return;
         const updatedSchedule = { ...localSchedule };
-        const slot = updatedSchedule[day][time] as TimetableSlot;
-        if (slot) {
-            const subjectDetails = subjects.find(s => s.name === newSubject);
-            slot.subject = newSubject;
-            // In a real app, you might update the teacher and room based on the subject
-            // For now, we'll leave them as is or clear them.
-            if(subjectDetails) {
-                 slot.teacher = "TBD";
-                 slot.room = "TBD";
+        const slot = updatedSchedule[day]?.[time] as TimetableSlot | undefined;
+        
+        if (slot && !('activity' in slot)) {
+            (slot[field] as any) = newValue;
+            if (field === 'subject') {
+                const subjectDetails = subjects.find(s => s.name === newValue);
+                // Maybe auto-assign a default teacher or clear it
+                // For now, we will just update the subject.
             }
         }
         setLocalSchedule(updatedSchedule);
@@ -125,7 +124,7 @@ function MasterScheduler() {
                 </div>
             </CardHeader>
             <CardContent>
-                {loading.timetables || loading.subjects ? (
+                {loading.timetables || loading.subjects || loading.staff ? (
                     <div className="space-y-4">
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-48 w-full" />
@@ -167,12 +166,12 @@ function MasterScheduler() {
                                             return (
                                                 <div key={`${day}-${time}`} className="h-24 p-1">
                                                     {isEditing ? (
-                                                        <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
+                                                        <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center space-y-1">
                                                             <Select 
                                                                 value={slot.subject} 
-                                                                onValueChange={(newSubject) => handleSlotChange(day, time, newSubject)}
+                                                                onValueChange={(newSubject) => handleSlotChange(day, time, 'subject', newSubject)}
                                                             >
-                                                                <SelectTrigger className="font-bold text-sm bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0 mb-1">
+                                                                <SelectTrigger className="font-bold text-sm bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0">
                                                                     <SelectValue />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -181,8 +180,24 @@ function MasterScheduler() {
                                                                     ))}
                                                                 </SelectContent>
                                                             </Select>
-                                                            <p className="text-xs text-slate-300">{slot.teacher}</p>
-                                                            <p className="text-xs text-slate-400 mt-1">{slot.room}</p>
+                                                            <Select 
+                                                                value={slot.teacher} 
+                                                                onValueChange={(newTeacher) => handleSlotChange(day, time, 'teacher', newTeacher)}
+                                                            >
+                                                                <SelectTrigger className="text-xs text-slate-300 bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0">
+                                                                    <SelectValue />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    {staff.map(s => (
+                                                                        <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                             <Input 
+                                                                className="text-xs text-slate-400 bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0"
+                                                                value={slot.room}
+                                                                onChange={(e) => handleSlotChange(day, time, 'room', e.target.value)}
+                                                            />
                                                         </div>
                                                     ) : (
                                                          <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
@@ -261,3 +276,5 @@ export default function TimetablePage() {
     </div>
   );
 }
+
+    
