@@ -175,36 +175,6 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
 };
 
 
-  const handleFillWithSample = () => {
-    if (!selectedGrade) {
-        toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
-        return;
-    }
-    const sampleTimetable = timetables.find(t => t.id === selectedGrade);
-    if (!sampleTimetable) {
-        toast({ variant: "destructive", title: "Error", description: "No sample data found for the selected grade." });
-        return;
-    }
-
-    const newTimeSlots = sampleTimetable.timeSlots || defaultTimeSlots;
-    form.setValue("timeSlots", newTimeSlots);
-
-    const newSchedule: any = {};
-    days.forEach(day => {
-      newSchedule[day] = newTimeSlots.map(time => {
-        const slot = sampleTimetable.schedule[day]?.[time];
-        if (slot) {
-          return slot;
-        }
-        return time === "12:00-13:00" ? { activity: "Lunch Break" } : { subject: "", teacher: "", room: "" };
-      });
-    });
-    form.setValue("schedule", newSchedule);
-
-    toast({ title: "Form Filled", description: "The form has been populated with sample data." });
-  };
-
-
   const onSubmit = async (data: TimetableFormValues) => {
     try {
         const finalSchedule: Timetable['schedule'] = {};
@@ -347,10 +317,6 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                                 <DropdownMenuItem onClick={handleGenerateAllGrades}>Fill & Save All Grades</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button type="button" variant="outline" onClick={handleFillWithSample}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            Fill with Sample
-                        </Button>
                     </div>
                     <div className="flex gap-2">
                         <DialogClose asChild>
