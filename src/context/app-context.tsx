@@ -61,6 +61,7 @@ interface AppContextType {
   updateUnitPlan: (id: string, plan: UpdateUnitPlanData) => Promise<void>;
   deleteUnitPlan: (id: string) => Promise<void>;
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
+  updateAllTimetables: (timetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
 
 
   loading: {
@@ -482,6 +483,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await updateDoc(timetableDoc, data);
   };
 
+  const updateAllTimetables = async (timetablesToUpdate: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => {
+    const batch = writeBatch(db);
+    for (const grade in timetablesToUpdate) {
+        const timetableDocRef = doc(db, "timetables", grade);
+        batch.update(timetableDocRef, timetablesToUpdate[grade]);
+    }
+    await batch.commit();
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -523,6 +533,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateUnitPlan,
         deleteUnitPlan,
         updateTimetable,
+        updateAllTimetables,
         loading 
     }}>
       {children}

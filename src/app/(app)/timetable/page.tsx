@@ -19,13 +19,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
     const { toast } = useToast();
-    const { timetables, subjects, staff, updateTimetable, loading } = useApp();
+    const { timetables, subjects, staff, updateTimetable, updateAllTimetables, loading } = useApp();
     const [selectedGrade, setSelectedGrade] = React.useState("10");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
@@ -48,30 +49,71 @@ function MasterScheduler() {
         }
     }, [currentTimetable]);
 
-    const handleEditToggle = async () => {
-        if (isEditing) {
-            if (localSchedule && selectedGrade && localTimeSlots.length > 0) {
-                setIsSaving(true);
-                try {
-                    await updateTimetable(selectedGrade, { schedule: localSchedule, timeSlots: localTimeSlots });
-                    toast({ title: "Success", description: "Timetable changes have been saved." });
-                } catch (e) {
-                    toast({ variant: "destructive", title: "Error", description: "Failed to save timetable." });
-                } finally {
-                    setIsSaving(false);
-                }
+    const handleSaveChanges = async () => {
+        if (!isEditing) {
+            setIsEditing(true);
+            return;
+        }
+
+        if (localSchedule && selectedGrade && localTimeSlots.length > 0) {
+            setIsSaving(true);
+            try {
+                await updateTimetable(selectedGrade, { schedule: localSchedule, timeSlots: localTimeSlots });
+                toast({ title: "Success", description: "Timetable changes have been saved." });
+                setIsEditing(false);
+            } catch (e) {
+                toast({ variant: "destructive", title: "Error", description: "Failed to save timetable." });
+            } finally {
+                setIsSaving(false);
             }
         }
-        setIsEditing(!isEditing);
+    };
+    
+    const handleGenerateForGrade = async (grade: string) => {
+        setIsGenerating(true);
+        try {
+            const result = await generateTimetable({ subjects, teachers: staff, grade });
+            if (result.schedule) {
+                await updateTimetable(grade, { schedule: result.schedule, timeSlots: localTimeSlots });
+                 toast({ title: "Success", description: `New timetable has been generated for Grade ${grade}.` });
+            } else {
+                throw new Error("AI did not return a valid schedule.");
+            }
+        } catch (e) {
+            console.error(e);
+            toast({ variant: "destructive", title: "Error", description: `Failed to generate timetable for Grade ${grade}.` });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+    
+    const handleGenerateForAllGrades = async () => {
+        setIsGenerating(true);
+        try {
+            const allGrades = Array.from({length: 12}, (_, i) => String(i + 1));
+            const updatedTimetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
+
+            for (const grade of allGrades) {
+                const result = await generateTimetable({ subjects, teachers: staff, grade });
+                const currentTt = timetables.find(t => t.id === grade);
+                if (result.schedule) {
+                    updatedTimetables[grade] = {
+                        schedule: result.schedule,
+                        timeSlots: currentTt?.timeSlots || defaultTimeSlots,
+                    };
+                }
+            }
+            await updateAllTimetables(updatedTimetables);
+            toast({ title: "Success", description: "New timetables have been generated for all grades." });
+
+        } catch (e) {
+            console.error(e);
+            toast({ variant: "destructive", title: "Error", description: "Failed to generate all timetables." });
+        } finally {
+            setIsGenerating(false);
+        }
     };
 
-    const handleGenerate = () => {
-        setIsGenerating(true);
-        setTimeout(() => {
-            setIsGenerating(false);
-            toast({ title: "Success", description: "New timetable has been generated and applied." });
-        }, 2000);
-    };
 
     const handlePublish = () => {
         toast({ title: "Published!", description: "The timetable has been published to all stakeholders." });
@@ -91,6 +133,8 @@ function MasterScheduler() {
         }
         setLocalSchedule(updatedSchedule);
     };
+    
+    const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
 
     const handleTimeSlotChange = (index: number, newTime: string) => {
         const oldTime = localTimeSlots[index];
@@ -122,24 +166,26 @@ function MasterScheduler() {
                     <div className="flex flex-wrap items-center gap-2">
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline"><Bot className="mr-2" /> Auto-Generate</Button>
+                                <Button variant="outline" disabled={isGenerating}>
+                                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2" />}
+                                     Auto-Generate
+                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                                <DropdownMenuItem onClick={handleGenerate}>
-                                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                <DropdownMenuItem onClick={() => handleGenerateForGrade(selectedGrade)} disabled={isGenerating}>
                                     Generate for this Grade
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleGenerate} disabled>
+                                <DropdownMenuItem onClick={handleGenerateForAllGrades} disabled={isGenerating}>
                                     Generate for all Grades
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button onClick={handleEditToggle} disabled={isSaving}>
+                        <Button onClick={handleSaveChanges} disabled={isSaving}>
                             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? <Save className="mr-2" /> : <Edit className="mr-2" />}
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
                         <Button variant="secondary" onClick={handlePublish}><Send className="mr-2" /> Publish</Button>
-                        <Select value={selectedGrade} onValueChange={setSelectedGrade}>
+                        <Select value={selectedGrade} onValueChange={setSelectedGrade} disabled={isEditing}>
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
@@ -153,7 +199,7 @@ function MasterScheduler() {
                 </div>
             </CardHeader>
             <CardContent>
-                {loading.timetables || loading.subjects || loading.staff ? (
+                {(loading.timetables || loading.subjects || loading.staff) ? (
                     <div className="space-y-4">
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-48 w-full" />
@@ -166,7 +212,7 @@ function MasterScheduler() {
                     <div className="grid grid-cols-[auto,1fr] gap-x-4">
                         <div className="flex flex-col">
                             <div className="h-10"></div>
-                            {localTimeSlots.map((time, index) => (
+                            {(localTimeSlots || defaultTimeSlots).map((time, index) => (
                                <div key={index} className="h-24 flex items-center justify-end text-sm text-muted-foreground pr-2">
                                   {isEditing ? (
                                         <Input
@@ -186,7 +232,7 @@ function MasterScheduler() {
                                     <div key={day} className="text-center font-semibold py-2">{day}</div>
                                 ))}
 
-                                {localTimeSlots.map(time => (
+                                {(localTimeSlots || defaultTimeSlots).map(time => (
                                     <React.Fragment key={time}>
                                         {days.map(day => {
                                             const entry = localSchedule?.[day]?.[time];
@@ -239,8 +285,8 @@ function MasterScheduler() {
                                                             />
                                                         </div>
                                                     ) : (
-                                                         <div className="border bg-card rounded-lg h-full p-2 flex flex-col justify-center">
-                                                            <p className="font-bold text-sm text-card-foreground">{slot.subject}</p>
+                                                         <div className="border bg-background rounded-lg h-full p-2 flex flex-col justify-center">
+                                                            <p className="font-bold text-sm text-foreground">{slot.subject}</p>
                                                             <p className="text-xs text-muted-foreground">{slot.teacher}</p>
                                                             <p className="text-xs text-muted-foreground/80 mt-1">{slot.room}</p>
                                                         </div>
