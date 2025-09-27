@@ -94,45 +94,40 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const timeSlots = form.watch("timeSlots");
   const selectedGrade = form.watch("grade");
 
-  const handleAutogenerate = async () => {
-      if (!selectedGrade) {
-          toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
-          return;
-      }
-      setIsGenerating(true);
-      try {
-          const result = await generateTimetable({ subjects, teachers: staff, grade: selectedGrade, timeSlots });
-          if (result.schedule) {
-              const newSchedule: any = { ...form.getValues('schedule') };
-              
-              days.forEach(day => {
-                  const dayScheduleFromAI = result.schedule[day] || [];
-                  timeSlots.forEach((time, index) => {
-                      const aiSlot = dayScheduleFromAI[index];
-                      if (aiSlot) {
-                           if ('activity' in aiSlot) {
-                                form.setValue(`schedule.${day}.${index}`, { activity: aiSlot.activity });
-                           } else if ('subject' in aiSlot) {
-                                form.setValue(`schedule.${day}.${index}`, {
-                                    subject: aiSlot.subject,
-                                    teacher: aiSlot.teacher,
-                                    room: aiSlot.room
-                                });
-                           }
-                      }
-                  });
-              });
-              
-              toast({ title: "Success", description: "Timetable form has been filled with AI-generated data." });
-          } else {
-              throw new Error("AI did not return a valid schedule.");
+  const handleAutogenerate = () => {
+    if (!selectedGrade) {
+      toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
+      return;
+    }
+    if (subjects.length === 0 || staff.length === 0) {
+      toast({ variant: "destructive", title: "Error", description: "No subjects or staff available to generate a timetable." });
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      days.forEach(day => {
+        timeSlots.forEach((time, index) => {
+          if (time !== "12:00-13:00") {
+            const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+            const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
+            const randomRoom = `Room ${100 + Math.floor(Math.random() * 20)}`;
+            
+            form.setValue(`schedule.${day}.${index}`, {
+              subject: randomSubject.name,
+              teacher: randomTeacher.name,
+              room: randomRoom,
+            });
           }
-      } catch (error) {
-          console.error(error);
-          toast({ variant: "destructive", title: "Error", description: `Failed to auto-generate timetable: ${error instanceof Error ? error.message : String(error)}` });
-      } finally {
-          setIsGenerating(false);
-      }
+        });
+      });
+      toast({ title: "Success", description: "Timetable form has been randomly filled." });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to fill timetable." });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleFillWithSample = () => {
@@ -297,7 +292,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                     <div className="flex gap-2">
                         <Button type="button" variant="outline" onClick={handleAutogenerate} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
-                            Auto-generate with AI
+                            Randomly Fill with AI
                         </Button>
                         <Button type="button" variant="outline" onClick={handleFillWithSample}>
                             <FileText className="mr-2 h-4 w-4" />
