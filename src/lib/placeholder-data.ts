@@ -105,14 +105,59 @@ export type TimetableEntry = {
   Friday: string;
 };
 
-export const timetable: TimetableEntry[] = [
-  { time: '09:00 - 10:00', Monday: 'Math (G10)', Tuesday: 'Science (G9)', Wednesday: 'Math (G10)', Thursday: 'History (G11)', Friday: 'Math (G10)' },
-  { time: '10:00 - 11:00', Monday: 'English (G11)', Tuesday: 'Math (G12)', Wednesday: 'English (G11)', Thursday: 'Science (G10)', Friday: 'PE (All)' },
-  { time: '11:00 - 12:00', Monday: 'Science (G10)', Tuesday: 'History (G9)', Wednesday: 'Art (All)', Thursday: 'Math (G12)', Friday: 'Science (G9)' },
-  { time: '12:00 - 13:00', Monday: 'Lunch', Tuesday: 'Lunch', Wednesday: 'Lunch', Thursday: 'Lunch', Friday: 'Lunch' },
-  { time: '13:00 - 14:00', Monday: 'History (G11)', Tuesday: 'English (G10)', Wednesday: 'Science (G12)', Thursday: 'English (G10)', Friday: 'History (G11)' },
-  { time: '14:00 - 15:00', Monday: 'PE (All)', Tuesday: 'Math (G9)', Wednesday: 'History (G12)', Thursday: 'Art (All)', Friday: 'English (G12)' },
-];
+export type TimetableSlot = {
+  time: string;
+  subject: string;
+  teacher: string;
+  room: string;
+};
+
+type TimetableData = {
+    Monday: TimetableSlot[];
+    Tuesday: TimetableSlot[];
+    Wednesday: TimetableSlot[];
+    Thursday: TimetableSlot[];
+    Friday: TimetableSlot[];
+}
+
+export const timetableData: TimetableData = {
+    Monday: [
+        { time: '09:00 - 10:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
+        { time: '10:00 - 11:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
+        { time: '11:00 - 12:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
+        { time: '13:00 - 14:00', subject: 'History', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
+        { time: '14:00 - 15:00', subject: 'P.E.', teacher: 'Mr. Rajesh Singh', room: 'Sports Field' },
+    ],
+    Tuesday: [
+        { time: '09:00 - 10:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
+        { time: '10:00 - 11:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
+        { time: '11:00 - 12:00', subject: 'Biology', teacher: 'Dr. Evelyn Reed', room: 'Biology Lab' },
+        { time: '13:00 - 14:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
+        { time: '14:00 - 15:00', subject: 'Geography', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
+    ],
+    Wednesday: [
+        { time: '09:00 - 10:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
+        { time: '10:00 - 11:00', subject: 'History', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
+        { time: '11:00 - 12:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
+        { time: '13:00 - 14:00', subject: 'Art', teacher: 'Ms. Anjali Gupta', room: 'Art Room' },
+        { time: '14:00 - 15:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
+    ],
+    Thursday: [
+        { time: '09:00 - 10:00', subject: 'Biology', teacher: 'Dr. Evelyn Reed', room: 'Biology Lab' },
+        { time: '10:00 - 11:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
+        { time: '11:00 - 12:00', subject: 'P.E.', teacher: 'Mr. Rajesh Singh', room: 'Sports Field' },
+        { time: '13:00 - 14:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
+        { time: '14:00 - 15:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
+    ],
+    Friday: [
+        { time: '09:00 - 10:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
+        { time: '10:00 - 11:00', subject: 'Geography', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
+        { time: '11:00 - 12:00', subject: 'Music', teacher: 'Mr. Samuel Jones', room: 'Music Room' },
+        { time: '13:00 - 14:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
+        { time: '14:00 - 15:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
+    ]
+};
+
 
 export type Applicant = {
     id: string;
@@ -192,7 +237,7 @@ export type PerformanceAppraisal = {
 export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
     { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Manager Review', dueDate: '2023-12-15', employeeSelfAppraisal: 'Exceeded expectations in student engagement and curriculum development.', managerReview: 'Anjali has shown exceptional leadership in the science fair project.' },
     { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10', employeeSelfAppraisal: 'Coached the football team to the district finals.', managerReview: '' },
-    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
+    { id: 'APP003', employeeId: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
 ];
 
 export type AcademicTerm = {
