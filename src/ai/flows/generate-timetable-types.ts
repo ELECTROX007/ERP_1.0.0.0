@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Type definitions for the generate-timetable flow.
  */
@@ -25,6 +26,7 @@ export const GenerateTimetableInputSchema = z.object({
   subjects: z.array(subjectSchema).describe("List of all available subjects."),
   teachers: z.array(staffSchema).describe("List of all available teachers."),
   grade: z.string().describe("The grade for which to generate the timetable."),
+  timeSlots: z.array(z.string()).describe("The time slots to be filled for each day."),
 });
 export type GenerateTimetableInput = z.infer<typeof GenerateTimetableInputSchema>;
 
@@ -38,14 +40,7 @@ const activitySlotSchema = z.object({
     activity: z.string().describe("The activity for this time slot, e.g., 'Lunch Break'."),
 });
 
-const dayScheduleSchema = z.object({
-    "09:00-10:00": timetableSlotSchema,
-    "10:00-11:00": timetableSlotSchema,
-    "11:00-12:00": timetableSlotSchema,
-    "12:00-13:00": activitySlotSchema,
-    "13:00-14:00": timetableSlotSchema,
-    "14:00-15:00": timetableSlotSchema,
-});
+const dayScheduleSchema = z.array(z.union([timetableSlotSchema, activitySlotSchema]));
 
 export const GenerateTimetableOutputSchema = z.object({
   schedule: z.object({

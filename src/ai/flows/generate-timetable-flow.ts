@@ -14,12 +14,12 @@ export async function generateTimetable(input: GenerateTimetableInput): Promise<
     name: 'generateTimetablePrompt',
     input: {schema: GenerateTimetableInputSchema},
     output: {schema: GenerateTimetableOutputSchema},
-    prompt: `You are an expert school administrator specializing in timetable creation. Your task is to generate a well-balanced, 5-day weekly schedule for a specific grade based on the provided lists of subjects and teachers.
+    prompt: `You are an expert school administrator specializing in timetable creation. Your task is to generate a well-balanced, 5-day weekly schedule for a specific grade based on the provided lists of subjects, teachers, and time slots.
 
       **Constraints & Rules:**
       1.  **Structure:** The schedule must cover Monday to Friday.
-      2.  **Time Slots:** Use the following 6 time slots for each day: "09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00".
-      3.  **Lunch Break:** The "12:00-13:00" slot MUST be a lunch break, represented as an activity: \`{ "activity": "Lunch Break" }\`.
+      2.  **Time Slots:** The user has provided a list of time slots. The generated schedule for each day must have the exact same number of periods as there are time slots.
+      3.  **Lunch Break:** If the time slot "12:00-13:00" exists, it MUST be a lunch break, represented as an activity: \`{ "activity": "Lunch Break" }\`. For all other slots, you must schedule a subject.
       4.  **Subject Allocation:**
           - Prioritize core subjects (e.g., Math, Science, English) and distribute them throughout the week.
           - Avoid scheduling more than two core subjects back-to-back.
@@ -32,6 +32,7 @@ export async function generateTimetable(input: GenerateTimetableInput): Promise<
 
       **Input Data:**
       - Grade to schedule for: {{{grade}}}
+      - Time Slots to use: {{{json timeSlots}}}
       - Available Subjects:
       \`\`\`json
       {{{json subjects}}}
@@ -41,7 +42,7 @@ export async function generateTimetable(input: GenerateTimetableInput): Promise<
       {{{json teachers}}}
       \`\`\`
 
-      Generate the full schedule according to the output schema.
+      Generate the full schedule according to the output schema. The output for each day should be an array of schedule slots corresponding to the input time slots.
     `,
   });
 

@@ -101,19 +101,24 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
       }
       setIsGenerating(true);
       try {
-          const result = await generateTimetable({ subjects, teachers: staff, grade: selectedGrade });
+          const result = await generateTimetable({ subjects, teachers: staff, grade: selectedGrade, timeSlots });
           if (result.schedule) {
               const newSchedule: any = { ...form.getValues('schedule') };
               
               days.forEach(day => {
+                  const dayScheduleFromAI = result.schedule[day] || [];
                   timeSlots.forEach((time, index) => {
-                      const aiSlot = result.schedule[day]?.[time];
-                      if (aiSlot && 'subject' in aiSlot) {
-                        form.setValue(`schedule.${day}.${index}`, {
-                            subject: aiSlot.subject,
-                            teacher: aiSlot.teacher,
-                            room: aiSlot.room
-                        });
+                      const aiSlot = dayScheduleFromAI[index];
+                      if (aiSlot) {
+                           if ('activity' in aiSlot) {
+                                form.setValue(`schedule.${day}.${index}`, { activity: aiSlot.activity });
+                           } else if ('subject' in aiSlot) {
+                                form.setValue(`schedule.${day}.${index}`, {
+                                    subject: aiSlot.subject,
+                                    teacher: aiSlot.teacher,
+                                    room: aiSlot.room
+                                });
+                           }
                       }
                   });
               });
@@ -124,7 +129,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
           }
       } catch (error) {
           console.error(error);
-          toast({ variant: "destructive", title: "Error", description: "Failed to auto-generate timetable." });
+          toast({ variant: "destructive", title: "Error", description: `Failed to auto-generate timetable: ${error instanceof Error ? error.message : String(error)}` });
       } finally {
           setIsGenerating(false);
       }
