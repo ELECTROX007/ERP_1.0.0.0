@@ -133,47 +133,56 @@ export const initialSubjects: Subject[] = [
 
 const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
 
-export const initialTimetables: Timetable[] = [
-    // Grade 1
-    {
-        id: "1",
+export const initialTimetables: Timetable[] = Array.from({ length: 12 }, (_, i) => {
+    const grade = i + 1;
+    const roomPrefix = `${grade}0`;
+    return {
+        id: String(grade),
         timeSlots: defaultTimeSlots,
         schedule: {
-            "Monday": { "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: "101" }, "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: "101" } },
-            "Tuesday": { "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "11:00-12:00": { subject: "English", teacher: "Anjali Gupta", room: "101" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" } },
-            "Wednesday": { "09:00-10:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "10:00-11:00": { subject: "English", teacher: "Anjali Gupta", room: "101" }, "11:00-12:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "14:00-15:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" } },
-            "Thursday": { "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: "101" }, "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "11:00-12:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "English", teacher: "Anjali Gupta", room: "101" }, "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" } },
-            "Friday": { "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: "101" }, "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "101" }, "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: "101" } }
-        }
-    },
-    // Grade 2
-    {
-        id: "2",
-        timeSlots: defaultTimeSlots,
-        schedule: {
-            "Monday": { "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" }, "10:00-11:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "11:00-12:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" } },
-            "Tuesday": { "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "11:00-12:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "14:00-15:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" } },
-            "Wednesday": { "09:00-10:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" }, "11:00-12:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" } },
-            "Thursday": { "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" }, "10:00-11:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: "102" } },
-            "Friday": { "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: "102" }, "10:00-11:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, "11:00-12:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: "102" }, "14:00-15:00": { subject: "Science", teacher: "Anjali Gupta", room: "102" } }
-        }
-    },
-    // Grade 3 to 12
-    ...Array.from({ length: 10 }, (_, i) => {
-        const grade = i + 3;
-        return {
-            id: String(grade),
-            timeSlots: defaultTimeSlots,
-            schedule: {
-                "Monday": { "09:00-10:00": { subject: "Physics", teacher: "Anjali Gupta", room: `${grade}01` }, "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${grade}01` }, "11:00-12:00": { subject: "Chemistry", teacher: "Anjali Gupta", room: "Chem Lab" }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "English", teacher: "Mr. David Chen", room: `${grade}01` }, "14:00-15:00": { subject: "Artificial Intelligence", teacher: "Mr. Samuel Jones", room: "Comp Lab" } },
-                "Tuesday": { "09:00-10:00": { subject: "Chemistry", teacher: "Anjali Gupta", room: "Chem Lab" }, "10:00-11:00": { subject: "English", teacher: "Mr. David Chen", room: `${grade}01` }, "11:00-12:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${grade}01` }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Physics", teacher: "Anjali Gupta", room: `${grade}01` }, "14:00-15:00": { subject: "Visual Arts", teacher: "Rajesh Singh", room: "Art Room" } },
-                "Wednesday": { "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${grade}01` }, "10:00-11:00": { subject: "Physics", teacher: "Anjali Gupta", room: `${grade}01` }, "11:00-12:00": { subject: "English", teacher: "Mr. David Chen", room: `${grade}01` }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Chemistry", teacher: "Anjali Gupta", room: "Chem Lab" }, "14:00-15:00": { subject: "Artificial Intelligence", teacher: "Mr. Samuel Jones", room: "Comp Lab" } },
-                "Thursday": { "09:00-10:00": { subject: "English", teacher: "Mr. David Chen", room: `${grade}01` }, "10:00-11:00": { subject: "Chemistry", teacher: "Anjali Gupta", room: "Chem Lab" }, "11:00-12:00": { subject: "Physics", teacher: "Anjali Gupta", room: `${grade}01` }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${grade}01` }, "14:00-15:00": { subject: "Visual Arts", teacher: "Rajesh Singh", room: "Art Room" } },
-                "Friday": { "09:00-10:00": { subject: "Artificial Intelligence", teacher: "Mr. Samuel Jones", room: "Comp Lab" }, "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${grade}01` }, "11:00-12:00": { subject: "Physics", teacher: "Anjali Gupta", room: `${grade}01` }, "12:00-13:00": { activity: "Lunch Break" }, "13:00-14:00": { subject: "English", teacher: "Mr. David Chen", room: `${grade}01` }, "14:00-15:00": { subject: "Chemistry", teacher: "Anjali Gupta", room: "Chem Lab" } }
+            "Monday": { 
+                "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
+                "12:00-13:00": { activity: "Lunch Break" }, 
+                "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` } 
+            },
+            "Tuesday": { 
+                "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "11:00-12:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "12:00-13:00": { activity: "Lunch Break" }, 
+                "13:00-14:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
+                "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` } 
+            },
+            "Wednesday": { 
+                "09:00-10:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "10:00-11:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "11:00-12:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "12:00-13:00": { activity: "Lunch Break" }, 
+                "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "14:00-15:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" } 
+            },
+            "Thursday": { 
+                "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "11:00-12:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "12:00-13:00": { activity: "Lunch Break" }, 
+                "13:00-14:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` } 
+            },
+            "Friday": { 
+                "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
+                "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
+                "12:00-13:00": { activity: "Lunch Break" }, 
+                "13:00-14:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
+                "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` } 
             }
         }
-    })
-];
+    };
+});
 
 
 export type Applicant = {
