@@ -29,16 +29,23 @@ export const GenerateTimetableInputSchema = z.object({
 export type GenerateTimetableInput = z.infer<typeof GenerateTimetableInputSchema>;
 
 const timetableSlotSchema = z.object({
-    subject: z.string(),
-    teacher: z.string(),
-    room: z.string(),
+    subject: z.string().describe("The subject for this time slot."),
+    teacher: z.string().describe("The teacher assigned to this time slot."),
+    room: z.string().describe("The room number for this time slot."),
 });
 
 const activitySlotSchema = z.object({
-    activity: z.string(),
+    activity: z.string().describe("The activity for this time slot, e.g., 'Lunch Break'."),
 });
 
-const dayScheduleSchema = z.record(z.union([timetableSlotSchema, activitySlotSchema]));
+const dayScheduleSchema = z.object({
+    "09:00-10:00": timetableSlotSchema,
+    "10:00-11:00": timetableSlotSchema,
+    "11:00-12:00": timetableSlotSchema,
+    "12:00-13:00": activitySlotSchema,
+    "13:00-14:00": timetableSlotSchema,
+    "14:00-15:00": timetableSlotSchema,
+});
 
 export const GenerateTimetableOutputSchema = z.object({
   schedule: z.object({
