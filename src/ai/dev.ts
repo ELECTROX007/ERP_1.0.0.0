@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/grade-based-guidance.ts';
 import '@/ai/flows/autofill-student-form.ts';
 import '@/ai/flows/generate-timetable-flow.ts';
+import '@/ai/flows/generate-timetable-types.ts';
