@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { PageHeader } from "@/components/page-header";
@@ -6,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { timetableData } from "@/lib/placeholder-data";
+import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
 import { Bot, Calendar, Edit, Send, Save, Loader2 } from "lucide-react";
 import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useApp } from "@/context/app-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const timeSlots = [
   "09:00 - 10:00",
@@ -24,12 +27,39 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
     const { toast } = useToast();
+    const { timetables, subjects, updateTimetable, loading } = useApp();
+    const [selectedGrade, setSelectedGrade] = React.useState("10");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
+    const [isSaving, setIsSaving] = React.useState(false);
+    
+    const [localSchedule, setLocalSchedule] = React.useState<Timetable['schedule'] | null>(null);
 
-    const handleEditToggle = () => {
+    const currentTimetable = React.useMemo(() => {
+        return timetables.find(t => t.id === selectedGrade);
+    }, [timetables, selectedGrade]);
+
+    React.useEffect(() => {
+        if (currentTimetable) {
+            setLocalSchedule(JSON.parse(JSON.stringify(currentTimetable.schedule)));
+        } else {
+            setLocalSchedule(null);
+        }
+    }, [currentTimetable]);
+
+    const handleEditToggle = async () => {
         if (isEditing) {
-            toast({ title: "Success", description: "Timetable changes have been saved." });
+            if (localSchedule && selectedGrade) {
+                setIsSaving(true);
+                try {
+                    await updateTimetable(selectedGrade, localSchedule);
+                    toast({ title: "Success", description: "Timetable changes have been saved." });
+                } catch (e) {
+                    toast({ variant: "destructive", title: "Error", description: "Failed to save timetable." });
+                } finally {
+                    setIsSaving(false);
+                }
+            }
         }
         setIsEditing(!isEditing);
     };
@@ -46,6 +76,23 @@ function MasterScheduler() {
         toast({ title: "Published!", description: "The timetable has been published to all stakeholders." });
     };
 
+    const handleSlotChange = (day: string, time: string, newSubject: string) => {
+        if (!localSchedule) return;
+        const updatedSchedule = { ...localSchedule };
+        const slot = updatedSchedule[day][time] as TimetableSlot;
+        if (slot) {
+            const subjectDetails = subjects.find(s => s.name === newSubject);
+            slot.subject = newSubject;
+            // In a real app, you might update the teacher and room based on the subject
+            // For now, we'll leave them as is or clear them.
+            if(subjectDetails) {
+                 slot.teacher = "TBD";
+                 slot.room = "TBD";
+            }
+        }
+        setLocalSchedule(updatedSchedule);
+    };
+
     return (
         <Card>
             <CardHeader>
@@ -59,12 +106,12 @@ function MasterScheduler() {
                             {isGenerating ? <Loader2 className="animate-spin" /> : <Bot />}
                             {isGenerating ? "Generating..." : "Auto-Generate"}
                         </Button>
-                        <Button onClick={handleEditToggle}>
-                            {isEditing ? <Save /> : <Edit />}
-                            {isEditing ? "Save Changes" : "Edit Timetable"}
+                        <Button onClick={handleEditToggle} disabled={isSaving}>
+                            {isSaving ? <Loader2 className="animate-spin" /> : isEditing ? <Save /> : <Edit />}
+                            {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
                         <Button variant="secondary" onClick={handlePublish}><Send /> Publish</Button>
-                        <Select defaultValue="10">
+                        <Select value={selectedGrade} onValueChange={setSelectedGrade}>
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
@@ -78,58 +125,81 @@ function MasterScheduler() {
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-[auto,1fr] gap-x-4">
-                    {/* Time slots column */}
-                    <div className="flex flex-col">
-                        <div className="h-10"></div> {/* Spacer for header */}
-                        {timeSlots.map(time => (
-                           <div key={time} className="h-24 flex items-center justify-end text-sm text-muted-foreground pr-2">{time}</div>
-                        ))}
+                {loading.timetables || loading.subjects ? (
+                    <div className="space-y-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-48 w-full" />
                     </div>
-
-                    {/* Timetable grid */}
-                    <div className="overflow-x-auto">
-                        <div className="grid grid-cols-5 gap-2 min-w-[700px]">
-                             {days.map(day => (
-                                <div key={day} className="text-center font-semibold py-2">{day}</div>
-                            ))}
-
+                ) : !localSchedule ? (
+                    <div className="flex items-center justify-center h-48 text-muted-foreground">
+                        No timetable data found for the selected grade.
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-[auto,1fr] gap-x-4">
+                        <div className="flex flex-col">
+                            <div className="h-10"></div>
                             {timeSlots.map(time => (
-                                <React.Fragment key={time}>
-                                    {days.map(day => {
-                                        const entry = timetableData[day as keyof typeof timetableData]?.find(e => e.time === time);
-                                        if (time === '12:00 - 13:00') {
-                                            return (
-                                                <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/50 rounded-lg">
-                                                    <p className="font-semibold text-muted-foreground">Lunch Break</p>
-                                                </div>
-                                            )
-                                        }
-                                        return (
-                                            <div key={`${day}-${time}`} className="h-24 p-1">
-                                                {entry ? (
-                                                    <div className={cn(
-                                                        "bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center transition-all",
-                                                        isEditing && "ring-2 ring-primary ring-offset-2 ring-offset-background cursor-grab"
-                                                    )}>
-                                                        <p className="font-bold text-sm">{entry.subject}</p>
-                                                        <p className="text-xs text-slate-300">{entry.teacher}</p>
-                                                        <p className="text-xs text-slate-400 mt-1">{entry.room}</p>
-                                                    </div>
-                                                ) : (
-                                                    <div className={cn(
-                                                        "bg-muted/30 h-full rounded-lg",
-                                                         isEditing && "border-2 border-dashed border-muted-foreground/50"
-                                                    )} />
-                                                )}
-                                            </div>
-                                        )
-                                    })}
-                                </React.Fragment>
+                               <div key={time} className="h-24 flex items-center justify-end text-sm text-muted-foreground pr-2">{time}</div>
                             ))}
                         </div>
+                        <div className="overflow-x-auto">
+                            <div className="grid grid-cols-5 gap-2 min-w-[700px]">
+                                 {days.map(day => (
+                                    <div key={day} className="text-center font-semibold py-2">{day}</div>
+                                ))}
+
+                                {timeSlots.map(time => (
+                                    <React.Fragment key={time}>
+                                        {days.map(day => {
+                                            const entry = localSchedule?.[day]?.[time];
+                                            
+                                            if (time === '12:00 - 13:00' || !entry || 'activity' in entry) {
+                                                const activity = (entry && 'activity' in entry) ? entry.activity : "Lunch Break";
+                                                return (
+                                                    <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/50 rounded-lg">
+                                                        <p className="font-semibold text-muted-foreground">{activity}</p>
+                                                    </div>
+                                                )
+                                            }
+
+                                            const slot = entry as TimetableSlot;
+
+                                            return (
+                                                <div key={`${day}-${time}`} className="h-24 p-1">
+                                                    {isEditing ? (
+                                                        <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
+                                                            <Select 
+                                                                value={slot.subject} 
+                                                                onValueChange={(newSubject) => handleSlotChange(day, time, newSubject)}
+                                                            >
+                                                                <SelectTrigger className="font-bold text-sm bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-auto p-0 mb-1">
+                                                                    <SelectValue />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    {subjects.map(s => (
+                                                                        <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                            <p className="text-xs text-slate-300">{slot.teacher}</p>
+                                                            <p className="text-xs text-slate-400 mt-1">{slot.room}</p>
+                                                        </div>
+                                                    ) : (
+                                                         <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
+                                                            <p className="font-bold text-sm">{slot.subject}</p>
+                                                            <p className="text-xs text-slate-300">{slot.teacher}</p>
+                                                            <p className="text-xs text-slate-400 mt-1">{slot.room}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )
+                                        })}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                </div>
+                )}
             </CardContent>
         </Card>
     );

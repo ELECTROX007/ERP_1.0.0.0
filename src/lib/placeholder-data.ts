@@ -94,69 +94,74 @@ export const initialStudents: Student[] = [
   // Keeping this here for reference, but it's no longer used.
 ];
 
-// export const subjects = ['Math', 'Science', 'History', 'English', 'Art', 'Physical Education'];
-
-export type TimetableEntry = {
-  time: string;
-  Monday: string;
-  Tuesday: string;
-  Wednesday: string;
-  Thursday: string;
-  Friday: string;
-};
-
 export type TimetableSlot = {
-  time: string;
-  subject: string;
-  teacher: string;
-  room: string;
+    subject: string;
+    teacher: string;
+    room: string;
 };
 
-type TimetableData = {
-    Monday: TimetableSlot[];
-    Tuesday: TimetableSlot[];
-    Wednesday: TimetableSlot[];
-    Thursday: TimetableSlot[];
-    Friday: TimetableSlot[];
-}
-
-export const timetableData: TimetableData = {
-    Monday: [
-        { time: '09:00 - 10:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
-        { time: '10:00 - 11:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
-        { time: '11:00 - 12:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
-        { time: '13:00 - 14:00', subject: 'History', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
-        { time: '14:00 - 15:00', subject: 'P.E.', teacher: 'Mr. Rajesh Singh', room: 'Sports Field' },
-    ],
-    Tuesday: [
-        { time: '09:00 - 10:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
-        { time: '10:00 - 11:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
-        { time: '11:00 - 12:00', subject: 'Biology', teacher: 'Dr. Evelyn Reed', room: 'Biology Lab' },
-        { time: '13:00 - 14:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
-        { time: '14:00 - 15:00', subject: 'Geography', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
-    ],
-    Wednesday: [
-        { time: '09:00 - 10:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
-        { time: '10:00 - 11:00', subject: 'History', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
-        { time: '11:00 - 12:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
-        { time: '13:00 - 14:00', subject: 'Art', teacher: 'Ms. Anjali Gupta', room: 'Art Room' },
-        { time: '14:00 - 15:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
-    ],
-    Thursday: [
-        { time: '09:00 - 10:00', subject: 'Biology', teacher: 'Dr. Evelyn Reed', room: 'Biology Lab' },
-        { time: '10:00 - 11:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
-        { time: '11:00 - 12:00', subject: 'P.E.', teacher: 'Mr. Rajesh Singh', room: 'Sports Field' },
-        { time: '13:00 - 14:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
-        { time: '14:00 - 15:00', subject: 'Physics', teacher: 'Mr. David Chen', room: 'Physics Lab' },
-    ],
-    Friday: [
-        { time: '09:00 - 10:00', subject: 'English', teacher: 'Ms. Anjali Gupta', room: 'Room 301' },
-        { time: '10:00 - 11:00', subject: 'Geography', teacher: 'Mr. Samuel Jones', room: 'Room 302' },
-        { time: '11:00 - 12:00', subject: 'Music', teacher: 'Mr. Samuel Jones', room: 'Music Room' },
-        { time: '13:00 - 14:00', subject: 'Chemistry', teacher: 'Ms. Anjali Gupta', room: 'Chemistry Lab' },
-        { time: '14:00 - 15:00', subject: 'Mathematics', teacher: 'Ms. Maria Garcia', room: 'Room 301' },
-    ]
+type DaySchedule = {
+    [time: string]: TimetableSlot | { activity: string };
 };
+
+type WeekSchedule = {
+    [day: string]: DaySchedule;
+};
+
+export type Timetable = {
+    id: string; // Grade, e.g. "1", "10"
+    schedule: WeekSchedule;
+};
+
+export type Subject = {
+  id: string;
+  code: string;
+  name: string;
+  type: 'Core' | 'Skill-based' | 'Co-Scholastic' | 'Language';
+};
+
+export const initialSubjects: Subject[] = [
+  { id: 'subj1', code: 'ENG', name: 'English', type: 'Core' },
+  { id: 'subj2', code: 'AI', name: 'Artificial Intelligence', type: 'Skill-based' },
+  { id: 'subj3', code: 'ART', name: 'Visual Arts', type: 'Co-Scholastic' },
+  { id: 'subj4', code: 'PHY', name: 'Physics', type: 'Core' },
+  { id: 'subj5', code: 'CHEM', name: 'Chemistry', type: 'Core' },
+  { id: 'subj6', code: 'MATH', name: 'Mathematics', type: 'Core' },
+  { id: 'subj7', code: 'SCI', name: 'Science', type: 'Core' },
+];
+
+
+const generateRandomSlot = (subjects: Subject[], staff: Staff[]): TimetableSlot => {
+    const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+    const randomStaff = staff[Math.floor(Math.random() * staff.length)];
+    const roomNumber = 100 + Math.floor(Math.random() * 20);
+    return {
+        subject: randomSubject.name,
+        teacher: randomStaff.name,
+        room: `Room ${roomNumber}`
+    };
+};
+
+const timeSlots = ["09:00 - 10:00", "10:00 - 11:00", "11:00 - 12:00", "13:00 - 14:00", "14:00 - 15:00"];
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+export const initialTimetables: Timetable[] = Array.from({ length: 12 }, (_, i) => {
+    const grade = i + 1;
+    const schedule: WeekSchedule = {};
+
+    days.forEach(day => {
+        schedule[day] = {};
+        timeSlots.forEach(time => {
+            schedule[day][time] = generateRandomSlot(initialSubjects, initialStaff);
+        });
+        schedule[day]["12:00 - 13:00"] = { activity: 'Lunch Break' };
+    });
+
+    return {
+        id: String(grade),
+        schedule
+    };
+});
 
 
 export type Applicant = {
@@ -315,12 +320,6 @@ export const initialAcademicStructure: AcademicStructure = {
     bufferDays: 15,
 };
 
-export type Subject = {
-  id: string;
-  code: string;
-  name: string;
-  type: 'Core' | 'Skill-based' | 'Co-Scholastic' | 'Language';
-};
 
 export type Stream = {
   id: string;
@@ -328,15 +327,6 @@ export type Stream = {
   subjects: string; // comma-separated list of subject names
 };
 
-export const initialSubjects: Subject[] = [
-  { id: 'subj1', code: 'ENG', name: 'English', type: 'Core' },
-  { id: 'subj2', code: 'AI', name: 'Artificial Intelligence', type: 'Skill-based' },
-  { id: 'subj3', code: 'ART', name: 'Visual Arts', type: 'Co-Scholastic' },
-  { id: 'subj4', code: 'PHY', name: 'Physics', type: 'Core' },
-  { id: 'subj5', code: 'CHEM', name: 'Chemistry', type: 'Core' },
-  { id: 'subj6', code: 'MATH', name: 'Mathematics', type: 'Core' },
-  { id: 'subj7', code: 'SCI', name: 'Science', type: 'Core' },
-];
 
 export const initialStreams: Stream[] = [
   { id: 'strm1', name: 'Science', subjects: 'English, Physics, Chemistry, Mathematics, Computer Science' },

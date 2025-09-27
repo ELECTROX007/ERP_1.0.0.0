@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -32,6 +32,7 @@ interface AppContextType {
   subjects: Subject[];
   streams: Stream[];
   unitPlans: UnitPlan[];
+  timetables: Timetable[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -59,6 +60,7 @@ interface AppContextType {
   addUnitPlan: (plan: NewUnitPlanData) => Promise<void>;
   updateUnitPlan: (id: string, plan: UpdateUnitPlanData) => Promise<void>;
   deleteUnitPlan: (id: string) => Promise<void>;
+  updateTimetable: (id: string, schedule: Timetable['schedule']) => Promise<void>;
 
 
   loading: {
@@ -74,6 +76,7 @@ interface AppContextType {
     subjects: boolean;
     streams: boolean;
     unitPlans: boolean;
+    timetables: boolean;
   };
 }
 
@@ -92,6 +95,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [unitPlans, setUnitPlans] = useState<UnitPlan[]>([]);
+  const [timetables, setTimetables] = useState<Timetable[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -106,6 +110,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     subjects: true,
     streams: true,
     unitPlans: true,
+    timetables: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -139,7 +144,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     const seedAcademicStructure = async () => {
         const docRef = doc(db, "academicStructure", "current");
-        await updateDoc(docRef, initialAcademicStructure);
+        const docSnap = await getDoc(docRef);
+        if (!docSnap.exists()) {
+            await setDoc(docRef, initialAcademicStructure);
+        }
     };
 
     seedData('seatManagement', initialSeatManagementData);
@@ -150,6 +158,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('subjects', initialSubjects);
     seedData('streams', initialStreams);
     seedData('unitPlans', initialUnitPlans);
+    seedData('timetables', initialTimetables);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -230,6 +239,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setUnitPlans(list);
         setLoadingState('unitPlans', false);
     }, (error) => { console.error("Unit Plans listener error:", error); setLoadingState('unitPlans', false); });
+    
+    const unsubTimetables = onSnapshot(collection(db, "timetables"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Timetable));
+        setTimetables(list);
+        setLoadingState('timetables', false);
+    }, (error) => { console.error("Timetables listener error:", error); setLoadingState('timetables', false); });
 
 
     return () => {
@@ -245,6 +260,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubSubjects();
         unsubStreams();
         unsubUnitPlans();
+        unsubTimetables();
     };
   }, []);
 
@@ -460,6 +476,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const deleteUnitPlan = async (id: string) => {
     await deleteDoc(doc(db, "unitPlans", id));
   };
+  
+  const updateTimetable = async (id: string, schedule: Timetable['schedule']) => {
+    const timetableDoc = doc(db, "timetables", id);
+    await updateDoc(timetableDoc, { schedule });
+  };
 
 
   return (
@@ -476,6 +497,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         subjects,
         streams,
         unitPlans,
+        timetables,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -500,6 +522,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addUnitPlan,
         updateUnitPlan,
         deleteUnitPlan,
+        updateTimetable,
         loading 
     }}>
       {children}
@@ -514,4 +537,3 @@ export const useApp = () => {
   }
   return context;
 };
-
