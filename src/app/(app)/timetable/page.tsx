@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
-import { Bot, Edit, Send, Save, Loader2 } from "lucide-react";
+import { Bot, Edit, Send, Save, Loader2, PlusCircle } from "lucide-react";
 import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useApp } from "@/context/app-context";
@@ -20,13 +20,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
+import { AddTimetableDialog } from "./add-timetable-dialog";
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
     const { toast } = useToast();
-    const { timetables, subjects, staff, updateTimetable, updateAllTimetables, loading } = useApp();
+    const { timetables, subjects, staff, updateTimetable, updateAllTimetables, loading, addTimetable } = useApp();
     const [selectedGrade, setSelectedGrade] = React.useState("10");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
@@ -42,7 +43,7 @@ function MasterScheduler() {
     React.useEffect(() => {
         if (currentTimetable) {
             setLocalSchedule(JSON.parse(JSON.stringify(currentTimetable.schedule)));
-            setLocalTimeSlots([...(currentTimetable.timeSlots || [])]);
+            setLocalTimeSlots(currentTimetable.timeSlots || []);
         } else {
             setLocalSchedule(null);
             setLocalTimeSlots([]);
@@ -73,8 +74,14 @@ function MasterScheduler() {
         setIsGenerating(true);
         try {
             const result = await generateTimetable({ subjects, teachers: staff, grade });
+            const timetableExists = timetables.some(t => t.id === grade);
+
             if (result.schedule) {
-                await updateTimetable(grade, { schedule: result.schedule, timeSlots: localTimeSlots });
+                if (timetableExists) {
+                    await updateTimetable(grade, { schedule: result.schedule, timeSlots: timetables.find(t => t.id === grade)?.timeSlots || defaultTimeSlots });
+                } else {
+                    await addTimetable(grade, { schedule: result.schedule, timeSlots: defaultTimeSlots });
+                }
                  toast({ title: "Success", description: `New timetable has been generated for Grade ${grade}.` });
             } else {
                 throw new Error("AI did not return a valid schedule.");
@@ -164,6 +171,7 @@ function MasterScheduler() {
                         <CardDescription>Academic Session: 2024-25 | Term: 1</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                         <AddTimetableDialog onSave={addTimetable} />
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" disabled={isGenerating}>
@@ -190,8 +198,8 @@ function MasterScheduler() {
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
                             <SelectContent>
-                                {Array.from({length: 12}, (_, i) => i + 1).map(g => 
-                                    <SelectItem key={g} value={String(g)}>Grade {g}</SelectItem>
+                                {timetables.map(t =>
+                                    <SelectItem key={t.id} value={String(t.id)}>Grade {t.id}</SelectItem>
                                 )}
                             </SelectContent>
                         </Select>
@@ -206,7 +214,7 @@ function MasterScheduler() {
                     </div>
                 ) : !localSchedule || localTimeSlots.length === 0 ? (
                     <div className="flex items-center justify-center h-48 text-muted-foreground">
-                        No timetable data found for the selected grade.
+                        No timetable data found for the selected grade. You can add one manually.
                     </div>
                 ) : (
                     <div className="grid grid-cols-[auto,1fr] gap-x-4">

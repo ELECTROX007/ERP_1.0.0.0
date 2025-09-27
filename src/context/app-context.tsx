@@ -60,6 +60,7 @@ interface AppContextType {
   addUnitPlan: (plan: NewUnitPlanData) => Promise<void>;
   updateUnitPlan: (id: string, plan: UpdateUnitPlanData) => Promise<void>;
   deleteUnitPlan: (id: string) => Promise<void>;
+  addTimetable: (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => Promise<void>;
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
   updateAllTimetables: (timetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
 
@@ -478,6 +479,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "unitPlans", id));
   };
   
+  const addTimetable = async (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => {
+    const timetableDoc = doc(db, "timetables", id);
+    await setDoc(timetableDoc, data);
+  };
+  
   const updateTimetable = async (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => {
     const timetableDoc = doc(db, "timetables", id);
     await updateDoc(timetableDoc, data);
@@ -532,6 +538,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addUnitPlan,
         updateUnitPlan,
         deleteUnitPlan,
+        addTimetable,
         updateTimetable,
         updateAllTimetables,
         loading 

@@ -1,0 +1,232 @@
+
+"use client";
+
+import { useState, useMemo } from "react";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
+import { useApp } from "@/context/app-context";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+const slotSchema = z.object({
+  subject: z.string().min(1, "Subject is required."),
+  teacher: z.string().min(1, "Teacher is required."),
+  room: z.string().min(1, "Room is required."),
+});
+
+const daySchema = z.array(slotSchema.or(z.object({ activity: z.string() })));
+
+const timetableSchema = z.object({
+  grade: z.string().min(1, "Grade is required."),
+  timeSlots: z.array(z.string().min(1, "Time slot cannot be empty.")).min(1, "At least one time slot is required."),
+  schedule: z.object({
+    Monday: daySchema,
+    Tuesday: daySchema,
+    Wednesday: daySchema,
+    Thursday: daySchema,
+    Friday: daySchema,
+  }),
+});
+
+type TimetableFormValues = z.infer<typeof timetableSchema>;
+type DayName = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
+const days: DayName[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
+const createDefaultSchedule = (timeSlots: string[]) => {
+    const emptySlot = { subject: "", teacher: "", room: "" };
+    const lunchSlot = { activity: "Lunch Break" };
+
+    const schedule: any = {};
+    days.forEach(day => {
+        schedule[day] = timeSlots.map(time => time === "12:00-13:00" ? lunchSlot : emptySlot);
+    });
+    return schedule;
+};
+
+
+type AddTimetableDialogProps = {
+  onSave: (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => Promise<void>;
+};
+
+export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { toast } = useToast();
+  const { staff, subjects } = useApp();
+
+  const form = useForm<TimetableFormValues>({
+    resolver: zodResolver(timetableSchema),
+    defaultValues: {
+      grade: "",
+      timeSlots: [...defaultTimeSlots],
+      schedule: createDefaultSchedule(defaultTimeSlots),
+    },
+  });
+
+  const { fields: timeSlotFields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "timeSlots",
+  });
+  
+  const timeSlots = form.watch("timeSlots");
+
+  const onSubmit = async (data: TimetableFormValues) => {
+    try {
+        const finalSchedule: Timetable['schedule'] = {};
+        for(const day of days) {
+            finalSchedule[day] = {};
+            data.timeSlots.forEach((time, index) => {
+                finalSchedule[day][time] = data.schedule[day][index];
+            });
+        }
+      
+      await onSave(data.grade, { schedule: finalSchedule, timeSlots: data.timeSlots });
+      toast({ title: "Success", description: "New timetable has been added." });
+      setIsOpen(false);
+      form.reset({
+          grade: "",
+          timeSlots: [...defaultTimeSlots],
+          schedule: createDefaultSchedule(defaultTimeSlots),
+      });
+    } catch (error) {
+      console.error(error);
+      toast({ variant: "destructive", title: "Error", description: "Failed to save timetable." });
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" /> Add Timetable
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>Add New Timetable</DialogTitle>
+          <DialogDescription>
+            Manually create a new timetable for a specific grade.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <ScrollArea className="h-[65vh] pr-6">
+                <div className="space-y-4 p-1">
+                    <FormField
+                        control={form.control}
+                        name="grade"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Grade</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select a grade" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                {Array.from({ length: 12 }, (_, i) => String(i + 1)).map(g => (
+                                    <SelectItem key={g} value={g}>Grade {g}</SelectItem>
+                                ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <div>
+                        <FormLabel>Time Slots</FormLabel>
+                        <div className="mt-2 space-y-2">
+                        {timeSlotFields.map((field, index) => (
+                            <div key={field.id} className="flex items-center gap-2">
+                                <FormField
+                                    control={form.control}
+                                    name={`timeSlots.${index}`}
+                                    render={({ field }) => <Input {...field} className="w-full" />}
+                                />
+                                <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                            </div>
+                        ))}
+                        <Button type="button" variant="outline" size="sm" onClick={() => append("")}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Time Slot
+                        </Button>
+                        </div>
+                    </div>
+
+                    <Accordion type="multiple" defaultValue={['Monday']} className="w-full">
+                        {days.map((day, dayIndex) => (
+                            <AccordionItem key={day} value={day}>
+                                <AccordionTrigger>{day}</AccordionTrigger>
+                                <AccordionContent className="space-y-4 p-2">
+                                    {timeSlots.map((time, timeIndex) => {
+                                        const fieldNamePrefix = `schedule.${day}.${timeIndex}`;
+                                        const slotValue = form.watch(fieldNamePrefix as any);
+
+                                        if (slotValue && slotValue.activity) {
+                                            return (
+                                                <div key={time} className="grid grid-cols-10 gap-2 items-center">
+                                                    <div className="col-span-1 font-medium text-muted-foreground">{time}</div>
+                                                    <div className="col-span-9 p-2 bg-muted rounded-md text-center font-semibold">
+                                                        {slotValue.activity}
+                                                    </div>
+                                                </div>
+                                            );
+                                        }
+
+                                        return (
+                                            <div key={time} className="grid grid-cols-10 gap-2 items-end">
+                                                <div className="col-span-1 font-medium text-muted-foreground">{time}</div>
+                                                <div className="col-span-3">
+                                                    <FormField control={form.control} name={`${fieldNamePrefix}.subject`} render={({ field }) => ( <FormItem><FormLabel className="text-xs">Subject</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{subjects.map(s=><SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                                                </div>
+                                                <div className="col-span-3">
+                                                     <FormField control={form.control} name={`${fieldNamePrefix}.teacher`} render={({ field }) => ( <FormItem><FormLabel className="text-xs">Teacher</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent>{staff.map(s=><SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                                                </div>
+                                                <div className="col-span-3">
+                                                     <FormField control={form.control} name={`${fieldNamePrefix}.room`} render={({ field }) => ( <FormItem><FormLabel className="text-xs">Room</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                </div>
+            </ScrollArea>
+            <DialogFooter className="pr-6">
+              <DialogClose asChild>
+                <Button type="button" variant="secondary">Cancel</Button>
+              </DialogClose>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Timetable
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
