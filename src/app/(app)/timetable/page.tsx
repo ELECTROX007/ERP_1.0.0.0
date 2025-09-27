@@ -7,22 +7,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
-import { Bot, Calendar, Edit, Send, Save, Loader2 } from "lucide-react";
+import { Bot, Edit, Send, Save, Loader2 } from "lucide-react";
 import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
 import { useApp } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
-const timeSlots = [
-  "09:00 - 10:00",
-  "10:00 - 11:00",
-  "11:00 - 12:00",
-  "12:00 - 13:00",
-  "13:00 - 14:00",
-  "14:00 - 15:00",
-];
+
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
@@ -34,7 +32,8 @@ function MasterScheduler() {
     const [isSaving, setIsSaving] = React.useState(false);
     
     const [localSchedule, setLocalSchedule] = React.useState<Timetable['schedule'] | null>(null);
-
+    const [localTimeSlots, setLocalTimeSlots] = React.useState<string[]>([]);
+    
     const currentTimetable = React.useMemo(() => {
         return timetables.find(t => t.id === selectedGrade);
     }, [timetables, selectedGrade]);
@@ -42,17 +41,19 @@ function MasterScheduler() {
     React.useEffect(() => {
         if (currentTimetable) {
             setLocalSchedule(JSON.parse(JSON.stringify(currentTimetable.schedule)));
+            setLocalTimeSlots([...(currentTimetable.timeSlots || [])]);
         } else {
             setLocalSchedule(null);
+            setLocalTimeSlots([]);
         }
     }, [currentTimetable]);
 
     const handleEditToggle = async () => {
         if (isEditing) {
-            if (localSchedule && selectedGrade) {
+            if (localSchedule && selectedGrade && localTimeSlots.length > 0) {
                 setIsSaving(true);
                 try {
-                    await updateTimetable(selectedGrade, localSchedule);
+                    await updateTimetable(selectedGrade, { schedule: localSchedule, timeSlots: localTimeSlots });
                     toast({ title: "Success", description: "Timetable changes have been saved." });
                 } catch (e) {
                     toast({ variant: "destructive", title: "Error", description: "Failed to save timetable." });
@@ -78,18 +79,36 @@ function MasterScheduler() {
 
     const handleSlotChange = (day: string, time: string, field: 'subject' | 'teacher' | 'room', newValue: string) => {
         if (!localSchedule) return;
+        
+        const originalTime = localTimeSlots.find(t => t === time);
+        if (!originalTime) return;
+
         const updatedSchedule = { ...localSchedule };
-        const slot = updatedSchedule[day]?.[time] as TimetableSlot | undefined;
+        const slot = updatedSchedule[day]?.[originalTime] as TimetableSlot | undefined;
         
         if (slot && !('activity' in slot)) {
             (slot[field] as any) = newValue;
-            if (field === 'subject') {
-                const subjectDetails = subjects.find(s => s.name === newValue);
-                // Maybe auto-assign a default teacher or clear it
-                // For now, we will just update the subject.
-            }
         }
         setLocalSchedule(updatedSchedule);
+    };
+
+    const handleTimeSlotChange = (index: number, newTime: string) => {
+        const oldTime = localTimeSlots[index];
+        const updatedTimeSlots = [...localTimeSlots];
+        updatedTimeSlots[index] = newTime;
+        setLocalTimeSlots(updatedTimeSlots);
+
+        // Update schedule keys
+        if (localSchedule) {
+            const updatedSchedule = { ...localSchedule };
+            days.forEach(day => {
+                if (updatedSchedule[day] && updatedSchedule[day][oldTime]) {
+                    updatedSchedule[day][newTime] = updatedSchedule[day][oldTime];
+                    delete updatedSchedule[day][oldTime];
+                }
+            });
+            setLocalSchedule(updatedSchedule);
+        }
     };
 
     return (
@@ -101,15 +120,25 @@ function MasterScheduler() {
                         <CardDescription>Academic Session: 2024-25 | Term: 1</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline" onClick={handleGenerate} disabled={isGenerating}>
-                            {isGenerating ? <Loader2 className="animate-spin" /> : <Bot />}
-                            {isGenerating ? "Generating..." : "Auto-Generate"}
-                        </Button>
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline"><Bot className="mr-2" /> Auto-Generate</Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuItem onClick={handleGenerate}>
+                                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                    Generate for this Grade
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleGenerate} disabled>
+                                    Generate for all Grades
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         <Button onClick={handleEditToggle} disabled={isSaving}>
-                            {isSaving ? <Loader2 className="animate-spin" /> : isEditing ? <Save /> : <Edit />}
+                            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? <Save className="mr-2" /> : <Edit className="mr-2" />}
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
-                        <Button variant="secondary" onClick={handlePublish}><Send /> Publish</Button>
+                        <Button variant="secondary" onClick={handlePublish}><Send className="mr-2" /> Publish</Button>
                         <Select value={selectedGrade} onValueChange={setSelectedGrade}>
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
@@ -129,7 +158,7 @@ function MasterScheduler() {
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-48 w-full" />
                     </div>
-                ) : !localSchedule ? (
+                ) : !localSchedule || localTimeSlots.length === 0 ? (
                     <div className="flex items-center justify-center h-48 text-muted-foreground">
                         No timetable data found for the selected grade.
                     </div>
@@ -137,8 +166,18 @@ function MasterScheduler() {
                     <div className="grid grid-cols-[auto,1fr] gap-x-4">
                         <div className="flex flex-col">
                             <div className="h-10"></div>
-                            {timeSlots.map(time => (
-                               <div key={time} className="h-24 flex items-center justify-end text-sm text-muted-foreground pr-2">{time}</div>
+                            {localTimeSlots.map((time, index) => (
+                               <div key={index} className="h-24 flex items-center justify-end text-sm text-muted-foreground pr-2">
+                                  {isEditing ? (
+                                        <Input
+                                            value={time}
+                                            onChange={(e) => handleTimeSlotChange(index, e.target.value)}
+                                            className="h-8 w-28 text-right"
+                                        />
+                                    ) : (
+                                        time
+                                    )}
+                               </div>
                             ))}
                         </div>
                         <div className="overflow-x-auto">
@@ -147,13 +186,13 @@ function MasterScheduler() {
                                     <div key={day} className="text-center font-semibold py-2">{day}</div>
                                 ))}
 
-                                {timeSlots.map(time => (
+                                {localTimeSlots.map(time => (
                                     <React.Fragment key={time}>
                                         {days.map(day => {
                                             const entry = localSchedule?.[day]?.[time];
                                             
-                                            if (time === '12:00 - 13:00' || !entry || 'activity' in entry) {
-                                                const activity = (entry && 'activity' in entry) ? entry.activity : "Lunch Break";
+                                            if (!entry || 'activity' in entry) {
+                                                const activity = (entry && 'activity' in entry) ? entry.activity : "Free Period";
                                                 return (
                                                     <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/30 border rounded-lg">
                                                         <p className="font-semibold text-muted-foreground">{activity}</p>

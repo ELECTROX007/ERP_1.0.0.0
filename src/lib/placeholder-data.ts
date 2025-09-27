@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -111,6 +110,7 @@ type WeekSchedule = {
 export type Timetable = {
     id: string; // Grade, e.g. "1", "10"
     schedule: WeekSchedule;
+    timeSlots: string[];
 };
 
 export type Subject = {
@@ -142,7 +142,7 @@ const generateRandomSlot = (subjects: Subject[], staff: Staff[]): TimetableSlot 
     };
 };
 
-const timeSlots = ["09:00 - 10:00", "10:00 - 11:00", "11:00 - 12:00", "13:00 - 14:00", "14:00 - 15:00"];
+const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "13:00-14:00", "14:00-15:00"];
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 export const initialTimetables: Timetable[] = Array.from({ length: 12 }, (_, i) => {
@@ -151,15 +151,16 @@ export const initialTimetables: Timetable[] = Array.from({ length: 12 }, (_, i) 
 
     days.forEach(day => {
         schedule[day] = {};
-        timeSlots.forEach(time => {
+        defaultTimeSlots.forEach(time => {
             schedule[day][time] = generateRandomSlot(initialSubjects, initialStaff);
         });
-        schedule[day]["12:00 - 13:00"] = { activity: 'Lunch Break' };
+        schedule[day]["12:00-13:00"] = { activity: 'Lunch Break' };
     });
 
     return {
         id: String(grade),
-        schedule
+        schedule,
+        timeSlots: ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"],
     };
 });
 

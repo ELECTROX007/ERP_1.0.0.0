@@ -60,7 +60,7 @@ interface AppContextType {
   addUnitPlan: (plan: NewUnitPlanData) => Promise<void>;
   updateUnitPlan: (id: string, plan: UpdateUnitPlanData) => Promise<void>;
   deleteUnitPlan: (id: string) => Promise<void>;
-  updateTimetable: (id: string, schedule: Timetable['schedule']) => Promise<void>;
+  updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
 
 
   loading: {
@@ -477,9 +477,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "unitPlans", id));
   };
   
-  const updateTimetable = async (id: string, schedule: Timetable['schedule']) => {
+  const updateTimetable = async (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => {
     const timetableDoc = doc(db, "timetables", id);
-    await updateDoc(timetableDoc, { schedule });
+    await updateDoc(timetableDoc, data);
   };
 
 
