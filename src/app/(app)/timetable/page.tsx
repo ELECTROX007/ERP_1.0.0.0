@@ -70,58 +70,6 @@ function MasterScheduler() {
         }
     };
     
-    const handleGenerateForGrade = async (grade: string) => {
-        setIsGenerating(true);
-        try {
-            const result = await generateTimetable({ subjects, teachers: staff, grade });
-            const timetableExists = timetables.some(t => t.id === grade);
-
-            if (result.schedule) {
-                if (timetableExists) {
-                    await updateTimetable(grade, { schedule: result.schedule, timeSlots: timetables.find(t => t.id === grade)?.timeSlots || defaultTimeSlots });
-                } else {
-                    await addTimetable(grade, { schedule: result.schedule, timeSlots: defaultTimeSlots });
-                }
-                 toast({ title: "Success", description: `New timetable has been generated for Grade ${grade}.` });
-            } else {
-                throw new Error("AI did not return a valid schedule.");
-            }
-        } catch (e) {
-            console.error(e);
-            toast({ variant: "destructive", title: "Error", description: `Failed to generate timetable for Grade ${grade}.` });
-        } finally {
-            setIsGenerating(false);
-        }
-    };
-    
-    const handleGenerateForAllGrades = async () => {
-        setIsGenerating(true);
-        try {
-            const allGrades = Array.from({length: 12}, (_, i) => String(i + 1));
-            const updatedTimetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
-
-            for (const grade of allGrades) {
-                const result = await generateTimetable({ subjects, teachers: staff, grade });
-                const currentTt = timetables.find(t => t.id === grade);
-                if (result.schedule) {
-                    updatedTimetables[grade] = {
-                        schedule: result.schedule,
-                        timeSlots: currentTt?.timeSlots || defaultTimeSlots,
-                    };
-                }
-            }
-            await updateAllTimetables(updatedTimetables);
-            toast({ title: "Success", description: "New timetables have been generated for all grades." });
-
-        } catch (e) {
-            console.error(e);
-            toast({ variant: "destructive", title: "Error", description: "Failed to generate all timetables." });
-        } finally {
-            setIsGenerating(false);
-        }
-    };
-
-
     const handlePublish = () => {
         toast({ title: "Published!", description: "The timetable has been published to all stakeholders." });
     };
@@ -172,22 +120,6 @@ function MasterScheduler() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                          <AddTimetableDialog onSave={addTimetable} />
-                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" disabled={isGenerating}>
-                                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2" />}
-                                     Auto-Generate
-                                 </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem onClick={() => handleGenerateForGrade(selectedGrade)} disabled={isGenerating}>
-                                    Generate for this Grade
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleGenerateForAllGrades} disabled={isGenerating}>
-                                    Generate for all Grades
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                         <Button onClick={handleSaveChanges} disabled={isSaving}>
                             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? <Save className="mr-2" /> : <Edit className="mr-2" />}
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}

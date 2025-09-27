@@ -19,12 +19,13 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, Bot } from "lucide-react";
 import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
 import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 
 const slotSchema = z.object({
   subject: z.string().min(1, "Subject is required."),
@@ -32,7 +33,10 @@ const slotSchema = z.object({
   room: z.string().min(1, "Room is required."),
 });
 
-const daySchema = z.array(slotSchema.or(z.object({ activity: z.string() })));
+const activitySchema = z.object({ activity: z.string() });
+const daySlotSchema = z.union([slotSchema, activitySchema]);
+
+const daySchema = z.array(daySlotSchema);
 
 const timetableSchema = z.object({
   grade: z.string().min(1, "Grade is required."),
@@ -69,6 +73,7 @@ type AddTimetableDialogProps = {
 
 export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
   const { staff, subjects } = useApp();
 
@@ -87,6 +92,44 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   });
   
   const timeSlots = form.watch("timeSlots");
+  const selectedGrade = form.watch("grade");
+
+  const handleAutogenerate = async () => {
+      if (!selectedGrade) {
+          toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
+          return;
+      }
+      setIsGenerating(true);
+      try {
+          const result = await generateTimetable({ subjects, teachers: staff, grade: selectedGrade });
+          if (result.schedule) {
+              const newSchedule: any = { ...form.getValues('schedule') };
+              
+              days.forEach(day => {
+                  timeSlots.forEach((time, index) => {
+                      const aiSlot = result.schedule[day]?.[time];
+                      if (aiSlot && 'subject' in aiSlot) {
+                        form.setValue(`schedule.${day}.${index}`, {
+                            subject: aiSlot.subject,
+                            teacher: aiSlot.teacher,
+                            room: aiSlot.room
+                        });
+                      }
+                  });
+              });
+              
+              toast({ title: "Success", description: "Timetable form has been filled with AI-generated data." });
+          } else {
+              throw new Error("AI did not return a valid schedule.");
+          }
+      } catch (error) {
+          console.error(error);
+          toast({ variant: "destructive", title: "Error", description: "Failed to auto-generate timetable." });
+      } finally {
+          setIsGenerating(false);
+      }
+  };
+
 
   const onSubmit = async (data: TimetableFormValues) => {
     try {
@@ -123,7 +166,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
         <DialogHeader>
           <DialogTitle>Add New Timetable</DialogTitle>
           <DialogDescription>
-            Manually create a new timetable for a specific grade.
+            Manually create a new timetable for a specific grade, or use AI to generate one.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -216,13 +259,21 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                 </div>
             </ScrollArea>
             <DialogFooter className="pr-6">
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">Cancel</Button>
-              </DialogClose>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Timetable
-              </Button>
+                <div className="flex w-full justify-between">
+                    <Button type="button" variant="outline" onClick={handleAutogenerate} disabled={isGenerating}>
+                        {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
+                        Auto-generate with AI
+                    </Button>
+                    <div className="flex gap-2">
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit" disabled={form.formState.isSubmitting}>
+                            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Timetable
+                        </Button>
+                    </div>
+                </div>
             </DialogFooter>
           </form>
         </Form>
