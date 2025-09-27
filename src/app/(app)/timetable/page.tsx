@@ -30,25 +30,10 @@ function MasterScheduler() {
                         <CardDescription>Academic Session: 2024-25 | Term: 1</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Select defaultValue="2024-25">
-                            <SelectTrigger className="w-[160px]">
-                                <SelectValue placeholder="Session" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="2024-25">2024-25 Session</SelectItem>
-                                <SelectItem value="2025-26">2025-26 Session</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Select defaultValue="1">
-                             <SelectTrigger className="w-[120px]">
-                                <SelectValue placeholder="Term" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="1">Term 1</SelectItem>
-                                <SelectItem value="2">Term 2</SelectItem>
-                            </SelectContent>
-                        </Select>
-                         <Select defaultValue="10">
+                        <Button variant="outline"><Bot /> Auto-Generate Timetable</Button>
+                        <Button><Edit /> Edit Timetable</Button>
+                        <Button variant="secondary"><Send /> Publish Timetable</Button>
+                        <Select defaultValue="10">
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
@@ -120,13 +105,7 @@ export default function TimetablePage() {
       <PageHeader 
           title="Timetable Management"
           description="A centralized system to create, manage, and view school timetables."
-      >
-        <div className="flex items-center gap-2">
-            <Button variant="outline"><Bot /> Auto-Generate Timetable</Button>
-            <Button><Edit /> Edit Timetable</Button>
-            <Button variant="secondary"><Send /> Publish Timetable</Button>
-        </div>
-      </PageHeader>
+      />
 
       <Tabs defaultValue="master-scheduler">
         <TabsList>
