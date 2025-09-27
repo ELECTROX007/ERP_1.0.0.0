@@ -7,8 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { timetableData } from "@/lib/placeholder-data";
-import { Bot, Calendar, Edit, Send } from "lucide-react";
+import { Bot, Calendar, Edit, Send, Save, Loader2 } from "lucide-react";
 import * as React from "react";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const timeSlots = [
   "09:00 - 10:00",
@@ -21,6 +23,29 @@ const timeSlots = [
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function MasterScheduler() {
+    const { toast } = useToast();
+    const [isEditing, setIsEditing] = React.useState(false);
+    const [isGenerating, setIsGenerating] = React.useState(false);
+
+    const handleEditToggle = () => {
+        if (isEditing) {
+            toast({ title: "Success", description: "Timetable changes have been saved." });
+        }
+        setIsEditing(!isEditing);
+    };
+
+    const handleGenerate = () => {
+        setIsGenerating(true);
+        setTimeout(() => {
+            setIsGenerating(false);
+            toast({ title: "Success", description: "New timetable has been generated and applied." });
+        }, 2000);
+    };
+
+    const handlePublish = () => {
+        toast({ title: "Published!", description: "The timetable has been published to all stakeholders." });
+    };
+
     return (
         <Card>
             <CardHeader>
@@ -30,9 +55,15 @@ function MasterScheduler() {
                         <CardDescription>Academic Session: 2024-25 | Term: 1</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline"><Bot /> Auto-Generate Timetable</Button>
-                        <Button><Edit /> Edit Timetable</Button>
-                        <Button variant="secondary"><Send /> Publish Timetable</Button>
+                        <Button variant="outline" onClick={handleGenerate} disabled={isGenerating}>
+                            {isGenerating ? <Loader2 className="animate-spin" /> : <Bot />}
+                            {isGenerating ? "Generating..." : "Auto-Generate"}
+                        </Button>
+                        <Button onClick={handleEditToggle}>
+                            {isEditing ? <Save /> : <Edit />}
+                            {isEditing ? "Save Changes" : "Edit Timetable"}
+                        </Button>
+                        <Button variant="secondary" onClick={handlePublish}><Send /> Publish</Button>
                         <Select defaultValue="10">
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
@@ -77,13 +108,19 @@ function MasterScheduler() {
                                         return (
                                             <div key={`${day}-${time}`} className="h-24 p-1">
                                                 {entry ? (
-                                                    <div className="bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center">
+                                                    <div className={cn(
+                                                        "bg-slate-900 text-white rounded-lg h-full p-2 flex flex-col justify-center transition-all",
+                                                        isEditing && "ring-2 ring-primary ring-offset-2 ring-offset-background cursor-grab"
+                                                    )}>
                                                         <p className="font-bold text-sm">{entry.subject}</p>
                                                         <p className="text-xs text-slate-300">{entry.teacher}</p>
                                                         <p className="text-xs text-slate-400 mt-1">{entry.room}</p>
                                                     </div>
                                                 ) : (
-                                                    <div className="bg-muted/30 h-full rounded-lg" />
+                                                    <div className={cn(
+                                                        "bg-muted/30 h-full rounded-lg",
+                                                         isEditing && "border-2 border-dashed border-muted-foreground/50"
+                                                    )} />
                                                 )}
                                             </div>
                                         )

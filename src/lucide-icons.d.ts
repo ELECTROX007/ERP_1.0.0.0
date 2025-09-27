@@ -4,7 +4,7 @@ declare module 'lucide-react' {
     import {SVGProps} from 'react';
 
     // Find the list of all icons here: https://lucide.dev/icons/
-    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left' | 'user-check' | 'user-cog' | 'trash-2' | 'check' | 'briefcase' | 'save' | 'folder-kanban' | 'book-copy' | 'file-clock' | 'clipboard-check' | 'library' | 'line-chart' | 'life-buoy' | 'circle-dollar-sign' | 'receipt' | 'trending-down' | 'percent' | 'shield-check' | 'layers' | 'flag' | 'git-branch' | 'git-commit' | 'check-circle' | 'bot' | 'send';
+    type IconName = 'bell' | 'home' | 'user' | 'settings' | 'search' | 'menu' | 'x' | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'chevron-up' | 'arrow-left' | 'arrow-right' | 'plus' | 'minus' | 'edit' | 'trash' | 'copy' | 'log-out' | 'graduation-cap' | 'book-open' | 'calendar' | 'users' | 'layout-dashboard' | 'book-open-check' | 'activity' | 'bar-chart-3' | 'clock' | 'wand-2' | 'plus-circle' | 'file-text' | 'arrow-up-down' | 'more-horizontal' | 'upload' | 'download' | 'sparkles' | 'panel-left' | 'user-check' | 'user-cog' | 'trash-2' | 'check' | 'briefcase' | 'save' | 'folder-kanban' | 'book-copy' | 'file-clock' | 'clipboard-check' | 'library' | 'line-chart' | 'life-buoy' | 'circle-dollar-sign' | 'receipt' | 'trending-down' | 'percent' | 'shield-check' | 'layers' | 'flag' | 'git-branch' | 'git-commit' | 'check-circle' | 'bot' | 'send' | 'loader-2';
 
     export type LucideIcon = (props: SVGProps<SVGSVGElement> & {
         size?: number;
@@ -78,5 +78,6 @@ declare module 'lucide-react' {
     export const CheckCircle: LucideIcon;
     export const Bot: LucideIcon;
     export const Send: LucideIcon;
+    export const Loader2: LucideIcon;
     // Add other icons as needed...
 }
