@@ -25,7 +25,12 @@ import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const slotSchema = z.object({
   subject: z.string().min(1, "Subject is required."),
@@ -75,7 +80,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
-  const { staff, subjects, timetables } = useApp();
+  const { staff, subjects, timetables, updateAllTimetables } = useApp();
 
   const form = useForm<TimetableFormValues>({
     resolver: zodResolver(timetableSchema),
@@ -94,7 +99,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const timeSlots = form.watch("timeSlots");
   const selectedGrade = form.watch("grade");
 
-  const handleAutogenerate = () => {
+  const handleAutogenerateCurrentGrade = () => {
     if (!selectedGrade) {
       toast({ variant: "destructive", title: "Error", description: "Please select a grade first." });
       return;
@@ -121,7 +126,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
           }
         });
       });
-      toast({ title: "Success", description: "Timetable form has been randomly filled." });
+      toast({ title: "Success", description: `Timetable form for Grade ${selectedGrade} has been randomly filled.` });
     } catch (error) {
       console.error(error);
       toast({ variant: "destructive", title: "Error", description: "Failed to fill timetable." });
@@ -129,6 +134,46 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
       setIsGenerating(false);
     }
   };
+
+  const handleGenerateAllGrades = async () => {
+    setIsGenerating(true);
+    try {
+        const allGrades = Array.from({ length: 12 }, (_, i) => String(i + 1));
+        const allTimetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
+
+        for (const grade of allGrades) {
+            const scheduleForGrade: any = {};
+            days.forEach(day => {
+                scheduleForGrade[day] = {};
+                timeSlots.forEach(time => {
+                    if (time === "12:00-13:00") {
+                        scheduleForGrade[day][time] = { activity: "Lunch Break" };
+                    } else {
+                        const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+                        const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
+                        const randomRoom = `Room ${grade}0${Math.floor(Math.random() * 5) + 1}`;
+                        scheduleForGrade[day][time] = {
+                            subject: randomSubject.name,
+                            teacher: randomTeacher.name,
+                            room: randomRoom,
+                        };
+                    }
+                });
+            });
+            allTimetables[grade] = { schedule: scheduleForGrade, timeSlots };
+        }
+
+        await updateAllTimetables(allTimetables);
+        toast({ title: "Success", description: "Timetables for all grades have been generated and saved." });
+        setIsOpen(false);
+    } catch (error) {
+        console.error("Failed to generate all timetables:", error);
+        toast({ variant: "destructive", title: "Error", description: "Failed to generate timetables for all grades." });
+    } finally {
+        setIsGenerating(false);
+    }
+};
+
 
   const handleFillWithSample = () => {
     if (!selectedGrade) {
@@ -290,10 +335,18 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
             <DialogFooter className="pr-6">
                 <div className="flex w-full justify-between">
                     <div className="flex gap-2">
-                        <Button type="button" variant="outline" onClick={handleAutogenerate} disabled={isGenerating}>
-                            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
-                            Randomly Fill with AI
-                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button type="button" variant="outline" disabled={isGenerating}>
+                                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
+                                    Randomly Fill
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuItem onClick={handleAutogenerateCurrentGrade}>Fill Current Grade</DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleGenerateAllGrades}>Fill & Save All Grades</DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         <Button type="button" variant="outline" onClick={handleFillWithSample}>
                             <FileText className="mr-2 h-4 w-4" />
                             Fill with Sample
