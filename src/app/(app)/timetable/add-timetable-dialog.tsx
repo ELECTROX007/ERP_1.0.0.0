@@ -146,7 +146,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     try {
         const allGrades = Array.from({ length: 12 }, (_, i) => String(i + 1));
         const allSections = ["A", "B", "C"];
-        const allSeasons = ["2024-25"];
+        const allSeasons = ["2024-25", "2025-26", "2026-27"];
         const allTerms = ["1", "2"];
 
         const allTimetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
@@ -423,5 +423,3 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
-
-    
