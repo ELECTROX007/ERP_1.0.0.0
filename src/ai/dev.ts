@@ -6,3 +6,4 @@ import '@/ai/flows/autofill-student-form.ts';
 import '@/ai/flows/generate-timetable-flow.ts';
 import '@/ai/flows/generate-timetable-types.ts';
 import '@/ai/flows/generate-staff-member.ts';
+import '@/ai/flows/generate-staff-member-types.ts';
