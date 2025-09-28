@@ -62,7 +62,7 @@ interface AppContextType {
   deleteUnitPlan: (id: string) => Promise<void>;
   addTimetable: (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => Promise<void>;
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
-  updateAllTimetables: (timetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
+  updateAllTimetables: (timetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
 
 
   loading: {
@@ -160,7 +160,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('subjects', initialSubjects);
     seedData('streams', initialStreams);
     seedData('unitPlans', initialUnitPlans);
-    seedData('timetables', initialTimetables);
+    seedData('timetables', initialTimetables, 'id');
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -489,11 +489,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await updateDoc(timetableDoc, data);
   };
 
-  const updateAllTimetables = async (timetablesToUpdate: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => {
+  const updateAllTimetables = async (timetablesToUpdate: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => {
     const batch = writeBatch(db);
-    for (const grade in timetablesToUpdate) {
-        const timetableDocRef = doc(db, "timetables", grade);
-        batch.update(timetableDocRef, timetablesToUpdate[grade]);
+    for (const id in timetablesToUpdate) {
+        const timetableDocRef = doc(db, "timetables", id);
+        batch.set(timetableDocRef, timetablesToUpdate[id]);
     }
     await batch.commit();
   };

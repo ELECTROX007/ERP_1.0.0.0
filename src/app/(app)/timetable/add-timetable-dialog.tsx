@@ -137,44 +137,48 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     }
   };
 
-  const handleGenerateAllGrades = async () => {
+  const handleGenerateAll = async () => {
     setIsGenerating(true);
     try {
         const allGrades = Array.from({ length: 12 }, (_, i) => String(i + 1));
-        const allTimetables: { [grade: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
+        const allSections = ["A", "B", "C"];
+        const allTimetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
 
         for (const grade of allGrades) {
-            const scheduleForGrade: any = {};
-            days.forEach(day => {
-                scheduleForGrade[day] = {};
-                timeSlots.forEach(time => {
-                    if (time === "12:00-13:00") {
-                        scheduleForGrade[day][time] = { activity: "Lunch Break" };
-                    } else {
-                        const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
-                        const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
-                        const randomRoom = `Room ${grade}0${Math.floor(Math.random() * 5) + 1}`;
-                        scheduleForGrade[day][time] = {
-                            subject: randomSubject.name,
-                            teacher: randomTeacher.name,
-                            room: randomRoom,
-                        };
-                    }
+            for (const section of allSections) {
+                const timetableId = `${grade}-${section}`;
+                const scheduleForGrade: any = {};
+                days.forEach(day => {
+                    scheduleForGrade[day] = {};
+                    timeSlots.forEach(time => {
+                        if (time === "12:00-13:00") {
+                            scheduleForGrade[day][time] = { activity: "Lunch Break" };
+                        } else {
+                            const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+                            const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
+                            const randomRoom = `Room ${grade}${section}${Math.floor(Math.random() * 5) + 1}`;
+                            scheduleForGrade[day][time] = {
+                                subject: randomSubject.name,
+                                teacher: randomTeacher.name,
+                                room: randomRoom,
+                            };
+                        }
+                    });
                 });
-            });
-            allTimetables[grade] = { schedule: scheduleForGrade, timeSlots };
+                allTimetables[timetableId] = { schedule: scheduleForGrade, timeSlots };
+            }
         }
 
         await updateAllTimetables(allTimetables);
-        toast({ title: "Success", description: "Timetables for all grades have been generated and saved." });
+        toast({ title: "Success", description: "Timetables for all grades and sections have been generated and saved." });
         setIsOpen(false);
     } catch (error) {
         console.error("Failed to generate all timetables:", error);
-        toast({ variant: "destructive", title: "Error", description: "Failed to generate timetables for all grades." });
+        toast({ variant: "destructive", title: "Error", description: "Failed to generate timetables." });
     } finally {
         setIsGenerating(false);
     }
-};
+  };
 
 
   const onSubmit = async (data: TimetableFormValues) => {
@@ -342,7 +346,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
                                 <DropdownMenuItem onClick={handleAutogenerateCurrentGrade}>Fill Current Grade</DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleGenerateAllGrades}>Fill & Save All Grades</DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleGenerateAll}>Fill &amp; Save</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
