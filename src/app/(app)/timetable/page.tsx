@@ -349,7 +349,7 @@ export default function TimetablePage() {
           <TabsTrigger value="master-scheduler">Master Scheduler</TabsTrigger>
           <TabsTrigger value="resource-management">Resource Management</TabsTrigger>
           <TabsTrigger value="teacher-workload">Teacher Workload</TabsTrigger>
-          <TabsTrigger value="views-exports">Views & Exports</TabsTrigger>
+          <TabsTrigger value="teachers-timetable">Teachers Timetable</TabsTrigger>
         </TabsList>
         <TabsContent value="master-scheduler" className="mt-6">
           <MasterScheduler />
@@ -360,10 +360,10 @@ export default function TimetablePage() {
         <TabsContent value="teacher-workload" className="mt-6">
           <TeacherWorkloadDashboard />
         </TabsContent>
-        <TabsContent value="views-exports" className="mt-6">
+        <TabsContent value="teachers-timetable" className="mt-6">
           <Card>
             <CardHeader>
-                <CardTitle>Views & Exports</CardTitle>
+                <CardTitle>Teachers Timetable</CardTitle>
                 <CardDescription>Generate and export timetables for different stakeholders.</CardDescription>
             </CardHeader>
             <CardContent>
