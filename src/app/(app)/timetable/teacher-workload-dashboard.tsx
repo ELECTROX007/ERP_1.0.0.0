@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WorkloadPolicyDialog } from './workload-policy-dialog';
+import Link from 'next/link';
 
 export function TeacherWorkloadDashboard() {
   const { staff, timetables } = useApp();
@@ -110,7 +111,9 @@ export function TeacherWorkloadDashboard() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">Adjust</Button>
+                    <Button variant="ghost" size="sm" asChild>
+                      <Link href="/timetable">Adjust</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
