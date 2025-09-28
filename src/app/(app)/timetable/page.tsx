@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Timetable, TimetableSlot } from "@/lib/placeholder-data";
-import { Bot, Edit, Send, Save, Loader2, PlusCircle } from "lucide-react";
+import { Bot, Edit, Send, Save, Loader2, PlusCircle, Download } from "lucide-react";
 import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useApp } from "@/context/app-context";
@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -120,6 +122,58 @@ function MasterScheduler() {
         }
     };
 
+    const formatScheduleForExport = (schedule: Timetable['schedule'], timeSlots: string[]) => {
+        const dataForSheet = timeSlots.map(time => {
+            const row: { [key: string]: string } = { "Time Slot": time };
+            days.forEach(day => {
+                const entry = schedule[day]?.[time];
+                if (entry) {
+                    if ('activity' in entry) {
+                        row[day] = entry.activity;
+                    } else {
+                        const slot = entry as TimetableSlot;
+                        row[day] = `${slot.subject}\n(${slot.teacher})\n${slot.room}`;
+                    }
+                } else {
+                    row[day] = "";
+                }
+            });
+            return row;
+        });
+        return dataForSheet;
+    };
+
+    const handleExport = () => {
+        if (!currentTimetable) {
+            toast({ variant: "destructive", title: "Error", description: "No timetable to export." });
+            return;
+        }
+        const data = formatScheduleForExport(currentTimetable.schedule, currentTimetable.timeSlots);
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Timetable");
+        const filename = `Timetable-G${selectedGrade}-${selectedSection}-${selectedAcademicSeason}-T${selectedTerm}.xlsx`;
+        XLSX.writeFile(wb, filename);
+    };
+
+    const handleExportAll = () => {
+        if (timetables.length === 0) {
+            toast({ variant: "destructive", title: "Error", description: "No timetables to export." });
+            return;
+        }
+
+        const wb = XLSX.utils.book_new();
+        timetables.forEach(tt => {
+            const [season, term, grade, section] = tt.id.split('_');
+            const sheetName = `G${grade}-${section}-${season}-T${term}`;
+            const data = formatScheduleForExport(tt.schedule, tt.timeSlots);
+            const ws = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31)); // Sheet names have a 31-char limit
+        });
+        XLSX.writeFile(wb, "All_Timetables.xlsx");
+    };
+
+
     return (
         <Card>
             <CardHeader>
@@ -133,6 +187,15 @@ function MasterScheduler() {
                             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? <Save className="mr-2" /> : <Edit className="mr-2" />}
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Export</Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                <DropdownMenuItem onClick={handleExport}>Export Selected</DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleExportAll}>Export All</DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                         <Button variant="secondary" onClick={handlePublish}><Send className="mr-2" /> Publish</Button>
                         <Select value={selectedAcademicSeason} onValueChange={setSelectedAcademicSeason} disabled={isEditing}>
                              <SelectTrigger className="w-[120px]">
