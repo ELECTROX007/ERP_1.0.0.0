@@ -163,8 +163,10 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     try {
         const allGrades = Array.from({ length: 12 }, (_, i) => String(i + 1));
         const allSections = ["A", "B", "C"];
-        const allSeasons = ["2024-25", "2025-26", "2026-27"];
+        const allSeasons = ["2024-25"];
         const allTerms = ["1", "2"];
+
+        const allTimetablesData = [];
 
         for (const season of allSeasons) {
             for (const term of allTerms) {
@@ -191,15 +193,16 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                             });
                         });
                         
-                        // Await the save for each individual timetable
-                        await onSave(timetableId, { schedule: scheduleForGrade, timeSlots });
-                        
-                        // Wait for a short period to avoid overwhelming any client-side or backend processes
-                        await new Promise(resolve => setTimeout(resolve, 100));
+                        allTimetablesData.push({
+                            id: timetableId,
+                            data: { schedule: scheduleForGrade, timeSlots }
+                        });
                     }
                 }
             }
         }
+        
+        await updateAllTimetables(allTimetablesData);
         
         toast({ title: "Success", description: "Timetables for all grades and sections have been generated and saved." });
         setIsOpen(false);
@@ -422,7 +425,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
                                 <DropdownMenuItem onClick={handleAutogenerateCurrentGrade}>Fill Current Grade</DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleGenerateAll}>Fill & Save</DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleGenerateAll}>Fill & Save All</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
@@ -443,3 +446,5 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
+
+    

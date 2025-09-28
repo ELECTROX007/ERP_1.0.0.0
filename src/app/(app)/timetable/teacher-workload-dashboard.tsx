@@ -112,6 +112,7 @@ export function TeacherWorkloadDashboard() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Sr. No.</TableHead>
                 <TableHead>Teacher</TableHead>
                 <TableHead>Subjects</TableHead>
                 <TableHead>Weekly Periods</TableHead>
@@ -121,8 +122,9 @@ export function TeacherWorkloadDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {workloadData.map(teacher => (
+              {workloadData.map((teacher, index) => (
                 <TableRow key={teacher.id}>
+                  <TableCell>{index + 1}</TableCell>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>{teacher.subjects}</TableCell>
                   <TableCell>
@@ -168,3 +170,5 @@ export function TeacherWorkloadDashboard() {
     </>
   );
 }
+
+    

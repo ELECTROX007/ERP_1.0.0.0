@@ -68,7 +68,7 @@ interface AppContextType {
   deleteUnitPlan: (id: string) => Promise<void>;
   addTimetable: (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => Promise<void>;
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
-  updateAllTimetables: (timetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
+  updateAllTimetables: (timetables: {id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>}[]) => Promise<void>;
   addResource: (resource: NewResourceData) => Promise<void>;
   addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
@@ -171,7 +171,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     seedData('seatManagement', initialSeatManagementData);
-    seedData('staff', initialStaff);
+    seedData('staff', initialStaff, 'id');
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
     seedData('performanceAppraisals', initialPerformanceAppraisals);
     seedSingleDoc('academicStructure', 'current', initialAcademicStructure);
@@ -538,12 +538,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await updateDoc(timetableDoc, data);
   };
 
-  const updateAllTimetables = async (timetablesToUpdate: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => {
-    // This function is now effectively a passthrough to addTimetable,
-    // as the iteration and delay are handled in the component.
-    // This could be refactored, but for now, it supports the existing call structure.
-    for (const id in timetablesToUpdate) {
-        await addTimetable(id, timetablesToUpdate[id]);
+  const updateAllTimetables = async (timetablesToUpdate: {id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>}[]) => {
+    const batchSize = 400;
+    for (let i = 0; i < timetablesToUpdate.length; i += batchSize) {
+        const batch = writeBatch(db);
+        const chunk = timetablesToUpdate.slice(i, i + batchSize);
+        chunk.forEach(item => {
+            const timetableDoc = doc(db, "timetables", item.id);
+            batch.set(timetableDoc, item.data);
+        });
+        await batch.commit();
     }
   };
 
@@ -630,3 +634,5 @@ export const useApp = () => {
   }
   return context;
 };
+
+    
