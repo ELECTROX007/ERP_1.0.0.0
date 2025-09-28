@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { useApp } from "@/context/app-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
+import { generateRandomStaffMember } from "@/ai/flows/generate-staff-member";
 
 const addStaffSchema = z.object({
   id: z.string().min(1, "Staff ID is required."),
@@ -31,6 +33,7 @@ export default function AddStaffPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { addStaffMember } = useApp();
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const form = useForm<AddStaffFormValues>({
     resolver: zodResolver(addStaffSchema),
@@ -43,6 +46,27 @@ export default function AddStaffPage() {
       phone: "",
     },
   });
+
+  const handleAutofill = async () => {
+    setIsGenerating(true);
+    try {
+      const staffData = await generateRandomStaffMember();
+      form.reset(staffData);
+      toast({
+        title: "Form Autofilled",
+        description: "Review the generated details and save.",
+      });
+    } catch (error) {
+      console.error("Failed to generate staff member:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not generate staff details. Please try again.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   async function onSubmit(values: AddStaffFormValues) {
     try {
@@ -67,7 +91,12 @@ export default function AddStaffPage() {
       <PageHeader
         title="Add New Staff Member"
         description="Fill out the form below to add a new member to the staff directory."
-      />
+      >
+        <Button variant="outline" onClick={handleAutofill} disabled={isGenerating}>
+          {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+          Autofill with AI
+        </Button>
+      </PageHeader>
       <Card>
         <CardContent className="p-6">
           <Form {...form}>
@@ -144,7 +173,7 @@ export default function AddStaffPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Department</FormLabel>
-                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a department" />
