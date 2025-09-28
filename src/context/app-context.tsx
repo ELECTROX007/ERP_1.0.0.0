@@ -69,6 +69,7 @@ interface AppContextType {
   updateAllTimetables: (timetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
   addResource: (resource: NewResourceData) => Promise<void>;
   addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
+  deleteBooking: (id: string) => Promise<void>;
 
 
   loading: {
@@ -541,6 +542,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
+  const deleteBooking = async (id: string) => {
+    await deleteDoc(doc(db, "resourceBookings", id));
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -588,6 +593,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateAllTimetables,
         addResource,
         addBooking,
+        deleteBooking,
         loading 
     }}>
       {children}

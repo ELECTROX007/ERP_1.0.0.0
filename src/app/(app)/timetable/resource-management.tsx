@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { Calendar as CalendarIcon, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, Trash2 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -30,11 +30,24 @@ import { useApp } from "@/context/app-context";
 import { AddResourceDialog } from "./add-resource-dialog";
 import { AddBookingDialog } from "./add-booking-dialog";
 import { UtilizationReportDialog } from "./utilization-report-dialog";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export function ResourceManagement() {
-  const { resources, resourceBookings, loading, addResource, addBooking } = useApp();
+  const { resources, resourceBookings, loading, addResource, addBooking, deleteBooking } = useApp();
   const [date, setDate] = useState<Date | undefined>(new Date('2025-09-28'));
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const { toast } = useToast();
 
   const formattedDate = date ? format(date, 'yyyy-MM-dd') : '';
 
@@ -47,10 +60,12 @@ export function ResourceManagement() {
       const booking = bookingsForDate.find(b => b.resourceId === resource.id);
       let status: "Available" | "Booked" | "In Use" = "Available";
       let currentUser = "-";
+      let bookingId: string | undefined = undefined;
 
       if (booking) {
         status = "Booked";
         currentUser = `${booking.description} (${booking.duration})`;
+        bookingId = booking.id;
       }
       // Note: "In Use" status would require timetable data integration.
       // For now, we'll just show "Booked" or "Available".
@@ -59,9 +74,28 @@ export function ResourceManagement() {
         ...resource,
         status,
         currentUser,
+        bookingId
       };
     });
   }, [resources, bookingsForDate]);
+
+  const handleCancelBooking = async (bookingId: string | undefined) => {
+    if (!bookingId) return;
+    try {
+      await deleteBooking(bookingId);
+      toast({
+        title: "Booking Cancelled",
+        description: "The resource booking has been successfully cancelled.",
+      });
+    } catch (error) {
+      console.error("Failed to cancel booking:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to cancel the booking.",
+      });
+    }
+  };
 
   return (
     <>
@@ -83,6 +117,7 @@ export function ResourceManagement() {
                     <TableHead>Capacity</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Current User / Booking</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -104,6 +139,31 @@ export function ResourceManagement() {
                         </Badge>
                         </TableCell>
                         <TableCell>{resource.currentUser}</TableCell>
+                        <TableCell className="text-right">
+                            {resource.status === 'Booked' && (
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                            Cancel
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                This will cancel the booking for "{resource.name}". This action cannot be undone.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Close</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleCancelBooking(resource.bookingId)} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                                                Confirm Cancel
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            )}
+                        </TableCell>
                     </TableRow>
                     ))}
                 </TableBody>
