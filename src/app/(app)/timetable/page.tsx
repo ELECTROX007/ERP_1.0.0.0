@@ -32,6 +32,9 @@ function MasterScheduler() {
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [isSaving, setIsSaving] = React.useState(false);
+    const [selectedAcademicSeason, setSelectedAcademicSeason] = React.useState("2024-25");
+    const [selectedTerm, setSelectedTerm] = React.useState("1");
+    const [selectedSection, setSelectedSection] = React.useState("A");
     
     const [localSchedule, setLocalSchedule] = React.useState<Timetable['schedule'] | null>(null);
     const [localTimeSlots, setLocalTimeSlots] = React.useState<string[]>([]);
@@ -116,7 +119,7 @@ function MasterScheduler() {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <CardTitle>Master Timetable</CardTitle>
-                        <CardDescription>Academic Session: 2024-25 | Term: 1</CardDescription>
+                        <CardDescription>Academic Session: {selectedAcademicSeason} | Term: {selectedTerm}</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                          <AddTimetableDialog onSave={addTimetable} />
@@ -125,6 +128,25 @@ function MasterScheduler() {
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
                         <Button variant="secondary" onClick={handlePublish}><Send className="mr-2" /> Publish</Button>
+                        <Select value={selectedAcademicSeason} onValueChange={setSelectedAcademicSeason} disabled={isEditing}>
+                             <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Season" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="2024-25">2024-25</SelectItem>
+                                <SelectItem value="2025-26">2025-26</SelectItem>
+                                <SelectItem value="2026-27">2026-27</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Select value={selectedTerm} onValueChange={setSelectedTerm} disabled={isEditing}>
+                             <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Term" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="1">Term 1</SelectItem>
+                                <SelectItem value="2">Term 2</SelectItem>
+                            </SelectContent>
+                        </Select>
                         <Select value={selectedGrade} onValueChange={setSelectedGrade} disabled={isEditing}>
                              <SelectTrigger className="w-[120px]">
                                 <SelectValue placeholder="Grade" />
@@ -133,6 +155,16 @@ function MasterScheduler() {
                                 {timetables.map(t =>
                                     <SelectItem key={t.id} value={String(t.id)}>Grade {t.id}</SelectItem>
                                 )}
+                            </SelectContent>
+                        </Select>
+                        <Select value={selectedSection} onValueChange={setSelectedSection} disabled={isEditing}>
+                             <SelectTrigger className="w-[120px]">
+                                <SelectValue placeholder="Section" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="A">Section A</SelectItem>
+                                <SelectItem value="B">Section B</SelectItem>
+                                <SelectItem value="C">Section C</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
