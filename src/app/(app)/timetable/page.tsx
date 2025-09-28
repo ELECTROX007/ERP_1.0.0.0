@@ -126,7 +126,6 @@ function MasterScheduler() {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <CardTitle>Master Timetable</CardTitle>
-                        <CardDescription>Academic Session: {selectedAcademicSeason} | Term: {selectedTerm}</CardDescription>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                          <AddTimetableDialog onSave={addTimetable} />
