@@ -40,11 +40,11 @@ function MasterScheduler() {
     const [localTimeSlots, setLocalTimeSlots] = React.useState<string[]>([]);
 
     const uniqueGrades = React.useMemo(() => {
-        const gradeSet = new Set(timetables.map(t => t.id.split('-')[0]));
+        const gradeSet = new Set(timetables.map(t => t.id.split('_')[2]));
         return Array.from(gradeSet).sort((a,b) => parseInt(a) - parseInt(b));
     }, [timetables]);
     
-    const currentTimetableId = `${selectedGrade}-${selectedSection}`;
+    const currentTimetableId = `${selectedAcademicSeason}_${selectedTerm}_${selectedGrade}_${selectedSection}`;
     
     const currentTimetable = React.useMemo(() => {
         return timetables.find(t => t.id === currentTimetableId);

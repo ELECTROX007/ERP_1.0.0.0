@@ -44,6 +44,8 @@ const daySlotSchema = z.union([slotSchema, activitySchema]);
 const daySchema = z.array(daySlotSchema);
 
 const timetableSchema = z.object({
+  academicSeason: z.string().min(1, "Academic Season is required."),
+  term: z.string().min(1, "Term is required."),
   grade: z.string().min(1, "Grade is required."),
   section: z.string().min(1, "Section is required"),
   timeSlots: z.array(z.string().min(1, "Time slot cannot be empty.")).min(1, "At least one time slot is required."),
@@ -86,6 +88,8 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
   const form = useForm<TimetableFormValues>({
     resolver: zodResolver(timetableSchema),
     defaultValues: {
+      academicSeason: "2024-25",
+      term: "1",
       grade: "",
       section: "",
       timeSlots: [...defaultTimeSlots],
@@ -142,33 +146,40 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     try {
         const allGrades = Array.from({ length: 12 }, (_, i) => String(i + 1));
         const allSections = ["A", "B", "C"];
+        const allSeasons = ["2024-25"];
+        const allTerms = ["1", "2"];
+
         const allTimetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
 
-        for (const grade of allGrades) {
-            for (const section of allSections) {
-                const timetableId = `${grade}-${section}`;
-                const scheduleForGrade: any = {};
-                days.forEach(day => {
-                    scheduleForGrade[day] = {};
-                    timeSlots.forEach(time => {
-                        if (time === "12:00-13:00") {
-                            scheduleForGrade[day][time] = { activity: "Lunch Break" };
-                        } else {
-                            const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
-                            const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
-                            const randomRoom = `Room ${grade}${section}${Math.floor(Math.random() * 5) + 1}`;
-                            scheduleForGrade[day][time] = {
-                                subject: randomSubject.name,
-                                teacher: randomTeacher.name,
-                                room: randomRoom,
-                            };
-                        }
-                    });
-                });
-                allTimetables[timetableId] = { schedule: scheduleForGrade, timeSlots };
+        for (const season of allSeasons) {
+            for (const term of allTerms) {
+                for (const grade of allGrades) {
+                    for (const section of allSections) {
+                        const timetableId = `${season}_${term}_${grade}_${section}`;
+                        const scheduleForGrade: any = {};
+                        days.forEach(day => {
+                            scheduleForGrade[day] = {};
+                            timeSlots.forEach(time => {
+                                if (time === "12:00-13:00") {
+                                    scheduleForGrade[day][time] = { activity: "Lunch Break" };
+                                } else {
+                                    const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
+                                    const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
+                                    const randomRoom = `Room ${grade}${section}${Math.floor(Math.random() * 5) + 1}`;
+                                    scheduleForGrade[day][time] = {
+                                        subject: randomSubject.name,
+                                        teacher: randomTeacher.name,
+                                        room: randomRoom,
+                                    };
+                                }
+                            });
+                        });
+                        allTimetables[timetableId] = { schedule: scheduleForGrade, timeSlots };
+                    }
+                }
             }
         }
-
+        
         await updateAllTimetables(allTimetables);
         toast({ title: "Success", description: "Timetables for all grades and sections have been generated and saved." });
         setIsOpen(false);
@@ -191,11 +202,13 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
             });
         }
       
-      const timetableId = `${data.grade}-${data.section}`;
+      const timetableId = `${data.academicSeason}_${data.term}_${data.grade}_${data.section}`;
       await onSave(timetableId, { schedule: finalSchedule, timeSlots: data.timeSlots });
       toast({ title: "Success", description: `Timetable for Grade ${data.grade}-${data.section} has been added.` });
       setIsOpen(false);
       form.reset({
+          academicSeason: "2024-25",
+          term: "1",
           grade: "",
           section: "",
           timeSlots: [...defaultTimeSlots],
@@ -225,7 +238,50 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <ScrollArea className="h-[65vh] pr-6">
                 <div className="space-y-4 p-1">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="academicSeason"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Academic Season</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a season" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="2024-25">2024-25</SelectItem>
+                                        <SelectItem value="2025-26">2025-26</SelectItem>
+                                        <SelectItem value="2026-27">2026-27</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="term"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Term</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a term" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="1">Term 1</SelectItem>
+                                        <SelectItem value="2">Term 2</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <FormField
                             control={form.control}
                             name="grade"
@@ -346,7 +402,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
                                 <DropdownMenuItem onClick={handleAutogenerateCurrentGrade}>Fill Current Grade</DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleGenerateAll}>Fill &amp; Save</DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleGenerateAll}>Fill & Save</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
@@ -367,3 +423,5 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
+
+    
