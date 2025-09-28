@@ -40,9 +40,8 @@ function MasterScheduler() {
     const [localTimeSlots, setLocalTimeSlots] = React.useState<string[]>([]);
 
     const uniqueGrades = React.useMemo(() => {
-        const gradeSet = new Set(timetables.map(t => t.id.split('_')[2]));
-        return Array.from(gradeSet).sort((a,b) => parseInt(a) - parseInt(b));
-    }, [timetables]);
+        return Array.from({ length: 12 }, (_, i) => String(i + 1));
+    }, []);
     
     const currentTimetableId = `${selectedAcademicSeason}_${selectedTerm}_${selectedGrade}_${selectedSection}`;
     
@@ -58,6 +57,7 @@ function MasterScheduler() {
             setLocalSchedule(null);
             setLocalTimeSlots([]);
         }
+        setIsEditing(false);
     }, [currentTimetable]);
 
     const handleSaveChanges = async () => {
@@ -340,5 +340,3 @@ export default function TimetablePage() {
     </div>
   );
 }
-
-    
