@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
 import { useApp } from '@/context/app-context';
 import {
   Dialog,
@@ -22,7 +23,7 @@ import {
 import { Staff, Timetable, TimetableSlot } from '@/lib/placeholder-data';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Download } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 
@@ -83,6 +84,22 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
     const newSchedule = [...editableSchedule];
     (newSchedule[index] as any)[field] = value;
     setEditableSchedule(newSchedule);
+  };
+  
+  const handleExport = () => {
+    const dataToExport = editableSchedule.map(slot => ({
+      Day: slot.day,
+      Time: slot.time,
+      Class: `${slot.grade}-${slot.section}`,
+      Subject: slot.subject,
+      Room: slot.room,
+      Teacher: slot.teacher,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Workload');
+    XLSX.writeFile(workbook, `Workload_${teacher.name}.xlsx`);
   };
 
   const handleSaveChanges = async () => {
@@ -182,11 +199,19 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
           </Table>
         </div>
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSaveChanges} disabled={isSaving}>
-            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Changes
-          </Button>
+          <div className="flex w-full justify-between">
+            <Button variant="outline" onClick={handleExport}>
+              <Download className="mr-2 h-4 w-4" />
+              Export
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button onClick={handleSaveChanges} disabled={isSaving}>
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
+              </Button>
+            </div>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
