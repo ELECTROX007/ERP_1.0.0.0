@@ -29,10 +29,12 @@ import { format } from "date-fns";
 import { useApp } from "@/context/app-context";
 import { AddResourceDialog } from "./add-resource-dialog";
 import { AddBookingDialog } from "./add-booking-dialog";
+import { UtilizationReportDialog } from "./utilization-report-dialog";
 
 export function ResourceManagement() {
   const { resources, resourceBookings, loading, addResource, addBooking } = useApp();
   const [date, setDate] = useState<Date | undefined>(new Date('2025-09-28'));
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const formattedDate = date ? format(date, 'yyyy-MM-dd') : '';
 
@@ -62,109 +64,112 @@ export function ResourceManagement() {
   }, [resources, bookingsForDate]);
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-      <Card className="md:col-span-2">
-        <CardHeader>
-          <CardTitle>Resource Allocation & Status</CardTitle>
-          <CardDescription>
-            Manage classrooms, labs, and other school facilities.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading.resources ? <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div> : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Resource</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Capacity</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Current User / Booking</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {resourceStatus.map((resource) => (
-                  <TableRow key={resource.id}>
-                    <TableCell className="font-medium">{resource.name}</TableCell>
-                    <TableCell>{resource.type}</TableCell>
-                    <TableCell>{resource.capacity}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={resource.status === "Available" ? "default" : "secondary"}
-                        className={cn({
-                          "bg-green-100 text-green-800": resource.status === "Available",
-                          "bg-yellow-100 text-yellow-800": resource.status === "In Use",
-                          "bg-blue-100 text-blue-800": resource.status === "Booked",
-                        })}
-                      >
-                        {resource.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{resource.currentUser}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-        <CardFooter className="justify-between">
-          <AddResourceDialog onSave={addResource} />
-          <Button variant="outline">View Utilization Reports</Button>
-        </CardFooter>
-      </Card>
+    <>
+        <div className="grid gap-6 md:grid-cols-3">
+        <Card className="md:col-span-2">
+            <CardHeader>
+            <CardTitle>Resource Allocation & Status</CardTitle>
+            <CardDescription>
+                Manage classrooms, labs, and other school facilities.
+            </CardDescription>
+            </CardHeader>
+            <CardContent>
+            {loading.resources ? <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div> : (
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Resource</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Capacity</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Current User / Booking</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {resourceStatus.map((resource) => (
+                    <TableRow key={resource.id}>
+                        <TableCell className="font-medium">{resource.name}</TableCell>
+                        <TableCell>{resource.type}</TableCell>
+                        <TableCell>{resource.capacity}</TableCell>
+                        <TableCell>
+                        <Badge
+                            variant={resource.status === "Available" ? "default" : "secondary"}
+                            className={cn({
+                            "bg-green-100 text-green-800": resource.status === "Available",
+                            "bg-yellow-100 text-yellow-800": resource.status === "In Use",
+                            "bg-blue-100 text-blue-800": resource.status === "Booked",
+                            })}
+                        >
+                            {resource.status}
+                        </Badge>
+                        </TableCell>
+                        <TableCell>{resource.currentUser}</TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            )}
+            </CardContent>
+            <CardFooter className="justify-between">
+            <AddResourceDialog onSave={addResource} />
+            <Button variant="outline" onClick={() => setIsReportOpen(true)}>View Utilization Reports</Button>
+            </CardFooter>
+        </Card>
 
-      <Card>
-        <CardHeader>
-            <CardTitle>Resource Booking</CardTitle>
-            <CardDescription>Book resources for special events or classes.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-            <div>
-                <p className="text-sm font-medium mb-2">View Bookings For:</p>
-                <Popover>
-                    <PopoverTrigger asChild>
-                    <Button
-                        variant={"outline"}
-                        className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !date && "text-muted-foreground"
-                        )}
-                    >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {date ? format(date, "PPP") : <span>Pick a date</span>}
-                    </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                    <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={setDate}
-                        initialFocus
-                    />
-                    </PopoverContent>
-                </Popover>
-            </div>
-            
-            <div className="space-y-4">
-                {loading.bookings ? <div className="flex justify-center items-center h-24"><Loader2 className="h-6 w-6 animate-spin" /></div> : bookingsForDate.length > 0 ? (
-                    bookingsForDate.map(booking => (
-                        <div key={booking.id} className="p-4 border rounded-lg">
-                            <h4 className="font-semibold">{booking.resourceName}</h4>
-                            <p className="text-sm text-muted-foreground">{booking.description} ({booking.duration})</p>
+        <Card>
+            <CardHeader>
+                <CardTitle>Resource Booking</CardTitle>
+                <CardDescription>Book resources for special events or classes.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div>
+                    <p className="text-sm font-medium mb-2">View Bookings For:</p>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className={cn(
+                            "w-full justify-start text-left font-normal",
+                            !date && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {date ? format(date, "PPP") : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                
+                <div className="space-y-4">
+                    {loading.bookings ? <div className="flex justify-center items-center h-24"><Loader2 className="h-6 w-6 animate-spin" /></div> : bookingsForDate.length > 0 ? (
+                        bookingsForDate.map(booking => (
+                            <div key={booking.id} className="p-4 border rounded-lg">
+                                <h4 className="font-semibold">{booking.resourceName}</h4>
+                                <p className="text-sm text-muted-foreground">{booking.description} ({booking.duration})</p>
+                            </div>
+                        ))
+                    ) : (
+                        <div className="p-4 text-center text-sm text-muted-foreground border rounded-lg">
+                            No bookings for this date.
                         </div>
-                    ))
-                ) : (
-                    <div className="p-4 text-center text-sm text-muted-foreground border rounded-lg">
-                        No bookings for this date.
-                    </div>
-                )}
-            </div>
+                    )}
+                </div>
 
-        </CardContent>
-        <CardFooter>
-           <AddBookingDialog onSave={(data) => addBooking({...data, date: formattedDate})} defaultDate={formattedDate} />
-        </CardFooter>
-      </Card>
-    </div>
+            </CardContent>
+            <CardFooter>
+            <AddBookingDialog onSave={(data) => addBooking({...data, date: formattedDate})} defaultDate={formattedDate} />
+            </CardFooter>
+        </Card>
+        </div>
+        <UtilizationReportDialog isOpen={isReportOpen} onOpenChange={setIsReportOpen} />
+    </>
   );
 }
