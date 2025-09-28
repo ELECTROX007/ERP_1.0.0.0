@@ -539,12 +539,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateAllTimetables = async (timetablesToUpdate: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => {
-    const batch = writeBatch(db);
+    // This function is now effectively a passthrough to addTimetable,
+    // as the iteration and delay are handled in the component.
+    // This could be refactored, but for now, it supports the existing call structure.
     for (const id in timetablesToUpdate) {
-        const timetableDocRef = doc(db, "timetables", id);
-        batch.set(timetableDocRef, timetablesToUpdate[id]);
+        await addTimetable(id, timetablesToUpdate[id]);
     }
-    await batch.commit();
   };
 
   const addResource = async (resourceData: NewResourceData) => {

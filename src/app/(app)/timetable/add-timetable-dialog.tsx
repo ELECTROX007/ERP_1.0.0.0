@@ -166,14 +166,13 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
         const allSeasons = ["2024-25", "2025-26", "2026-27"];
         const allTerms = ["1", "2"];
 
-        const allTimetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> } = {};
-
         for (const season of allSeasons) {
             for (const term of allTerms) {
                 for (const grade of allGrades) {
                     for (const section of allSections) {
                         const timetableId = `${season}_${term}_${grade}_${section}`;
-                        const scheduleForGrade: any = {};
+                        
+                        const scheduleForGrade: Timetable['schedule'] = {};
                         days.forEach(day => {
                             scheduleForGrade[day] = {};
                             timeSlots.forEach(time => {
@@ -191,13 +190,17 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                                 }
                             });
                         });
-                        allTimetables[timetableId] = { schedule: scheduleForGrade, timeSlots };
+                        
+                        // Await the save for each individual timetable
+                        await onSave(timetableId, { schedule: scheduleForGrade, timeSlots });
+                        
+                        // Wait for a short period to avoid overwhelming any client-side or backend processes
+                        await new Promise(resolve => setTimeout(resolve, 100));
                     }
                 }
             }
         }
         
-        await updateAllTimetables(allTimetables);
         toast({ title: "Success", description: "Timetables for all grades and sections have been generated and saved." });
         setIsOpen(false);
     } catch (error) {
