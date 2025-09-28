@@ -157,21 +157,26 @@ function MasterScheduler() {
     };
 
     const handleExportAll = async () => {
-        if (timetables.length === 0) {
-            toast({ variant: "destructive", title: "Error", description: "No timetables to export." });
+        const timetablesToExport = timetables.filter(tt => {
+            const [season, term] = tt.id.split('_');
+            return season === selectedAcademicSeason && term === selectedTerm;
+        });
+
+        if (timetablesToExport.length === 0) {
+            toast({ variant: "destructive", title: "Error", description: `No timetables found for ${selectedAcademicSeason} Term ${selectedTerm}.` });
             return;
         }
 
         const XLSX = await import('xlsx');
         const wb = XLSX.utils.book_new();
-        timetables.forEach(tt => {
+        timetablesToExport.forEach(tt => {
             const [season, term, grade, section] = tt.id.split('_');
-            const sheetName = `G${grade}-${section}-${season}-T${term}`;
+            const sheetName = `G${grade}-${section}-${season}-T${term}`.substring(0, 31);
             const data = formatScheduleForExport(tt.schedule, tt.timeSlots);
             const ws = XLSX.utils.json_to_sheet(data);
-            XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31)); // Sheet names have a 31-char limit
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
         });
-        XLSX.writeFile(wb, "All_Timetables.xlsx");
+        XLSX.writeFile(wb, `Timetables_${selectedAcademicSeason}_Term_${selectedTerm}.xlsx`);
     };
 
 
@@ -248,7 +253,7 @@ function MasterScheduler() {
                     </div>
                 ) : !localSchedule || localTimeSlots.length === 0 ? (
                     <div className="flex items-center justify-center h-48 text-muted-foreground">
-                        No timetable data found for Grade {selectedGrade} - Section {selectedSection}. You can add one manually.
+                        No timetable data found for the selected criteria. You can add one.
                     </div>
                 ) : (
                     <div className="grid grid-cols-[auto,1fr] gap-x-4">
