@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -32,7 +31,7 @@ type AddStaffFormValues = z.infer<typeof addStaffSchema>;
 export default function AddStaffPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { addStaffMember } = useApp();
+  const { staff, addStaffMember } = useApp();
   const [isGenerating, setIsGenerating] = useState(false);
 
   const form = useForm<AddStaffFormValues>({
@@ -50,7 +49,8 @@ export default function AddStaffPage() {
   const handleAutofill = async () => {
     setIsGenerating(true);
     try {
-      const staffData = await generateRandomStaffMember();
+      const existingStaff = staff.map(s => ({ id: s.id, name: s.name }));
+      const staffData = await generateRandomStaffMember({ existingStaff });
       form.reset(staffData);
       toast({
         title: "Form Autofilled",

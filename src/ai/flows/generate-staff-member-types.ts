@@ -3,6 +3,15 @@
  */
 import {z} from 'genkit';
 
+export const GenerateStaffMemberInputSchema = z.object({
+  existingStaff: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+  })).describe("A list of existing staff members to avoid creating duplicates."),
+});
+export type GenerateStaffMemberInput = z.infer<typeof GenerateStaffMemberInputSchema>;
+
+
 export type GenerateStaffMemberOutput = z.infer<typeof GenerateStaffMemberOutputSchema>;
 export const GenerateStaffMemberOutputSchema = z.object({
   id: z.string().describe("A unique-looking staff ID, e.g., STF045."),
