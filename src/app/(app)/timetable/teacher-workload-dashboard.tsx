@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useMemo, useState } from 'react';
@@ -8,22 +9,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Settings } from 'lucide-react';
+import { Settings, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WorkloadPolicyDialog } from './workload-policy-dialog';
 import Link from 'next/link';
 
 export function TeacherWorkloadDashboard() {
-  const { staff, timetables } = useApp();
+  const { staff, timetables, workloadPolicies, loading, updateWorkloadPolicies } = useApp();
   const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
 
-  // Dummy save function for now.
-  const handleSavePolicies = async (data: any) => {
-    console.log("Saving policies:", data);
-    // In a real app, you'd update the context/DB here.
-  };
-
   const workloadData = useMemo(() => {
+    if (!workloadPolicies) return [];
+    
     return staff.map(teacher => {
       let weeklyPeriods = 0;
       const dailyPeriods: { [key: string]: number } = { Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0 };
@@ -44,9 +41,9 @@ export function TeacherWorkloadDashboard() {
       const dailyMax = Math.max(...Object.values(dailyPeriods));
       
       let workloadStatus: 'Overloaded' | 'Optimal' | 'Underloaded' = 'Optimal';
-      if (weeklyPeriods > 22 || dailyMax > 4) {
+      if (weeklyPeriods > workloadPolicies.maxPeriodsWeek || dailyMax > workloadPolicies.maxPeriodsDay) {
           workloadStatus = 'Overloaded';
-      } else if (weeklyPeriods < 15) {
+      } else if (weeklyPeriods < 15) { // Assuming a static lower bound for now
           workloadStatus = 'Underloaded';
       }
 
@@ -58,7 +55,21 @@ export function TeacherWorkloadDashboard() {
         workloadStatus,
       };
     });
-  }, [staff, timetables]);
+  }, [staff, timetables, workloadPolicies]);
+  
+  if (loading.staff || loading.timetables || loading.workloadPolicies) {
+      return (
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Teacher Workload Dashboard</CardTitle>
+                <Button variant="outline" disabled><Settings className="mr-2 h-4 w-4"/> Manage Workload Policies</Button>
+              </CardHeader>
+              <CardContent className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </CardContent>
+          </Card>
+      )
+  }
 
   return (
     <>
@@ -89,14 +100,14 @@ export function TeacherWorkloadDashboard() {
                   <TableCell>{teacher.subjects}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span>{teacher.weeklyPeriods} / 24</span>
-                      <Progress value={(teacher.weeklyPeriods / 24) * 100} className="w-24" />
+                      <span>{teacher.weeklyPeriods} / {workloadPolicies?.maxPeriodsWeek}</span>
+                      <Progress value={(teacher.weeklyPeriods / (workloadPolicies?.maxPeriodsWeek || 24)) * 100} className="w-24" />
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span>{teacher.dailyMax} / 5</span>
-                      <Progress value={(teacher.dailyMax / 5) * 100} className="w-20" />
+                      <span>{teacher.dailyMax} / {workloadPolicies?.maxPeriodsDay}</span>
+                      <Progress value={(teacher.dailyMax / (workloadPolicies?.maxPeriodsDay || 5)) * 100} className="w-20" />
                     </div>
                   </TableCell>
                   <TableCell>
@@ -124,7 +135,8 @@ export function TeacherWorkloadDashboard() {
       <WorkloadPolicyDialog 
         isOpen={isPolicyDialogOpen}
         onOpenChange={setIsPolicyDialogOpen}
-        onSave={handleSavePolicies}
+        onSave={updateWorkloadPolicies}
+        existingPolicies={workloadPolicies}
       />
     </>
   );

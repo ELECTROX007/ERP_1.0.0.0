@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -38,7 +39,7 @@ import { Textarea } from "@/components/ui/textarea";
 const appraisalSchema = z.object({
   employeeId: z.string().min(1, "Employee is required."),
   dueDate: z.date({ required_error: "Due date is required." }),
-  employeeSelfAppraisal: z.string().min(10, "Self-appraisal must be at least 10 characters."),
+  employeeSelfAppraisal: z.string().min(1, "Self-appraisal cannot be empty."),
 });
 
 type AppraisalFormValues = z.infer<typeof appraisalSchema>;
@@ -188,5 +189,3 @@ export function AppraisalFormDialog({ appraisal, onSave, trigger }: AppraisalFor
     </Dialog>
   );
 }
-
-    

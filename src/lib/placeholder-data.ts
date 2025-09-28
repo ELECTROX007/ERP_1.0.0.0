@@ -215,7 +215,7 @@ export type PerformanceAppraisal = {
 export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
     { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Manager Review', dueDate: '2023-12-15', employeeSelfAppraisal: 'Exceeded expectations in student engagement and curriculum development.', managerReview: 'Anjali has shown exceptional leadership in the science fair project.' },
     { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10', employeeSelfAppraisal: 'Coached the football team to the district finals.', managerReview: '' },
-    { id: 'APP003', employeeId: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
+    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
 ];
 
 export type AcademicTerm = {
@@ -355,7 +355,21 @@ export const initialResourceBookings: ResourceBooking[] = [
         resourceId: 'res3',
         resourceName: 'Auditorium',
         date: '2025-09-28',
-        duration: '2:00 PM - 4:00 PM',
+        duration: '02:00 PM - 04:00 PM',
         description: 'Debate Club Practice'
     }
 ];
+
+export type WorkloadPolicy = {
+  id: string;
+  maxPeriodsWeek: number;
+  maxPeriodsDay: number;
+  minFreePeriodsWeek: number;
+};
+
+export const initialWorkloadPolicies: WorkloadPolicy = {
+  id: "current",
+  maxPeriodsWeek: 22,
+  maxPeriodsDay: 5,
+  minFreePeriodsWeek: 5,
+};

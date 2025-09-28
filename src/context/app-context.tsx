@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -37,6 +37,7 @@ interface AppContextType {
   timetables: Timetable[];
   resources: Resource[];
   resourceBookings: ResourceBooking[];
+  workloadPolicies: WorkloadPolicy | null;
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -52,6 +53,7 @@ interface AppContextType {
   handlePerformanceAction: (id: string, action: 'add' | 'edit' | 'delete', payload?: any) => Promise<void>;
   updateSeatManagement: (grade: string, data: { totalCapacity: number, reservedSeats: number }) => Promise<void>;
   updateAcademicStructure: (structure: Partial<AcademicStructure>) => Promise<void>;
+  updateWorkloadPolicies: (policies: Partial<WorkloadPolicy>) => Promise<void>;
   addStaffMember: (staffMember: NewStaffData) => Promise<void>;
   updateStaffMember: (id: string, staffMember: UpdateStaffData) => Promise<void>;
   deleteStaffMember: (id: string) => Promise<void>;
@@ -88,6 +90,7 @@ interface AppContextType {
     timetables: boolean;
     resources: boolean;
     bookings: boolean;
+    workloadPolicies: boolean;
   };
 }
 
@@ -109,6 +112,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [timetables, setTimetables] = useState<Timetable[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [resourceBookings, setResourceBookings] = useState<ResourceBooking[]>([]);
+  const [workloadPolicies, setWorkloadPolicies] = useState<WorkloadPolicy | null>(null);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -126,6 +130,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     timetables: true,
     resources: true,
     bookings: true,
+    workloadPolicies: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -157,11 +162,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
     };
     
-    const seedAcademicStructure = async () => {
-        const docRef = doc(db, "academicStructure", "current");
+    const seedSingleDoc = async (collectionName: string, docId: string, initialData: any) => {
+        const docRef = doc(db, collectionName, docId);
         const docSnap = await getDoc(docRef);
         if (!docSnap.exists()) {
-            await setDoc(docRef, initialAcademicStructure);
+            await setDoc(docRef, initialData);
         }
     };
 
@@ -169,13 +174,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('staff', initialStaff);
     seedData('staffLeaveRequests', initialStaffLeaveRequests);
     seedData('performanceAppraisals', initialPerformanceAppraisals);
-    seedAcademicStructure();
+    seedSingleDoc('academicStructure', 'current', initialAcademicStructure);
     seedData('subjects', initialSubjects);
     seedData('streams', initialStreams);
     seedData('unitPlans', initialUnitPlans);
     seedData('timetables', initialTimetables, 'id');
     seedData('resources', initialResources);
     seedData('resourceBookings', initialResourceBookings);
+    seedSingleDoc('workloadPolicies', 'current', initialWorkloadPolicies);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -274,6 +280,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setResourceBookings(list);
         setLoadingState('bookings', false);
     }, (error) => { console.error("Bookings listener error:", error); setLoadingState('bookings', false); });
+    
+    const unsubWorkloadPolicies = onSnapshot(doc(db, "workloadPolicies", "current"), (doc) => {
+        if (doc.exists()) {
+            setWorkloadPolicies(doc.data() as WorkloadPolicy);
+        }
+        setLoadingState('workloadPolicies', false);
+    }, (error) => { console.error("Workload Policies listener error:", error); setLoadingState('workloadPolicies', false); });
 
 
     return () => {
@@ -292,6 +305,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubTimetables();
         unsubResources();
         unsubBookings();
+        unsubWorkloadPolicies();
     };
   }, []);
 
@@ -468,6 +482,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const structureRef = doc(db, "academicStructure", "current");
     await updateDoc(structureRef, dataToUpdate);
   };
+  
+  const updateWorkloadPolicies = async (policies: Partial<WorkloadPolicy>) => {
+    const { id, ...dataToUpdate } = policies;
+    const policiesRef = doc(db, "workloadPolicies", "current");
+    await updateDoc(policiesRef, dataToUpdate);
+  };
 
   const addSubject = async (subjectData: NewSubjectData) => {
     await addDoc(collection(db, "subjects"), subjectData);
@@ -564,6 +584,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         timetables,
         resources,
         resourceBookings,
+        workloadPolicies,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -576,6 +597,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handlePerformanceAction,
         updateSeatManagement,
         updateAcademicStructure,
+        updateWorkloadPolicies,
         addStaffMember,
         updateStaffMember,
         deleteStaffMember,
