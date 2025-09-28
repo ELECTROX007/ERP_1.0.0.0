@@ -13,20 +13,26 @@ import { Settings, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WorkloadPolicyDialog } from './workload-policy-dialog';
 import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export function TeacherWorkloadDashboard() {
   const { staff, timetables, workloadPolicies, loading, updateWorkloadPolicies } = useApp();
   const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
+  const [selectedAcademicSeason, setSelectedAcademicSeason] = useState("2024-25");
+  const [selectedTerm, setSelectedTerm] = useState("1");
+
 
   const workloadData = useMemo(() => {
     if (!workloadPolicies) return [];
     
+    const filteredTimetables = timetables.filter(tt => tt.id.startsWith(`${selectedAcademicSeason}_${selectedTerm}_`));
+
     return staff.map(teacher => {
       let weeklyPeriods = 0;
       const dailyPeriods: { [key: string]: number } = { Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0 };
       const subjects: Set<string> = new Set();
 
-      timetables.forEach(timetable => {
+      filteredTimetables.forEach(timetable => {
         Object.keys(timetable.schedule).forEach(day => {
           Object.values(timetable.schedule[day]).forEach(slot => {
             if ('teacher' in slot && slot.teacher === teacher.name) {
@@ -55,7 +61,7 @@ export function TeacherWorkloadDashboard() {
         workloadStatus,
       };
     });
-  }, [staff, timetables, workloadPolicies]);
+  }, [staff, timetables, workloadPolicies, selectedAcademicSeason, selectedTerm]);
   
   if (loading.staff || loading.timetables || loading.workloadPolicies) {
       return (
@@ -74,12 +80,33 @@ export function TeacherWorkloadDashboard() {
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
               <CardTitle>Teacher Workload Dashboard</CardTitle>
               <CardDescription>Monitor and balance teaching load across all staff.</CardDescription>
           </div>
-          <Button variant="outline" onClick={() => setIsPolicyDialogOpen(true)}><Settings className="mr-2 h-4 w-4"/> Manage Workload Policies</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={selectedAcademicSeason} onValueChange={setSelectedAcademicSeason}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Season" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="2024-25">2024-25</SelectItem>
+                    <SelectItem value="2025-26">2025-26</SelectItem>
+                    <SelectItem value="2026-27">2026-27</SelectItem>
+                </SelectContent>
+            </Select>
+            <Select value={selectedTerm} onValueChange={setSelectedTerm}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Term" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="1">Term 1</SelectItem>
+                    <SelectItem value="2">Term 2</SelectItem>
+                </SelectContent>
+            </Select>
+            <Button variant="outline" onClick={() => setIsPolicyDialogOpen(true)}><Settings className="mr-2 h-4 w-4"/> Policies</Button>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
