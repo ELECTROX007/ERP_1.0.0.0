@@ -45,6 +45,7 @@ const daySchema = z.array(daySlotSchema);
 
 const timetableSchema = z.object({
   grade: z.string().min(1, "Grade is required."),
+  section: z.string().min(1, "Section is required"),
   timeSlots: z.array(z.string().min(1, "Time slot cannot be empty.")).min(1, "At least one time slot is required."),
   schedule: z.object({
     Monday: daySchema,
@@ -86,6 +87,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     resolver: zodResolver(timetableSchema),
     defaultValues: {
       grade: "",
+      section: "",
       timeSlots: [...defaultTimeSlots],
       schedule: createDefaultSchedule(defaultTimeSlots),
     },
@@ -185,11 +187,13 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
             });
         }
       
-      await onSave(data.grade, { schedule: finalSchedule, timeSlots: data.timeSlots });
-      toast({ title: "Success", description: "New timetable has been added." });
+      const timetableId = `${data.grade}-${data.section}`;
+      await onSave(timetableId, { schedule: finalSchedule, timeSlots: data.timeSlots });
+      toast({ title: "Success", description: `Timetable for Grade ${data.grade}-${data.section} has been added.` });
       setIsOpen(false);
       form.reset({
           grade: "",
+          section: "",
           timeSlots: [...defaultTimeSlots],
           schedule: createDefaultSchedule(defaultTimeSlots),
       });
@@ -217,28 +221,52 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <ScrollArea className="h-[65vh] pr-6">
                 <div className="space-y-4 p-1">
-                    <FormField
-                        control={form.control}
-                        name="grade"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Grade</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a grade" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                {Array.from({ length: 12 }, (_, i) => String(i + 1)).map(g => (
-                                    <SelectItem key={g} value={g}>Grade {g}</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="grade"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Grade</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a grade" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {Array.from({ length: 12 }, (_, i) => String(i + 1)).map(g => (
+                                        <SelectItem key={g} value={g}>Grade {g}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="section"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Section</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a section" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="A">Section A</SelectItem>
+                                        <SelectItem value="B">Section B</SelectItem>
+                                        <SelectItem value="C">Section C</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
 
                     <div>
                         <FormLabel>Time Slots</FormLabel>
