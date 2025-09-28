@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { PageHeader } from "@/components/page-header";
@@ -21,7 +22,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
-import type * as XLSX from 'xlsx';
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -156,30 +156,6 @@ function MasterScheduler() {
         XLSX.writeFile(wb, filename);
     };
 
-    const handleExportAll = async () => {
-        const timetablesToExport = timetables.filter(tt => {
-            const [season, term] = tt.id.split('_');
-            return season === selectedAcademicSeason && term === selectedTerm;
-        });
-
-        if (timetablesToExport.length === 0) {
-            toast({ variant: "destructive", title: "Error", description: `No timetables found for ${selectedAcademicSeason} Term ${selectedTerm}.` });
-            return;
-        }
-
-        const XLSX = await import('xlsx');
-        const wb = XLSX.utils.book_new();
-        timetablesToExport.forEach(tt => {
-            const [season, term, grade, section] = tt.id.split('_');
-            const sheetName = `G${grade}-${section}-${season}-T${term}`.substring(0, 31);
-            const data = formatScheduleForExport(tt.schedule, tt.timeSlots);
-            const ws = XLSX.utils.json_to_sheet(data);
-            XLSX.utils.book_append_sheet(wb, ws, sheetName);
-        });
-        XLSX.writeFile(wb, `Timetables_${selectedAcademicSeason}_Term_${selectedTerm}.xlsx`);
-    };
-
-
     return (
         <Card>
             <CardHeader>
@@ -193,15 +169,7 @@ function MasterScheduler() {
                             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isEditing ? <Save className="mr-2" /> : <Edit className="mr-2" />}
                             {isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Timetable"}
                         </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Export</Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem onClick={handleExport}>Export Selected</DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleExportAll}>Export All</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
                         <Button variant="secondary" onClick={handlePublish}><Send className="mr-2" /> Publish</Button>
                         <Select value={selectedAcademicSeason} onValueChange={setSelectedAcademicSeason} disabled={isEditing}>
                              <SelectTrigger className="w-[120px]">
