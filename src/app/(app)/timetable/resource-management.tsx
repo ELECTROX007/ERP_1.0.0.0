@@ -20,7 +20,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Calendar as CalendarIcon } from "lucide-react";
+import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
 
 type Resource = {
   name: string;
@@ -68,10 +72,23 @@ const resources: Resource[] = [
   },
 ];
 
+const sampleBookings = {
+    '2025-09-28': [{
+        id: '1',
+        resource: 'Auditorium',
+        description: 'Booked from 2:00 PM to 4:00 PM for Debate Club.'
+    }]
+}
+
+
 export function ResourceManagement() {
+  const [date, setDate] = useState<Date>(new Date('2025-09-28'));
+  const formattedDate = format(date, 'yyyy-MM-dd');
+  const bookingsForDate = sampleBookings[formattedDate as keyof typeof sampleBookings] || [];
+
   return (
-    <div className="space-y-6">
-      <Card>
+    <div className="grid gap-6 md:grid-cols-3">
+      <Card className="md:col-span-2">
         <CardHeader>
           <CardTitle>Resource Allocation & Status</CardTitle>
           <CardDescription>
@@ -103,8 +120,12 @@ export function ResourceManagement() {
                           : "secondary"
                       }
                       className={cn({
-                        "bg-blue-100 text-blue-800":
+                        "bg-green-100 text-green-800":
                           resource.status === "Available",
+                        "bg-yellow-100 text-yellow-800":
+                            resource.status === "In Use",
+                        "bg-blue-100 text-blue-800":
+                            resource.status === "Booked",
                       })}
                     >
                       {resource.status}
@@ -130,11 +151,54 @@ export function ResourceManagement() {
       <Card>
         <CardHeader>
             <CardTitle>Resource Booking</CardTitle>
-            <CardDescription>Book resources for classes, events, or other activities.</CardDescription>
+            <CardDescription>Book resources for special events or classes.</CardDescription>
         </CardHeader>
-        <CardContent>
-            <p className="text-muted-foreground">Resource booking functionality will be implemented here.</p>
+        <CardContent className="space-y-6">
+            <div>
+                <p className="text-sm font-medium mb-2">View Bookings For:</p>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !date && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {date ? format(date, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={(newDate) => newDate && setDate(newDate)}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
+            </div>
+            
+            <div className="space-y-4">
+                {bookingsForDate.length > 0 ? (
+                    bookingsForDate.map(booking => (
+                        <div key={booking.id} className="p-4 border rounded-lg">
+                            <h4 className="font-semibold">{booking.resource}</h4>
+                            <p className="text-sm text-muted-foreground">{booking.description}</p>
+                        </div>
+                    ))
+                ) : (
+                    <div className="p-4 text-center text-sm text-muted-foreground border rounded-lg">
+                        No bookings for this date.
+                    </div>
+                )}
+            </div>
+
         </CardContent>
+        <CardFooter>
+            <Button className="w-full">Create New Booking</Button>
+        </CardFooter>
       </Card>
     </div>
   );
