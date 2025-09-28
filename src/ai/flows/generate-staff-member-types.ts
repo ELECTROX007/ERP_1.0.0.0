@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Types for the generate-staff-member flow.
  */
@@ -7,6 +8,7 @@ export const GenerateStaffMemberInputSchema = z.object({
   existingStaff: z.array(z.object({
     id: z.string(),
     name: z.string(),
+    phone: z.string(),
   })).describe("A list of existing staff members to avoid creating duplicates."),
 });
 export type GenerateStaffMemberInput = z.infer<typeof GenerateStaffMemberInputSchema>;

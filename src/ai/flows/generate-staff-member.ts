@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow to generate a plausible, random staff member record.
@@ -24,9 +25,9 @@ const prompt = ai.definePrompt({
       - Generate a 10-digit phone number.
       - Do not use placeholder names like 'John Doe'. Be creative.
       
-      **Crucially, you MUST NOT use any of the following Staff IDs or Names as they already exist in the database:**
+      **Crucially, you MUST NOT use any of the following Staff IDs, Names, or Phone Numbers as they already exist in the database:**
       {{#each existingStaff}}
-      - ID: {{id}}, Name: {{name}}
+      - ID: {{id}}, Name: {{name}}, Phone: {{phone}}
       {{/each}}
     `,
 });

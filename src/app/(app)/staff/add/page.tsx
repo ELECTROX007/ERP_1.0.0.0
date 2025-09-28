@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -49,7 +50,7 @@ export default function AddStaffPage() {
   const handleAutofill = async () => {
     setIsGenerating(true);
     try {
-      const existingStaff = staff.map(s => ({ id: s.id, name: s.name }));
+      const existingStaff = staff.map(s => ({ id: s.id, name: s.name, phone: s.phone }));
       const staffData = await generateRandomStaffMember({ existingStaff });
       form.reset(staffData);
       toast({
