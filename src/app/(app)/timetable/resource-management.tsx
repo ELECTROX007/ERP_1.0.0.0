@@ -48,7 +48,7 @@ export function ResourceManagement() {
 
       if (booking) {
         status = "Booked";
-        currentUser = booking.description;
+        currentUser = `${booking.description} (${booking.duration})`;
       }
       // Note: "In Use" status would require timetable data integration.
       // For now, we'll just show "Booked" or "Available".
@@ -150,7 +150,7 @@ export function ResourceManagement() {
                     bookingsForDate.map(booking => (
                         <div key={booking.id} className="p-4 border rounded-lg">
                             <h4 className="font-semibold">{booking.resourceName}</h4>
-                            <p className="text-sm text-muted-foreground">{booking.description}</p>
+                            <p className="text-sm text-muted-foreground">{booking.description} ({booking.duration})</p>
                         </div>
                     ))
                 ) : (

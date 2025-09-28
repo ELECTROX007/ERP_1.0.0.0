@@ -22,10 +22,12 @@ import { useState, useEffect } from "react";
 import { useApp } from "@/context/app-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 
 const bookingSchema = z.object({
   resourceId: z.string().min(1, "Please select a resource."),
   date: z.string().min(1, "Date is required."),
+  duration: z.string().min(3, "Duration is required."),
   description: z.string().min(10, "Description must be at least 10 characters."),
 });
 
@@ -46,6 +48,7 @@ export function AddBookingDialog({ onSave, defaultDate }: AddBookingDialogProps)
         defaultValues: {
             resourceId: "",
             date: defaultDate || "",
+            duration: "",
             description: "",
         }
     });
@@ -55,6 +58,7 @@ export function AddBookingDialog({ onSave, defaultDate }: AddBookingDialogProps)
             form.reset({
                 resourceId: "",
                 date: defaultDate || "",
+                duration: "",
                 description: "",
             });
         }
@@ -107,13 +111,26 @@ export function AddBookingDialog({ onSave, defaultDate }: AddBookingDialogProps)
                         />
                          <FormField
                             control={form.control}
+                            name="duration"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Duration</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g., 2:00 PM - 4:00 PM" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Booking Description</FormLabel>
                                     <FormControl>
                                         <Textarea 
-                                            placeholder="e.g., Booked from 2:00 PM to 4:00 PM for Debate Club." 
+                                            placeholder="e.g., Debate Club Practice" 
                                             {...field}
                                         />
                                     </FormControl>

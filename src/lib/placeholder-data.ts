@@ -345,6 +345,7 @@ export type ResourceBooking = {
   resourceId: string;
   resourceName: string;
   date: string; // YYYY-MM-DD
+  duration: string;
   description: string;
 };
 
@@ -354,6 +355,7 @@ export const initialResourceBookings: ResourceBooking[] = [
         resourceId: 'res3',
         resourceName: 'Auditorium',
         date: '2025-09-28',
-        description: 'Booked from 2:00 PM to 4:00 PM for Debate Club.'
+        duration: '2:00 PM - 4:00 PM',
+        description: 'Debate Club Practice'
     }
 ];

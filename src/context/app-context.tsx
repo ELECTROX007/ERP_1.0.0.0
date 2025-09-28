@@ -68,7 +68,7 @@ interface AppContextType {
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
   updateAllTimetables: (timetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
   addResource: (resource: NewResourceData) => Promise<void>;
-  addBooking: (booking: NewBookingData) => Promise<void>;
+  addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
 
 
   loading: {
@@ -530,7 +530,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await addDoc(collection(db, "resources"), resourceData);
   };
 
-  const addBooking = async (bookingData: NewBookingData) => {
+  const addBooking = async (bookingData: Omit<NewBookingData, 'date'> & { date: string }) => {
     const resource = resources.find(r => r.id === bookingData.resourceId);
     if (!resource) {
         throw new Error("Resource not found");
