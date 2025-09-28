@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
+import { ResourceManagement } from "./resource-management";
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -29,12 +30,12 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 function MasterScheduler() {
     const { toast } = useToast();
     const { timetables, subjects, staff, updateTimetable, updateAllTimetables, loading, addTimetable } = useApp();
-    const [selectedGrade, setSelectedGrade] = React.useState("1");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [isSaving, setIsSaving] = React.useState(false);
     const [selectedAcademicSeason, setSelectedAcademicSeason] = React.useState("2024-25");
     const [selectedTerm, setSelectedTerm] = React.useState("1");
+    const [selectedGrade, setSelectedGrade] = React.useState("1");
     const [selectedSection, setSelectedSection] = React.useState("A");
     
     const [localSchedule, setLocalSchedule] = React.useState<Timetable['schedule'] | null>(null);
@@ -340,15 +341,7 @@ export default function TimetablePage() {
           <MasterScheduler />
         </TabsContent>
         <TabsContent value="resource-management" className="mt-6">
-          <Card>
-             <CardHeader>
-                <CardTitle>Resource Management</CardTitle>
-                <CardDescription>Manage classrooms, labs, and other school resources.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Resource management functionality will be implemented here.</p>
-            </CardContent>
-          </Card>
+          <ResourceManagement />
         </TabsContent>
         <TabsContent value="teacher-workload" className="mt-6">
           <Card>
