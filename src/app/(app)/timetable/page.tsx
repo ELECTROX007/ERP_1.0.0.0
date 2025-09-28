@@ -24,6 +24,7 @@ import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
 import { ResourceManagement } from "./resource-management";
 import { TeacherWorkloadDashboard } from "./teacher-workload-dashboard";
+import { TeacherTimetableView } from "./teacher-timetable-view";
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -361,15 +362,7 @@ export default function TimetablePage() {
           <TeacherWorkloadDashboard />
         </TabsContent>
         <TabsContent value="teachers-timetable" className="mt-6">
-          <Card>
-            <CardHeader>
-                <CardTitle>Teachers Timetable</CardTitle>
-                <CardDescription>Generate and export timetables for different stakeholders.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Timetable views and export options will be implemented here.</p>
-            </CardContent>
-          </Card>
+          <TeacherTimetableView />
         </TabsContent>
       </Tabs>
     </div>
