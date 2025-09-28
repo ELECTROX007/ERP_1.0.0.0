@@ -21,8 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+import type * as XLSX from 'xlsx';
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -143,11 +142,12 @@ function MasterScheduler() {
         return dataForSheet;
     };
 
-    const handleExport = () => {
+    const handleExport = async () => {
         if (!currentTimetable) {
             toast({ variant: "destructive", title: "Error", description: "No timetable to export." });
             return;
         }
+        const XLSX = await import('xlsx');
         const data = formatScheduleForExport(currentTimetable.schedule, currentTimetable.timeSlots);
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
@@ -156,12 +156,13 @@ function MasterScheduler() {
         XLSX.writeFile(wb, filename);
     };
 
-    const handleExportAll = () => {
+    const handleExportAll = async () => {
         if (timetables.length === 0) {
             toast({ variant: "destructive", title: "Error", description: "No timetables to export." });
             return;
         }
 
+        const XLSX = await import('xlsx');
         const wb = XLSX.utils.book_new();
         timetables.forEach(tt => {
             const [season, term, grade, section] = tt.id.split('_');
