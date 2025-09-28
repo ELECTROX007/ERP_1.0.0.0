@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -108,7 +109,7 @@ type WeekSchedule = {
 };
 
 export type Timetable = {
-    id: string; // Grade, e.g. "1", "10"
+    id: string; // Composite ID: `${academicSeason}_${term}_${grade}_${section}`
     schedule: WeekSchedule;
     timeSlots: string[];
 };
@@ -133,56 +134,7 @@ export const initialSubjects: Subject[] = [
 
 const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
 
-export const initialTimetables: Timetable[] = Array.from({ length: 12 }, (_, i) => {
-    const grade = i + 1;
-    const roomPrefix = `${grade}0`;
-    return {
-        id: String(grade),
-        timeSlots: defaultTimeSlots,
-        schedule: {
-            "Monday": { 
-                "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
-                "12:00-13:00": { activity: "Lunch Break" }, 
-                "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` } 
-            },
-            "Tuesday": { 
-                "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "11:00-12:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "12:00-13:00": { activity: "Lunch Break" }, 
-                "13:00-14:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
-                "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` } 
-            },
-            "Wednesday": { 
-                "09:00-10:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "10:00-11:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "11:00-12:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "12:00-13:00": { activity: "Lunch Break" }, 
-                "13:00-14:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "14:00-15:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" } 
-            },
-            "Thursday": { 
-                "09:00-10:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "10:00-11:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "11:00-12:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "12:00-13:00": { activity: "Lunch Break" }, 
-                "13:00-14:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "14:00-15:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` } 
-            },
-            "Friday": { 
-                "09:00-10:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "10:00-11:00": { subject: "Science", teacher: "Anjali Gupta", room: `${roomPrefix}1` }, 
-                "11:00-12:00": { subject: "Visual Arts", teacher: "Anjali Gupta", room: "Art Room" }, 
-                "12:00-13:00": { activity: "Lunch Break" }, 
-                "13:00-14:00": { subject: "Mathematics", teacher: "Ms. Maria Garcia", room: `${roomPrefix}1` }, 
-                "14:00-15:00": { subject: "English", teacher: "Anjali Gupta", room: `${roomPrefix}1` } 
-            }
-        }
-    };
-});
+export const initialTimetables: Timetable[] = [];
 
 
 export type Applicant = {
@@ -371,4 +323,37 @@ export const initialUnitPlans: UnitPlan[] = [
     { id: 'plan2', class: 10, subject: 'Science', unit: '2. Acids, Bases, Salts', hours: 15, startDate: '2024-04-16', endDate: '2024-05-05', progress: 75 },
     { id: 'plan3', class: 10, subject: 'Science', unit: '3. Metals and Non-metals', hours: 18, startDate: '2024-05-06', endDate: '2024-05-25', progress: 40 },
     { id: 'plan4', class: 10, subject: 'Maths', unit: '1. Real Numbers', hours: 10, startDate: '2024-04-01', endDate: '2024-04-12', progress: 90 },
+];
+
+export type Resource = {
+  id: string;
+  name: string;
+  type: string;
+  capacity: number;
+};
+
+export const initialResources: Resource[] = [
+  { id: 'res1', name: "Physics Lab 1", type: "Science Lab", capacity: 30 },
+  { id: 'res2', name: "Computer Lab", type: "Computer Lab", capacity: 40 },
+  { id: 'res3', name: "Auditorium", type: "Hall", capacity: 250 },
+  { id: 'res4', name: "Sports Field", type: "Sports Facility", capacity: 100 },
+  { id: 'res5', name: "Art Room", type: "Specialized Room", capacity: 35 },
+];
+
+export type ResourceBooking = {
+  id: string;
+  resourceId: string;
+  resourceName: string;
+  date: string; // YYYY-MM-DD
+  description: string;
+};
+
+export const initialResourceBookings: ResourceBooking[] = [
+    {
+        id: 'book1',
+        resourceId: 'res3',
+        resourceName: 'Auditorium',
+        date: '2025-09-28',
+        description: 'Booked from 2:00 PM to 4:00 PM for Debate Club.'
+    }
 ];

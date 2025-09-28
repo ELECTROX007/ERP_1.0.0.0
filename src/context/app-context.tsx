@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -17,6 +17,8 @@ type NewStreamData = Omit<Stream, 'id'>;
 type UpdateStreamData = Partial<NewStreamData>;
 type NewUnitPlanData = Omit<UnitPlan, 'id'>;
 type UpdateUnitPlanData = Partial<NewUnitPlanData>;
+type NewResourceData = Omit<Resource, 'id'>;
+type NewBookingData = Omit<ResourceBooking, 'id' | 'resourceName'>;
 
 
 interface AppContextType {
@@ -33,6 +35,8 @@ interface AppContextType {
   streams: Stream[];
   unitPlans: UnitPlan[];
   timetables: Timetable[];
+  resources: Resource[];
+  resourceBookings: ResourceBooking[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -63,6 +67,8 @@ interface AppContextType {
   addTimetable: (id: string, data: Pick<Timetable, 'schedule' | 'timeSlots'>) => Promise<void>;
   updateTimetable: (id: string, data: { schedule: Timetable['schedule'], timeSlots: Timetable['timeSlots'] }) => Promise<void>;
   updateAllTimetables: (timetables: { [id: string]: Pick<Timetable, 'schedule' | 'timeSlots'> }) => Promise<void>;
+  addResource: (resource: NewResourceData) => Promise<void>;
+  addBooking: (booking: NewBookingData) => Promise<void>;
 
 
   loading: {
@@ -79,6 +85,8 @@ interface AppContextType {
     streams: boolean;
     unitPlans: boolean;
     timetables: boolean;
+    resources: boolean;
+    bookings: boolean;
   };
 }
 
@@ -98,6 +106,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [streams, setStreams] = useState<Stream[]>([]);
   const [unitPlans, setUnitPlans] = useState<UnitPlan[]>([]);
   const [timetables, setTimetables] = useState<Timetable[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [resourceBookings, setResourceBookings] = useState<ResourceBooking[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -113,6 +123,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     streams: true,
     unitPlans: true,
     timetables: true,
+    resources: true,
+    bookings: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -161,6 +173,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('streams', initialStreams);
     seedData('unitPlans', initialUnitPlans);
     seedData('timetables', initialTimetables, 'id');
+    seedData('resources', initialResources);
+    seedData('resourceBookings', initialResourceBookings);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -248,6 +262,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('timetables', false);
     }, (error) => { console.error("Timetables listener error:", error); setLoadingState('timetables', false); });
 
+    const unsubResources = onSnapshot(collection(db, "resources"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Resource));
+        setResources(list);
+        setLoadingState('resources', false);
+    }, (error) => { console.error("Resources listener error:", error); setLoadingState('resources', false); });
+
+    const unsubBookings = onSnapshot(collection(db, "resourceBookings"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ResourceBooking));
+        setResourceBookings(list);
+        setLoadingState('bookings', false);
+    }, (error) => { console.error("Bookings listener error:", error); setLoadingState('bookings', false); });
+
 
     return () => {
         unsubStudents();
@@ -263,6 +289,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubStreams();
         unsubUnitPlans();
         unsubTimetables();
+        unsubResources();
+        unsubBookings();
     };
   }, []);
 
@@ -498,6 +526,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await batch.commit();
   };
 
+  const addResource = async (resourceData: NewResourceData) => {
+    await addDoc(collection(db, "resources"), resourceData);
+  };
+
+  const addBooking = async (bookingData: NewBookingData) => {
+    const resource = resources.find(r => r.id === bookingData.resourceId);
+    if (!resource) {
+        throw new Error("Resource not found");
+    }
+    await addDoc(collection(db, "resourceBookings"), {
+        ...bookingData,
+        resourceName: resource.name,
+    });
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -514,6 +557,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         streams,
         unitPlans,
         timetables,
+        resources,
+        resourceBookings,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -541,6 +586,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addTimetable,
         updateTimetable,
         updateAllTimetables,
+        addResource,
+        addBooking,
         loading 
     }}>
       {children}
