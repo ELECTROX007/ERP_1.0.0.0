@@ -102,7 +102,11 @@ function MasterScheduler() {
         setLocalSchedule(updatedSchedule);
     };
     
-    const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
+    const defaultTimeSlots = [
+        "07:15-07:30", "07:30-08:00", "08:00-08:10", "08:10-08:50", "08:50-09:30",
+        "09:30-09:40", "09:40-10:20", "10:20-11:00", "11:00-11:30", "11:30-12:10",
+        "12:10-12:50", "12:50-13:30", "13:30-14:10"
+    ];
 
     const handleTimeSlotChange = (index: number, newTime: string) => {
         const oldTime = localTimeSlots[index];
@@ -157,6 +161,15 @@ function MasterScheduler() {
         const filename = `Timetable-G${selectedGrade}-${selectedSection}-${selectedAcademicSeason}-T${selectedTerm}.xlsx`;
         XLSX.writeFile(wb, filename);
     };
+    
+    const activities: { [key: string]: string } = {
+        "07:15-07:30": "Reporting",
+        "07:30-08:00": "Assembly",
+        "08:00-08:10": "Registration",
+        "09:30-09:40": "Mini Break",
+        "11:00-11:30": "Lunch Break"
+    };
+
 
     return (
         <Card>
@@ -255,7 +268,7 @@ function MasterScheduler() {
                                             const entry = localSchedule?.[day]?.[time];
                                             
                                             if (!entry || 'activity' in entry) {
-                                                const activity = (entry && 'activity' in entry) ? entry.activity : "Free Period";
+                                                const activity = (entry && 'activity' in entry) ? entry.activity : activities[time] || "Free Period";
                                                 return (
                                                     <div key={`${day}-${time}`} className="h-24 flex items-center justify-center bg-muted/30 border rounded-lg">
                                                         <p className="font-semibold text-muted-foreground">{activity}</p>

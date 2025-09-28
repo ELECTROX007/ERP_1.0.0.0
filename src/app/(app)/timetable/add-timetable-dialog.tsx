@@ -62,14 +62,31 @@ type TimetableFormValues = z.infer<typeof timetableSchema>;
 type DayName = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
 const days: DayName[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-const defaultTimeSlots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-13:00", "13:00-14:00", "14:00-15:00"];
+const defaultTimeSlots = [
+    "07:15-07:30", "07:30-08:00", "08:00-08:10", "08:10-08:50", "08:50-09:30",
+    "09:30-09:40", "09:40-10:20", "10:20-11:00", "11:00-11:30", "11:30-12:10",
+    "12:10-12:50", "12:50-13:30", "13:30-14:10"
+];
+
+const activities: { [key: string]: string } = {
+    "07:15-07:30": "Reporting",
+    "07:30-08:00": "Assembly",
+    "08:00-08:10": "Registration",
+    "09:30-09:40": "Mini Break",
+    "11:00-11:30": "Lunch Break"
+};
+
 const createDefaultSchedule = (timeSlots: string[]) => {
     const emptySlot = { subject: "", teacher: "", room: "" };
-    const lunchSlot = { activity: "Lunch Break" };
 
     const schedule: any = {};
     days.forEach(day => {
-        schedule[day] = timeSlots.map(time => time === "12:00-13:00" ? lunchSlot : emptySlot);
+        schedule[day] = timeSlots.map(time => {
+            if (activities[time]) {
+                return { activity: activities[time] };
+            }
+            return emptySlot;
+        });
     });
     return schedule;
 };
@@ -119,7 +136,7 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     try {
       days.forEach(day => {
         timeSlots.forEach((time, index) => {
-          if (time !== "12:00-13:00") {
+          if (!activities[time]) {
             const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
             const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
             const randomRoom = `Room ${100 + Math.floor(Math.random() * 20)}`;
@@ -160,8 +177,8 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
                         days.forEach(day => {
                             scheduleForGrade[day] = {};
                             timeSlots.forEach(time => {
-                                if (time === "12:00-13:00") {
-                                    scheduleForGrade[day][time] = { activity: "Lunch Break" };
+                                if (activities[time]) {
+                                    scheduleForGrade[day][time] = { activity: activities[time] };
                                 } else {
                                     const randomSubject = subjects[Math.floor(Math.random() * subjects.length)];
                                     const randomTeacher = staff[Math.floor(Math.random() * staff.length)];
