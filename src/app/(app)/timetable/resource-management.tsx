@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { Calendar as CalendarIcon, Loader2, Trash2 } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, Download } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -95,6 +95,20 @@ export function ResourceManagement() {
         description: "Failed to cancel the booking.",
       });
     }
+  };
+
+  const handleExport = async () => {
+    const XLSX = await import('xlsx');
+    const worksheet = XLSX.utils.json_to_sheet(resourceStatus.map(r => ({
+      'Resource Name': r.name,
+      'Type': r.type,
+      'Capacity': r.capacity,
+      'Status': r.status,
+      'Current User / Booking': r.currentUser,
+    })));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Resource Status");
+    XLSX.writeFile(workbook, `Resource_Status_${formattedDate}.xlsx`);
   };
 
   return (
@@ -171,8 +185,11 @@ export function ResourceManagement() {
             )}
             </CardContent>
             <CardFooter className="justify-between">
-            <AddResourceDialog onSave={addResource} />
-            <Button variant="outline" onClick={() => setIsReportOpen(true)}>View Utilization Reports</Button>
+              <div className="flex gap-2">
+                <AddResourceDialog onSave={addResource} />
+                <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4"/> Export</Button>
+              </div>
+              <Button variant="outline" onClick={() => setIsReportOpen(true)}>View Utilization Reports</Button>
             </CardFooter>
         </Card>
 
