@@ -23,6 +23,7 @@ import {
 import { generateTimetable } from "@/ai/flows/generate-timetable-flow";
 import { AddTimetableDialog } from "./add-timetable-dialog";
 import { ResourceManagement } from "./resource-management";
+import { TeacherWorkloadDashboard } from "./teacher-workload-dashboard";
 
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -344,15 +345,7 @@ export default function TimetablePage() {
           <ResourceManagement />
         </TabsContent>
         <TabsContent value="teacher-workload" className="mt-6">
-          <Card>
-            <CardHeader>
-                <CardTitle>Teacher Workload</CardTitle>
-                <CardDescription>Monitor and balance teaching loads across all staff.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Teacher workload management functionality will be implemented here.</p>
-            </CardContent>
-          </Card>
+          <TeacherWorkloadDashboard />
         </TabsContent>
         <TabsContent value="views-exports" className="mt-6">
           <Card>
