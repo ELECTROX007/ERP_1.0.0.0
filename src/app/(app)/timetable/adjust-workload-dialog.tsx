@@ -42,13 +42,16 @@ type EditableSlot = {
   section: string;
   subject: string;
   room: string;
+  teacher: string;
 };
 
 export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSeason, term }: AdjustWorkloadDialogProps) {
-  const { timetables, subjects, updateTimetable } = useApp();
+  const { timetables, subjects, staff, updateTimetable } = useApp();
   const [editableSchedule, setEditableSchedule] = useState<EditableSlot[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+  
+  const academicStaff = useMemo(() => staff.filter(s => s.department === 'Academics'), [staff]);
 
   useMemo(() => {
     const schedule: EditableSlot[] = [];
@@ -67,6 +70,7 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
               section,
               subject: slot.subject,
               room: slot.room,
+              teacher: slot.teacher,
             });
           }
         });
@@ -77,7 +81,7 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
 
   const handleSlotChange = (index: number, field: keyof EditableSlot, value: string) => {
     const newSchedule = [...editableSchedule];
-    newSchedule[index][field] = value;
+    (newSchedule[index] as any)[field] = value;
     setEditableSchedule(newSchedule);
   };
 
@@ -86,7 +90,6 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
     try {
       const updates = new Map<string, Timetable['schedule']>();
 
-      // Group updates by timetableId
       for (const slot of editableSchedule) {
         const originalTimetable = timetables.find(tt => tt.id === slot.timetableId);
         if (!originalTimetable) continue;
@@ -102,12 +105,10 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
           const timetableSlot = daySchedule[slot.time] as TimetableSlot;
           timetableSlot.subject = slot.subject;
           timetableSlot.room = slot.room;
-          // Note: Changing grade/section would require moving the slot to a different timetable,
-          // which adds complexity. For now, we allow subject and room changes.
+          timetableSlot.teacher = slot.teacher;
         }
       }
 
-      // Commit all updates
       for (const [timetableId, schedule] of updates.entries()) {
         const originalTimetable = timetables.find(tt => tt.id === timetableId)!;
         await updateTimetable(timetableId, { schedule, timeSlots: originalTimetable.timeSlots });
@@ -125,7 +126,7 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>Adjust Workload for {teacher.name}</DialogTitle>
           <DialogDescription>
@@ -138,10 +139,10 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
               <TableRow>
                 <TableHead>Day</TableHead>
                 <TableHead>Time</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Section</TableHead>
+                <TableHead>Class</TableHead>
                 <TableHead>Subject</TableHead>
                 <TableHead>Room</TableHead>
+                <TableHead>Teacher</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -149,8 +150,7 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
                 <TableRow key={`${slot.timetableId}-${slot.day}-${slot.time}`}>
                   <TableCell>{slot.day}</TableCell>
                   <TableCell>{slot.time}</TableCell>
-                  <TableCell>{slot.grade}</TableCell>
-                  <TableCell>{slot.section}</TableCell>
+                  <TableCell>{slot.grade}-{slot.section}</TableCell>
                   <TableCell>
                     <Select
                       value={slot.subject}
@@ -164,6 +164,17 @@ export function AdjustWorkloadDialog({ isOpen, onOpenChange, teacher, academicSe
                   </TableCell>
                   <TableCell>
                     <Input value={slot.room} onChange={(e) => handleSlotChange(index, 'room', e.target.value)} />
+                  </TableCell>
+                  <TableCell>
+                     <Select
+                      value={slot.teacher}
+                      onValueChange={(value) => handleSlotChange(index, 'teacher', value)}
+                    >
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {academicStaff.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </TableCell>
                 </TableRow>
               ))}
