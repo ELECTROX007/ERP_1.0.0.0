@@ -12,12 +12,15 @@ import { Button } from '@/components/ui/button';
 import { Settings, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WorkloadPolicyDialog } from './workload-policy-dialog';
-import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Staff } from '@/lib/placeholder-data';
+import { AdjustWorkloadDialog } from './adjust-workload-dialog';
 
 export function TeacherWorkloadDashboard() {
   const { staff, timetables, workloadPolicies, loading, updateWorkloadPolicies } = useApp();
   const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
+  const [isAdjustDialogOpen, setIsAdjustDialogOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState<Staff | null>(null);
   const [selectedAcademicSeason, setSelectedAcademicSeason] = useState("2024-25");
   const [selectedTerm, setSelectedTerm] = useState("1");
 
@@ -63,6 +66,11 @@ export function TeacherWorkloadDashboard() {
     });
   }, [staff, timetables, workloadPolicies, selectedAcademicSeason, selectedTerm]);
   
+  const handleAdjustClick = (teacher: Staff) => {
+    setSelectedTeacher(teacher);
+    setIsAdjustDialogOpen(true);
+  };
+
   if (loading.staff || loading.timetables || loading.workloadPolicies) {
       return (
           <Card>
@@ -151,8 +159,8 @@ export function TeacherWorkloadDashboard() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" asChild>
-                      <Link href="/timetable">Adjust</Link>
+                    <Button variant="ghost" size="sm" onClick={() => handleAdjustClick(teacher)}>
+                      Adjust
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -167,8 +175,15 @@ export function TeacherWorkloadDashboard() {
         onSave={updateWorkloadPolicies}
         existingPolicies={workloadPolicies}
       />
+      {selectedTeacher && (
+        <AdjustWorkloadDialog
+          isOpen={isAdjustDialogOpen}
+          onOpenChange={setIsAdjustDialogOpen}
+          teacher={selectedTeacher}
+          academicSeason={selectedAcademicSeason}
+          term={selectedTerm}
+        />
+      )}
     </>
   );
 }
-
-    
