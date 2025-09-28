@@ -28,7 +28,7 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 function MasterScheduler() {
     const { toast } = useToast();
     const { timetables, subjects, staff, updateTimetable, updateAllTimetables, loading, addTimetable } = useApp();
-    const [selectedGrade, setSelectedGrade] = React.useState("10");
+    const [selectedGrade, setSelectedGrade] = React.useState("1");
     const [isEditing, setIsEditing] = React.useState(false);
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [isSaving, setIsSaving] = React.useState(false);
@@ -38,10 +38,17 @@ function MasterScheduler() {
     
     const [localSchedule, setLocalSchedule] = React.useState<Timetable['schedule'] | null>(null);
     const [localTimeSlots, setLocalTimeSlots] = React.useState<string[]>([]);
+
+    const uniqueGrades = React.useMemo(() => {
+        const gradeSet = new Set(timetables.map(t => t.id.split('-')[0]));
+        return Array.from(gradeSet).sort((a,b) => parseInt(a) - parseInt(b));
+    }, [timetables]);
+    
+    const currentTimetableId = `${selectedGrade}-${selectedSection}`;
     
     const currentTimetable = React.useMemo(() => {
-        return timetables.find(t => t.id === selectedGrade);
-    }, [timetables, selectedGrade]);
+        return timetables.find(t => t.id === currentTimetableId);
+    }, [timetables, currentTimetableId]);
 
     React.useEffect(() => {
         if (currentTimetable) {
@@ -59,10 +66,10 @@ function MasterScheduler() {
             return;
         }
 
-        if (localSchedule && selectedGrade && localTimeSlots.length > 0) {
+        if (localSchedule && currentTimetableId && localTimeSlots.length > 0) {
             setIsSaving(true);
             try {
-                await updateTimetable(selectedGrade, { schedule: localSchedule, timeSlots: localTimeSlots });
+                await updateTimetable(currentTimetableId, { schedule: localSchedule, timeSlots: localTimeSlots });
                 toast({ title: "Success", description: "Timetable changes have been saved." });
                 setIsEditing(false);
             } catch (e) {
@@ -152,8 +159,8 @@ function MasterScheduler() {
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
                             <SelectContent>
-                                {timetables.map(t =>
-                                    <SelectItem key={t.id} value={String(t.id)}>Grade {t.id}</SelectItem>
+                                {uniqueGrades.map(g =>
+                                    <SelectItem key={g} value={g}>Grade {g}</SelectItem>
                                 )}
                             </SelectContent>
                         </Select>
@@ -178,7 +185,7 @@ function MasterScheduler() {
                     </div>
                 ) : !localSchedule || localTimeSlots.length === 0 ? (
                     <div className="flex items-center justify-center h-48 text-muted-foreground">
-                        No timetable data found for the selected grade. You can add one manually.
+                        No timetable data found for Grade {selectedGrade} - Section {selectedSection}. You can add one manually.
                     </div>
                 ) : (
                     <div className="grid grid-cols-[auto,1fr] gap-x-4">
@@ -333,3 +340,5 @@ export default function TimetablePage() {
     </div>
   );
 }
+
+    
