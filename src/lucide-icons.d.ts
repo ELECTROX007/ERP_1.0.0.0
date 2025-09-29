@@ -81,5 +81,3 @@ declare module 'lucide-react' {
     export const Loader2: LucideIcon;
     // Add other icons as needed...
 }
-
-    
