@@ -9,12 +9,31 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Settings, Loader2 } from 'lucide-react';
+import { Settings, Loader2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WorkloadPolicyDialog } from './workload-policy-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Staff } from '@/lib/placeholder-data';
 import { AdjustWorkloadDialog } from './adjust-workload-dialog';
+import { Input } from '@/components/ui/input';
+import {
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  ColumnDef,
+} from "@tanstack/react-table";
+
+
+type WorkloadData = Staff & {
+    subjects: string;
+    weeklyPeriods: number;
+    dailyMax: number;
+    workloadStatus: 'Overloaded' | 'Optimal' | 'Underloaded';
+};
 
 export function TeacherWorkloadDashboard() {
   const { staff, timetables, workloadPolicies, loading, updateWorkloadPolicies } = useApp();
@@ -23,6 +42,8 @@ export function TeacherWorkloadDashboard() {
   const [selectedTeacher, setSelectedTeacher] = useState<Staff | null>(null);
   const [selectedAcademicSeason, setSelectedAcademicSeason] = useState("2024-25");
   const [selectedTerm, setSelectedTerm] = useState("1");
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
 
   const workloadData = useMemo(() => {
@@ -40,14 +61,18 @@ export function TeacherWorkloadDashboard() {
           Object.values(timetable.schedule[day]).forEach(slot => {
             if ('teacher' in slot && slot.teacher === teacher.name) {
               weeklyPeriods++;
-              dailyPeriods[day]++;
+              if(dailyPeriods[day]) {
+                dailyPeriods[day]++;
+              } else {
+                dailyPeriods[day] = 1;
+              }
               subjects.add(slot.subject);
             }
           });
         });
       });
       
-      const dailyMax = Math.max(...Object.values(dailyPeriods));
+      const dailyMax = Math.max(0, ...Object.values(dailyPeriods));
       
       let workloadStatus: 'Overloaded' | 'Optimal' | 'Underloaded' = 'Optimal';
       if (weeklyPeriods > workloadPolicies.maxPeriodsWeek || dailyMax > workloadPolicies.maxPeriodsDay) {
@@ -70,6 +95,95 @@ export function TeacherWorkloadDashboard() {
     setSelectedTeacher(teacher);
     setIsAdjustDialogOpen(true);
   };
+  
+  const columns: ColumnDef<WorkloadData>[] = [
+    {
+        header: 'Sr. No.',
+        cell: ({ row }) => row.index + 1,
+    },
+    {
+        accessorKey: 'name',
+        header: 'Teacher',
+        cell: ({ row }) => <div className="font-medium">{row.original.name}</div>
+    },
+    {
+        accessorKey: 'subjects',
+        header: 'Subjects'
+    },
+    {
+        accessorKey: 'weeklyPeriods',
+        header: 'Weekly Periods',
+        cell: ({ row }) => {
+            const teacher = row.original;
+            return (
+                <div className="flex items-center gap-2">
+                    <span>{teacher.weeklyPeriods} / {workloadPolicies?.maxPeriodsWeek}</span>
+                    <Progress value={(teacher.weeklyPeriods / (workloadPolicies?.maxPeriodsWeek || 24)) * 100} className="w-24" />
+                </div>
+            )
+        }
+    },
+    {
+        accessorKey: 'dailyMax',
+        header: 'Daily Max',
+        cell: ({ row }) => {
+            const teacher = row.original;
+            return (
+                 <div className="flex items-center gap-2">
+                    <span>{teacher.dailyMax} / {workloadPolicies?.maxPeriodsDay}</span>
+                    <Progress value={(teacher.dailyMax / (workloadPolicies?.maxPeriodsDay || 5)) * 100} className="w-20" />
+                </div>
+            )
+        }
+    },
+    {
+        accessorKey: 'workloadStatus',
+        header: 'Workload Status',
+        cell: ({ row }) => {
+            const teacher = row.original;
+            return (
+                <Badge variant={
+                  teacher.workloadStatus === 'Optimal' ? 'default' : 
+                  teacher.workloadStatus === 'Overloaded' ? 'destructive' : 'secondary'
+                } className={cn({
+                  'bg-green-100 text-green-800': teacher.workloadStatus === 'Optimal',
+                  'bg-yellow-100 text-yellow-800': teacher.workloadStatus === 'Underloaded',
+                })}>
+                  {teacher.workloadStatus}
+                </Badge>
+            )
+        }
+    },
+    {
+        id: 'actions',
+        header: () => <div className="text-right">Action</div>,
+        cell: ({ row }) => {
+            const teacher = row.original;
+            return (
+                <div className="text-right">
+                    <Button variant="ghost" size="sm" onClick={() => handleAdjustClick(teacher)}>
+                      Adjust
+                    </Button>
+                </div>
+            )
+        }
+    }
+  ];
+
+  const table = useReactTable({
+    data: workloadData,
+    columns,
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    state: {
+        sorting,
+        globalFilter,
+    },
+  });
 
   if (loading.staff || loading.timetables || loading.workloadPolicies) {
       return (
@@ -117,56 +231,51 @@ export function TeacherWorkloadDashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Sr. No.</TableHead>
-                <TableHead>Teacher</TableHead>
-                <TableHead>Subjects</TableHead>
-                <TableHead>Weekly Periods</TableHead>
-                <TableHead>Daily Max</TableHead>
-                <TableHead>Workload Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {workloadData.map((teacher, index) => (
-                <TableRow key={teacher.id}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell className="font-medium">{teacher.name}</TableCell>
-                  <TableCell>{teacher.subjects}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <span>{teacher.weeklyPeriods} / {workloadPolicies?.maxPeriodsWeek}</span>
-                      <Progress value={(teacher.weeklyPeriods / (workloadPolicies?.maxPeriodsWeek || 24)) * 100} className="w-24" />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <span>{teacher.dailyMax} / {workloadPolicies?.maxPeriodsDay}</span>
-                      <Progress value={(teacher.dailyMax / (workloadPolicies?.maxPeriodsDay || 5)) * 100} className="w-20" />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={
-                      teacher.workloadStatus === 'Optimal' ? 'default' : 
-                      teacher.workloadStatus === 'Overloaded' ? 'destructive' : 'secondary'
-                    } className={cn({
-                      'bg-green-100 text-green-800': teacher.workloadStatus === 'Optimal',
-                      'bg-yellow-100 text-yellow-800': teacher.workloadStatus === 'Underloaded',
-                    })}>
-                      {teacher.workloadStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => handleAdjustClick(teacher)}>
-                      Adjust
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+            <div className="flex items-center py-4">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search teachers..."
+                        value={globalFilter}
+                        onChange={(e) => setGlobalFilter(e.target.value)}
+                        className="max-w-sm pl-10"
+                    />
+                </div>
+            </div>
+            <div className="rounded-md border">
+                <Table>
+                    <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                        <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => (
+                            <TableHead key={header.id}>
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            </TableHead>
+                        ))}
+                        </TableRow>
+                    ))}
+                    </TableHeader>
+                    <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                        table.getRowModel().rows.map((row) => (
+                        <TableRow key={row.id}>
+                            {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>
+                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </TableCell>
+                            ))}
+                        </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                        <TableCell colSpan={columns.length} className="h-24 text-center">
+                            No results.
+                        </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+          </div>
         </CardContent>
       </Card>
       <WorkloadPolicyDialog 

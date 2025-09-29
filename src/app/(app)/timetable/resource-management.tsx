@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { Calendar as CalendarIcon, Loader2, Download } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, Download, Search } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -42,11 +42,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Input } from "@/components/ui/input";
 
 export function ResourceManagement() {
   const { resources, resourceBookings, loading, addResource, addBooking, deleteBooking } = useApp();
   const [date, setDate] = useState<Date | undefined>(new Date('2025-09-28'));
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [filter, setFilter] = useState('');
   const { toast } = useToast();
 
   const formattedDate = date ? format(date, 'yyyy-MM-dd') : '';
@@ -56,7 +58,9 @@ export function ResourceManagement() {
   }, [resourceBookings, formattedDate]);
 
   const resourceStatus = useMemo(() => {
-    return resources.map(resource => {
+    return resources
+    .filter(resource => resource.name.toLowerCase().includes(filter.toLowerCase()) || resource.type.toLowerCase().includes(filter.toLowerCase()))
+    .map(resource => {
       const booking = bookingsForDate.find(b => b.resourceId === resource.id);
       let status: "Available" | "Booked" | "In Use" = "Available";
       let currentUser = "-";
@@ -77,7 +81,7 @@ export function ResourceManagement() {
         bookingId
       };
     });
-  }, [resources, bookingsForDate]);
+  }, [resources, bookingsForDate, filter]);
 
   const handleCancelBooking = async (bookingId: string | undefined) => {
     if (!bookingId) return;
@@ -116,12 +120,23 @@ export function ResourceManagement() {
         <div className="grid gap-6 md:grid-cols-3">
         <Card className="md:col-span-2">
             <CardHeader>
-            <CardTitle>Resource Allocation & Status</CardTitle>
-            <CardDescription>
-                Manage classrooms, labs, and other school facilities.
-            </CardDescription>
+                <CardTitle>Resource Allocation & Status</CardTitle>
+                <CardDescription>
+                    Manage classrooms, labs, and other school facilities.
+                </CardDescription>
             </CardHeader>
             <CardContent>
+             <div className="flex items-center py-4">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search resources..."
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        className="max-w-sm pl-10"
+                    />
+                </div>
+            </div>
             {loading.resources ? <div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin" /></div> : (
                 <Table>
                 <TableHeader>
