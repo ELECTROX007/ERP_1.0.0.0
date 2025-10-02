@@ -27,32 +27,30 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-
-const exams = [
-  {
-    name: "Mid-Term Examination",
-    class: "10 A",
-    date: "2023-11-15",
-    time: "09:00 AM - 12:00 PM",
-    status: "Completed",
-  },
-  {
-    name: "Unit Test 2",
-    class: "9 B",
-    date: "2023-11-20",
-    time: "10:00 AM - 11:00 AM",
-    status: "Completed",
-  },
-  {
-    name: "Half-Yearly Examination",
-    class: "12 A",
-    date: "2023-12-01",
-    time: "09:00 AM - 12:00 PM",
-    status: "Upcoming",
-  },
-];
+import { useApp } from "@/context/app-context";
+import { ScheduleExamDialog } from "./schedule-exam-dialog";
+import { useMemo } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ExamCenter() {
+  const { exams, loading } = useApp();
+
+  const sortedExams = useMemo(() => {
+    return [...exams].sort((a, b) => {
+        if (a.status === 'Upcoming' && b.status !== 'Upcoming') return -1;
+        if (a.status !== 'Upcoming' && b.status === 'Upcoming') return 1;
+        return 0;
+    });
+  }, [exams]);
+
+  const getPrimarySubject = (exam: any) => {
+    if (!exam.subjects || exam.subjects.length === 0) {
+      return { date: 'N/A', time: 'N/A' };
+    }
+    // This is a simplification. A real app might show a date range.
+    return exam.subjects[0];
+  }
+
   return (
     <div className="space-y-6">
       <Card>
@@ -64,59 +62,68 @@ export function ExamCenter() {
               generation.
             </CardDescription>
           </div>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Schedule Exam
-          </Button>
+          <ScheduleExamDialog />
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Exam Name</TableHead>
-                <TableHead>Class</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {exams.map((exam) => (
-                <TableRow key={exam.name}>
-                  <TableCell className="font-medium">{exam.name}</TableCell>
-                  <TableCell>{exam.class}</TableCell>
-                  <TableCell>{exam.date}</TableCell>
-                  <TableCell>{exam.time}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        exam.status === "Completed" ? "secondary" : "default"
-                      }
-                      className={cn({
-                        "bg-blue-100 text-blue-800": exam.status === "Completed",
-                        "bg-yellow-100 text-yellow-800": exam.status === "Upcoming",
-                      })}
-                    >
-                      {exam.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Manage Grading</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          {loading.exams ? (
+            <div className="space-y-2">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Exam Name</TableHead>
+                  <TableHead>Class</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {sortedExams.map((exam) => {
+                  const primarySubject = getPrimarySubject(exam);
+                  return (
+                    <TableRow key={exam.id}>
+                      <TableCell className="font-medium">{exam.name}</TableCell>
+                      <TableCell>{exam.grade} {exam.section}</TableCell>
+                      <TableCell>{primarySubject.date}</TableCell>
+                      <TableCell>{primarySubject.time}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            exam.status === "Completed" ? "secondary" : "default"
+                          }
+                          className={cn({
+                            "bg-blue-100 text-blue-800": exam.status === "Completed",
+                            "bg-yellow-100 text-yellow-800": exam.status === "Upcoming",
+                          })}
+                        >
+                          {exam.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem>View Details</DropdownMenuItem>
+                            <DropdownMenuItem>Manage Grading</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -398,4 +399,33 @@ export const initialDigitalResources: DigitalResource[] = [
   { id: 'dr3', name: 'Trigonometry Presentation', type: 'Presentation', subject: 'Maths', grade: 11, rating: 4.8, uploadedBy: 'P. Kumar', url: '#' },
   { id: 'dr4', name: 'Algebra Basics', type: 'Document', subject: 'Maths', grade: 10, rating: 4.0, uploadedBy: 'Ms. Maria Garcia', url: '#' },
   { id: 'dr5', name: 'The Cell - An Overview', type: 'Presentation', subject: 'Science', grade: 9, rating: 4.6, uploadedBy: 'Anjali Gupta', url: '#' },
+];
+
+export type ExamSubject = {
+  subjectName: string;
+  date: string;
+  time: string;
+};
+
+export type Exam = {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  subjects: ExamSubject[];
+  status: "Upcoming" | "Completed";
+};
+
+export const initialExams: Exam[] = [
+  { id: 'exam-1', name: "Mid-Term Examination", grade: '10', section: "A", status: "Completed", subjects: [
+    { subjectName: 'Mathematics', date: '2023-11-15', time: '09:00 AM - 12:00 PM' },
+    { subjectName: 'Science', date: '2023-11-17', time: '09:00 AM - 12:00 PM' },
+  ]},
+  { id: 'exam-2', name: "Unit Test 2", grade: '9', section: "B", status: "Completed", subjects: [
+    { subjectName: 'English', date: '2023-11-20', time: '10:00 AM - 11:00 AM' },
+  ]},
+  { id: 'exam-3', name: "Half-Yearly Examination", grade: '12', section: "A", status: "Upcoming", subjects: [
+     { subjectName: 'Physics', date: '2023-12-01', time: '09:00 AM - 12:00 PM' },
+     { subjectName: 'Chemistry', date: '2023-12-04', time: '09:00 AM - 12:00 PM' },
+  ]},
 ];

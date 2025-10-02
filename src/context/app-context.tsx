@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -19,6 +19,7 @@ type NewUnitPlanData = Omit<UnitPlan, 'id'>;
 type UpdateUnitPlanData = Partial<NewUnitPlanData>;
 type NewResourceData = Omit<Resource, 'id'>;
 type NewBookingData = Omit<ResourceBooking, 'id' | 'resourceName'>;
+type NewExamData = Omit<Exam, 'id' | 'status'>;
 
 
 interface AppContextType {
@@ -39,6 +40,7 @@ interface AppContextType {
   resourceBookings: ResourceBooking[];
   workloadPolicies: WorkloadPolicy | null;
   digitalResources: DigitalResource[];
+  exams: Exam[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -73,6 +75,7 @@ interface AppContextType {
   addResource: (resource: NewResourceData) => Promise<void>;
   addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
+  addExam: (exam: NewExamData) => Promise<void>;
 
 
   loading: {
@@ -93,6 +96,7 @@ interface AppContextType {
     bookings: boolean;
     workloadPolicies: boolean;
     digitalResources: boolean;
+    exams: boolean;
   };
 }
 
@@ -116,6 +120,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [resourceBookings, setResourceBookings] = useState<ResourceBooking[]>([]);
   const [workloadPolicies, setWorkloadPolicies] = useState<WorkloadPolicy | null>(null);
   const [digitalResources, setDigitalResources] = useState<DigitalResource[]>([]);
+  const [exams, setExams] = useState<Exam[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -135,6 +140,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     bookings: true,
     workloadPolicies: true,
     digitalResources: true,
+    exams: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -187,6 +193,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('resourceBookings', initialResourceBookings);
     seedSingleDoc('workloadPolicies', 'current', initialWorkloadPolicies);
     seedData('digitalResources', initialDigitalResources);
+    seedData('exams', initialExams, 'id');
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -299,6 +306,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('digitalResources', false);
     }, (error) => { console.error("Digital Resources listener error:", error); setLoadingState('digitalResources', false); });
 
+    const unsubExams = onSnapshot(collection(db, "exams"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Exam));
+        setExams(list);
+        setLoadingState('exams', false);
+    }, (error) => { console.error("Exams listener error:", error); setLoadingState('exams', false); });
+
 
     return () => {
         unsubStudents();
@@ -318,6 +331,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubBookings();
         unsubWorkloadPolicies();
         unsubDigitalResources();
+        unsubExams();
     };
   }, []);
 
@@ -582,6 +596,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "resourceBookings", id));
   };
 
+  const addExam = async (examData: NewExamData) => {
+    await addDoc(collection(db, "exams"), { ...examData, status: 'Upcoming' });
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -602,6 +620,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         resourceBookings,
         workloadPolicies,
         digitalResources,
+        exams,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -633,6 +652,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addResource,
         addBooking,
         deleteBooking,
+        addExam,
         loading 
     }}>
       {children}
@@ -647,5 +667,3 @@ export const useApp = () => {
   }
   return context;
 };
-
-    
