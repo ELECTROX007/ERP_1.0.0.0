@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, Stream, initialSubjects, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -38,6 +38,7 @@ interface AppContextType {
   resources: Resource[];
   resourceBookings: ResourceBooking[];
   workloadPolicies: WorkloadPolicy | null;
+  digitalResources: DigitalResource[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -91,6 +92,7 @@ interface AppContextType {
     resources: boolean;
     bookings: boolean;
     workloadPolicies: boolean;
+    digitalResources: boolean;
   };
 }
 
@@ -113,6 +115,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [resourceBookings, setResourceBookings] = useState<ResourceBooking[]>([]);
   const [workloadPolicies, setWorkloadPolicies] = useState<WorkloadPolicy | null>(null);
+  const [digitalResources, setDigitalResources] = useState<DigitalResource[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -131,6 +134,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     resources: true,
     bookings: true,
     workloadPolicies: true,
+    digitalResources: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -182,6 +186,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('resources', initialResources);
     seedData('resourceBookings', initialResourceBookings);
     seedSingleDoc('workloadPolicies', 'current', initialWorkloadPolicies);
+    seedData('digitalResources', initialDigitalResources);
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -288,6 +293,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('workloadPolicies', false);
     }, (error) => { console.error("Workload Policies listener error:", error); setLoadingState('workloadPolicies', false); });
 
+    const unsubDigitalResources = onSnapshot(collection(db, "digitalResources"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as DigitalResource));
+        setDigitalResources(list);
+        setLoadingState('digitalResources', false);
+    }, (error) => { console.error("Digital Resources listener error:", error); setLoadingState('digitalResources', false); });
+
 
     return () => {
         unsubStudents();
@@ -306,6 +317,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubResources();
         unsubBookings();
         unsubWorkloadPolicies();
+        unsubDigitalResources();
     };
   }, []);
 
@@ -589,6 +601,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         resources,
         resourceBookings,
         workloadPolicies,
+        digitalResources,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -634,3 +647,5 @@ export const useApp = () => {
   }
   return context;
 };
+
+    

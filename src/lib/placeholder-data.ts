@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -374,3 +373,24 @@ export const initialWorkloadPolicies: WorkloadPolicy = {
   maxPeriodsDay: 5,
   minFreePeriodsWeek: 5,
 };
+
+export type DigitalResource = {
+  id: string;
+  name: string;
+  type: 'Video' | 'Worksheet' | 'Presentation' | 'Document' | 'Image';
+  subject: string;
+  grade: number;
+  rating: number;
+  uploadedBy: string;
+  url: string;
+};
+
+export const initialDigitalResources: DigitalResource[] = [
+  { id: 'dr1', name: 'Photosynthesis Animation', type: 'Video', subject: 'Biology', grade: 11, rating: 4.5, uploadedBy: 'S. Verma', url: '#' },
+  { id: 'dr2', name: 'Worksheet on Molarity', type: 'Worksheet', subject: 'Chemistry', grade: 11, rating: 4.2, uploadedBy: 'A. Kaur', url: '#' },
+  { id: 'dr3', name: 'Trigonometry Presentation', type: 'Presentation', subject: 'Maths', grade: 11, rating: 4.8, uploadedBy: 'P. Kumar', url: '#' },
+  { id: 'dr4', name: 'Algebra Basics', type: 'Document', subject: 'Maths', grade: 10, rating: 4.0, uploadedBy: 'Ms. Maria Garcia', url: '#' },
+  { id: 'dr5', name: 'The Cell - An Overview', type: 'Presentation', subject: 'Science', grade: 9, rating: 4.6, uploadedBy: 'Anjali Gupta', url: '#' },
+];
+
+    
