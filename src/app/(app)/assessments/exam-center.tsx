@@ -31,6 +31,7 @@ import { useApp } from "@/context/app-context";
 import { ScheduleExamDialog } from "./schedule-exam-dialog";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SeatingPlanDialog } from "./seating-plan-dialog";
 
 export function ExamCenter() {
   const { exams, loading } = useApp();
@@ -132,7 +133,7 @@ export function ExamCenter() {
                 <CardTitle className="text-base">Seating Arrangement</CardTitle>
             </CardHeader>
             <CardFooter>
-                <Button className="w-full">Launch Seating Plan Generator</Button>
+                <SeatingPlanDialog />
             </CardFooter>
         </Card>
         <Card>
