@@ -316,13 +316,14 @@ export type UnitPlan = {
   startDate: string;
   endDate: string;
   progress: number;
+  status: 'Draft' | 'In Review' | 'Approved' | 'Rejected';
 };
 
 export const initialUnitPlans: UnitPlan[] = [
-    { id: 'plan1', class: 10, subject: 'Science', unit: '1. Chemical Reactions', hours: 12, startDate: '2024-04-01', endDate: '2024-04-15', progress: 100 },
-    { id: 'plan2', class: 10, subject: 'Science', unit: '2. Acids, Bases, Salts', hours: 15, startDate: '2024-04-16', endDate: '2024-05-05', progress: 75 },
-    { id: 'plan3', class: 10, subject: 'Science', unit: '3. Metals and Non-metals', hours: 18, startDate: '2024-05-06', endDate: '2024-05-25', progress: 40 },
-    { id: 'plan4', class: 10, subject: 'Maths', unit: '1. Real Numbers', hours: 10, startDate: '2024-04-01', endDate: '2024-04-12', progress: 90 },
+    { id: 'plan1', class: 11, subject: 'Biology', unit: 'Unit 1: The Living World', hours: 12, startDate: '2024-04-01', endDate: '2024-04-15', progress: 80, status: 'Approved' },
+    { id: 'plan2', class: 11, subject: 'Chemistry', unit: 'Unit 2: Chemical Bonding', hours: 15, startDate: '2024-04-16', endDate: '2024-05-05', progress: 60, status: 'In Review' },
+    { id: 'plan3', class: 11, subject: 'Mathematics', unit: 'Unit 1: Sets and Functions', hours: 18, startDate: '2024-05-06', endDate: '2024-05-25', progress: 20, status: 'Draft' },
+    { id: 'plan4', class: 11, subject: 'Physics', unit: 'Unit 3: Motion in a Straight Line', hours: 10, startDate: '2024-04-01', endDate: '2024-04-12', progress: 0, status: 'Rejected' },
 ];
 
 export type Resource = {

@@ -32,6 +32,7 @@ const planSchema = z.object({
   progress: z.number().min(0).max(100),
   class: z.coerce.number(),
   subject: z.string().min(1, "Subject is required."),
+  status: z.enum(['Draft', 'In Review', 'Approved', 'Rejected']),
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
@@ -55,6 +56,7 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
       subject: defaultSubject,
       progress: 0,
       hours: 1,
+      status: 'Draft',
     }
   });
 
@@ -73,6 +75,7 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
           progress: 0,
           class: defaultClass,
           subject: defaultSubject,
+          status: 'Draft',
         });
       }
     }
@@ -201,6 +204,27 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
                     )}
                 />
             </div>
+            {plan && (
+                 <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Status</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    <SelectItem value="Draft">Draft</SelectItem>
+                                    <SelectItem value="In Review">In Review</SelectItem>
+                                    <SelectItem value="Approved">Approved</SelectItem>
+                                    <SelectItem value="Rejected">Rejected</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
