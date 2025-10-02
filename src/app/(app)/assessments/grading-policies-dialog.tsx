@@ -12,12 +12,96 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Edit } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
+import { CoScholasticParameter } from "@/lib/placeholder-data";
+import { CoScholasticParameterDialog } from "./co-scholastic-parameter-dialog";
+import { useToast } from "@/hooks/use-toast";
+
+
+function CoScholasticTabContent() {
+    const { coScholasticParameters, loading, addCoScholasticParameter, updateCoScholasticParameter, deleteCoScholasticParameter } = useApp();
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [selectedParameter, setSelectedParameter] = useState<CoScholasticParameter | undefined>(undefined);
+    const { toast } = useToast();
+
+    const handleSave = async (data: any) => {
+        try {
+            if (selectedParameter) {
+                await updateCoScholasticParameter(selectedParameter.id, data);
+                toast({ title: "Success", description: "Parameter has been updated." });
+            } else {
+                await addCoScholasticParameter(data);
+                toast({ title: "Success", description: "Parameter has been added." });
+            }
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to save parameter." });
+        }
+    };
+    
+    const handleEdit = (parameter: CoScholasticParameter) => {
+        setSelectedParameter(parameter);
+        setIsDialogOpen(true);
+    };
+
+    const handleAddNew = () => {
+        setSelectedParameter(undefined);
+        setIsDialogOpen(true);
+    }
+
+    return (
+        <>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Co-Scholastic Parameters</CardTitle>
+                    <CardDescription>
+                    Manage grading for non-academic areas like discipline, art, and music.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {loading.grading ? <Skeleton className="h-48 w-full" /> : (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Parameter</TableHead>
+                                    <TableHead>Grading System</TableHead>
+                                    <TableHead className="text-right">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {coScholasticParameters.map((item) => (
+                                    <TableRow key={item.id}>
+                                        <TableCell className="font-medium">{item.parameter}</TableCell>
+                                        <TableCell>{item.gradingSystem}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    )}
+                </CardContent>
+                <CardFooter>
+                    <Button onClick={handleAddNew}>Add Parameter</Button>
+                </CardFooter>
+            </Card>
+            <CoScholasticParameterDialog
+                isOpen={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+                onSave={handleSave}
+                parameter={selectedParameter}
+            />
+        </>
+    );
+}
+
 
 export function GradingPoliciesDialog() {
   const { gradingScales, weightageConfig, loading } = useApp();
@@ -118,19 +202,7 @@ export function GradingPoliciesDialog() {
                )}
             </TabsContent>
              <TabsContent value="co-scholastic" className="mt-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Co-Scholastic Parameters</CardTitle>
-                        <CardDescription>
-                        Manage grading parameters for non-academic areas like discipline, art, and music.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <div className="text-center py-12 border-2 border-dashed rounded-lg">
-                            <p className="text-muted-foreground">Co-scholastic parameter management will be implemented here.</p>
-                        </div>
-                    </CardContent>
-                </Card>
+                <CoScholasticTabContent />
             </TabsContent>
           </Tabs>
         </div>

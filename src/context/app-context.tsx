@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -19,6 +19,8 @@ type UpdateUnitPlanData = Partial<NewUnitPlanData>;
 type NewResourceData = Omit<Resource, 'id'>;
 type NewBookingData = Omit<ResourceBooking, 'id' | 'resourceName'>;
 type NewExamData = Omit<Exam, 'id' | 'status'>;
+type NewCoScholasticParameterData = Omit<CoScholasticParameter, 'id'>;
+type UpdateCoScholasticParameterData = Partial<NewCoScholasticParameterData>;
 
 
 interface AppContextType {
@@ -42,6 +44,7 @@ interface AppContextType {
   exams: Exam[];
   gradingScales: GradingScale[];
   weightageConfig: WeightageConfig | null;
+  coScholasticParameters: CoScholasticParameter[];
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -77,6 +80,9 @@ interface AppContextType {
   addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
   addExam: (exam: NewExamData) => Promise<void>;
+  addCoScholasticParameter: (parameter: NewCoScholasticParameterData) => Promise<void>;
+  updateCoScholasticParameter: (id: string, parameter: UpdateCoScholasticParameterData) => Promise<void>;
+  deleteCoScholasticParameter: (id: string) => Promise<void>;
 
 
   loading: {
@@ -125,6 +131,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [gradingScales, setGradingScales] = useState<GradingScale[]>([]);
   const [weightageConfig, setWeightageConfig] = useState<WeightageConfig | null>(null);
+  const [coScholasticParameters, setCoScholasticParameters] = useState<CoScholasticParameter[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -201,6 +208,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('exams', initialExams, 'id');
     seedData('gradingScales', initialGradingScales, 'id');
     seedSingleDoc('weightageConfig', 'current', initialWeightageConfig);
+    seedData('coScholasticParameters', initialCoScholasticParameters);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -332,6 +340,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
         setLoadingState('grading', false);
     }, (error) => { console.error("Weightage Config listener error:", error); setLoadingState('grading', false); });
+    
+    const unsubCoScholastic = onSnapshot(collection(db, "coScholasticParameters"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CoScholasticParameter));
+        setCoScholasticParameters(list);
+        setLoadingState('grading', false);
+    }, (error) => { console.error("Co-Scholastic Parameters listener error:", error); setLoadingState('grading', false); });
 
 
     return () => {
@@ -355,6 +369,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubExams();
         unsubGrading();
         unsubWeightage();
+        unsubCoScholastic();
     };
   }, []);
 
@@ -622,6 +637,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addExam = async (examData: NewExamData) => {
     await addDoc(collection(db, "exams"), { ...examData, status: 'Upcoming' });
   };
+  
+  const addCoScholasticParameter = async (parameter: NewCoScholasticParameterData) => {
+    await addDoc(collection(db, "coScholasticParameters"), parameter);
+  };
+
+  const updateCoScholasticParameter = async (id: string, parameter: UpdateCoScholasticParameterData) => {
+    const paramDoc = doc(db, "coScholasticParameters", id);
+    await updateDoc(paramDoc, parameter);
+  };
+
+  const deleteCoScholasticParameter = async (id: string) => {
+    await deleteDoc(doc(db, "coScholasticParameters", id));
+  };
 
 
   return (
@@ -646,6 +674,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         exams,
         gradingScales,
         weightageConfig,
+        coScholasticParameters,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -678,6 +707,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addBooking,
         deleteBooking,
         addExam,
+        addCoScholasticParameter,
+        updateCoScholasticParameter,
+        deleteCoScholasticParameter,
         loading 
     }}>
       {children}

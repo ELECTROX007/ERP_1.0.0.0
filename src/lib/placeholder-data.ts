@@ -446,6 +446,12 @@ export type WeightageConfig = {
     summative: number;
 };
 
+export type CoScholasticParameter = {
+    id: string;
+    parameter: string;
+    gradingSystem: string;
+}
+
 export const initialGradingScales: GradingScale[] = [
     {
         id: '9-point',
@@ -468,3 +474,9 @@ export const initialWeightageConfig: WeightageConfig = {
     formative: 30,
     summative: 70,
 };
+
+export const initialCoScholasticParameters: CoScholasticParameter[] = [
+    { id: 'cs1', parameter: 'Discipline', gradingSystem: '5-Point Scale (A-E)' },
+    { id: 'cs2', parameter: 'Art & Craft', gradingSystem: '3-Point Scale (Outstanding, Good, Fair)' },
+    { id: 'cs3', parameter: 'Music', gradingSystem: '3-Point Scale (Outstanding, Good, Fair)' },
+];
