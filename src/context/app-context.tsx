@@ -21,7 +21,8 @@ type NewBookingData = Omit<ResourceBooking, 'id' | 'resourceName'>;
 type NewExamData = Omit<Exam, 'id' | 'status'>;
 type NewCoScholasticParameterData = Omit<CoScholasticParameter, 'id'>;
 type UpdateCoScholasticParameterData = Partial<NewCoScholasticParameterData>;
-
+type NewGradingScaleData = Omit<GradingScale, 'id'>;
+type UpdateGradingScaleData = Partial<Omit<GradingScale, 'id'>>;
 
 interface AppContextType {
   students: Student[];
@@ -83,6 +84,8 @@ interface AppContextType {
   addCoScholasticParameter: (parameter: NewCoScholasticParameterData) => Promise<void>;
   updateCoScholasticParameter: (id: string, parameter: UpdateCoScholasticParameterData) => Promise<void>;
   deleteCoScholasticParameter: (id: string) => Promise<void>;
+  addGradingScale: (scale: NewGradingScaleData) => Promise<void>;
+  updateGradingScale: (id: string, scale: UpdateGradingScaleData) => Promise<void>;
 
 
   loading: {
@@ -651,6 +654,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "coScholasticParameters", id));
   };
 
+  const addGradingScale = async (scaleData: NewGradingScaleData) => {
+    await addDoc(collection(db, "gradingScales"), scaleData);
+  };
+
+  const updateGradingScale = async (id: string, scaleData: UpdateGradingScaleData) => {
+      const scaleDoc = doc(db, "gradingScales", id);
+      await updateDoc(scaleDoc, scaleData);
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -710,6 +722,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addCoScholasticParameter,
         updateCoScholasticParameter,
         deleteCoScholasticParameter,
+        addGradingScale,
+        updateGradingScale,
         loading 
     }}>
       {children}

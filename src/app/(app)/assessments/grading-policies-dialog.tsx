@@ -18,9 +18,11 @@ import { Edit } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
-import { CoScholasticParameter } from "@/lib/placeholder-data";
+import { CoScholasticParameter, GradingScale, GradingScaleItem } from "@/lib/placeholder-data";
 import { CoScholasticParameterDialog } from "./co-scholastic-parameter-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { GradeScaleItemDialog } from "./grade-scale-item-dialog";
+import { GradeScaleDialog } from "./grade-scale-dialog";
 
 
 function CoScholasticTabContent() {
@@ -102,9 +104,82 @@ function CoScholasticTabContent() {
     );
 }
 
+function GradingScalesTabContent() {
+    const { gradingScales, loading, updateGradingScale } = useApp();
+    const { toast } = useToast();
+    const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+    const [isScaleDialogOpen, setIsScaleDialogOpen] = useState(false);
+    const [selectedItem, setSelectedItem] = useState<{item: GradingScaleItem, scaleId: string} | null>(null);
+
+    const handleEditItem = (item: GradingScaleItem, scaleId: string) => {
+        setSelectedItem({ item, scaleId });
+        setIsItemDialogOpen(true);
+    };
+
+    const handleSaveItem = async (scaleId: string, updatedItem: GradingScaleItem) => {
+        try {
+            const scaleToUpdate = gradingScales.find(s => s.id === scaleId);
+            if (scaleToUpdate) {
+                const newScale = scaleToUpdate.scale.map(item => item.grade === updatedItem.grade ? updatedItem : item);
+                await updateGradingScale(scaleId, { ...scaleToUpdate, scale: newScale });
+                toast({ title: "Success", description: "Grading scale item updated." });
+            }
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update item." });
+        }
+    };
+
+    return (
+        <>
+            {loading.grading ? <Skeleton className="h-64 w-full" /> : (
+                <Card>
+                    <CardHeader className="flex flex-row justify-between items-center">
+                        <CardTitle>{gradingScales[0]?.name || 'Grading Scale'}</CardTitle>
+                        <Button variant="outline" onClick={() => setIsScaleDialogOpen(true)}>Create New Scale</Button>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Grade</TableHead>
+                                    <TableHead>Marks Range</TableHead>
+                                    <TableHead>Grade Points</TableHead>
+                                    <TableHead className="text-right">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {gradingScales[0]?.scale.map((item) => (
+                                    <TableRow key={item.grade}>
+                                        <TableCell className="font-medium">{item.grade}</TableCell>
+                                        <TableCell>{item.marksRange}</TableCell>
+                                        <TableCell>{item.gradePoints.toFixed(1)}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => handleEditItem(item, gradingScales[0].id)}>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            )}
+            {selectedItem && (
+                 <GradeScaleItemDialog
+                    isOpen={isItemDialogOpen}
+                    onOpenChange={setIsItemDialogOpen}
+                    item={selectedItem.item}
+                    onSave={(data) => handleSaveItem(selectedItem.scaleId, data)}
+                />
+            )}
+            <GradeScaleDialog isOpen={isScaleDialogOpen} onOpenChange={setIsScaleDialogOpen} />
+        </>
+    )
+}
 
 export function GradingPoliciesDialog() {
-  const { gradingScales, weightageConfig, loading } = useApp();
+  const { weightageConfig, loading } = useApp();
   const [formative, setFormative] = useState(weightageConfig?.formative || 30);
   const [summative, setSummative] = useState(weightageConfig?.summative || 70);
 
@@ -120,53 +195,20 @@ export function GradingPoliciesDialog() {
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Grading & Weightage Policies</DialogTitle>
+          <DialogTitle>Grading &amp; Weightage Policies</DialogTitle>
           <DialogDescription>
             Configure how student performance is evaluated and weighted in reports.
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4">
+        <div className="py-4 max-h-[60vh] overflow-y-auto">
           <Tabs defaultValue="scales">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-3 sticky top-0 bg-background z-10">
               <TabsTrigger value="scales">Grading Scales</TabsTrigger>
               <TabsTrigger value="weightage">Weightage Configuration</TabsTrigger>
               <TabsTrigger value="co-scholastic">Co-Scholastic</TabsTrigger>
             </TabsList>
             <TabsContent value="scales" className="mt-4">
-                {loading.grading ? <Skeleton className="h-64 w-full" /> : (
-                    <Card>
-                        <CardHeader className="flex flex-row justify-between items-center">
-                            <CardTitle>{gradingScales[0]?.name || 'Grading Scale'}</CardTitle>
-                            <Button variant="outline">Create New Scale</Button>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Grade</TableHead>
-                                        <TableHead>Marks Range</TableHead>
-                                        <TableHead>Grade Points</TableHead>
-                                        <TableHead className="text-right">Action</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {gradingScales[0]?.scale.map((item) => (
-                                        <TableRow key={item.grade}>
-                                            <TableCell className="font-medium">{item.grade}</TableCell>
-                                            <TableCell>{item.marksRange}</TableCell>
-                                            <TableCell>{item.gradePoints.toFixed(1)}</TableCell>
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon">
-                                                    <Edit className="h-4 w-4" />
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                )}
+                <GradingScalesTabContent />
             </TabsContent>
             <TabsContent value="weightage" className="mt-4">
                {loading.grading ? <Skeleton className="h-64 w-full" /> : (
