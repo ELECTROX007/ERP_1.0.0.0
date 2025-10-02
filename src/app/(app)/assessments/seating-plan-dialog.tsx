@@ -22,17 +22,22 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Bot, Sofa, Printer, Download, RefreshCw } from "lucide-react";
+import { Bot, Sofa, Printer, Download, RefreshCw, Loader2 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Resource } from "@/lib/placeholder-data";
+import { generateSeatingPlan, SeatingPlan } from "@/ai/flows/generate-seating-plan";
+import { useToast } from "@/hooks/use-toast";
 
 export function SeatingPlanDialog() {
-  const { exams, resources } = useApp();
+  const { exams, resources, students } = useApp();
+  const { toast } = useToast();
   const [selectedExamId, setSelectedExamId] = useState<string>('');
   const [selectedHalls, setSelectedHalls] = useState<Resource[]>([]);
   const [randomize, setRandomize] = useState(true);
   const [leaveEmpty, setLeaveEmpty] = useState(false);
   const [separateClasses, setSeparateClasses] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [seatingPlan, setSeatingPlan] = useState<SeatingPlan | null>(null);
 
   const upcomingExams = useMemo(() => {
     return exams.filter(exam => exam.status === 'Upcoming');
@@ -55,6 +60,54 @@ export function SeatingPlanDialog() {
       }
     });
   };
+
+  const handleGeneratePlan = async () => {
+    if (!selectedExamId) {
+        toast({ variant: "destructive", title: "Error", description: "Please select an examination." });
+        return;
+    }
+     if (selectedHalls.length === 0) {
+        toast({ variant: "destructive", title: "Error", description: "Please select at least one examination hall." });
+        return;
+    }
+
+    setIsLoading(true);
+    setSeatingPlan(null);
+
+    try {
+        const selectedExam = upcomingExams.find(e => e.id === selectedExamId);
+        if (!selectedExam) throw new Error("Selected exam not found.");
+
+        const relevantStudents = students
+            .filter(s => s.grade === parseInt(selectedExam.grade) && s.status === 'Active')
+            .map(s => ({ id: s.id, name: `${s.firstName} ${s.lastName}`, class: `${s.grade}${s.section}` }));
+        
+        if (relevantStudents.length === 0) {
+            toast({ variant: "destructive", title: "No Students", description: `No active students found for Grade ${selectedExam.grade}.` });
+            setIsLoading(false);
+            return;
+        }
+
+        const plan = await generateSeatingPlan({
+            examName: selectedExam.name,
+            students: relevantStudents,
+            halls: selectedHalls.map(h => ({ id: h.id, name: h.name, capacity: h.capacity })),
+            rules: {
+                randomize,
+                leaveEmpty,
+                separateClasses,
+            },
+        });
+        setSeatingPlan(plan);
+        toast({ title: "Success", description: "Seating plan generated successfully." });
+    } catch (error) {
+        console.error("Failed to generate seating plan:", error);
+        toast({ variant: "destructive", title: "Generation Failed", description: "Could not generate seating plan." });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
 
   return (
     <Dialog>
@@ -133,12 +186,37 @@ export function SeatingPlanDialog() {
           
           <div className="flex flex-col space-y-4">
             <h3 className="font-semibold">Step 4: Preview & Export</h3>
-            <div className="flex-grow flex flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 p-4 text-center">
-                <Sofa className="h-12 w-12 text-muted-foreground" />
-                <p className="mt-4 text-muted-foreground">Generated plan will be previewed here.</p>
+            <div className="flex-grow flex flex-col rounded-lg border-2 border-dashed bg-muted/50 p-4">
+                {isLoading ? (
+                    <div className="flex flex-col items-center justify-center h-full">
+                        <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                        <p className="mt-4 text-muted-foreground">Generating optimized seating plan...</p>
+                    </div>
+                ) : seatingPlan ? (
+                     <div className="space-y-4 overflow-y-auto">
+                        {seatingPlan.halls.map((hall, index) => (
+                            <div key={index}>
+                                <h4 className="font-bold border-b pb-1 mb-2">{hall.hallName} (Capacity: {hall.capacity})</h4>
+                                <ul className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1 text-sm">
+                                    {hall.seats.map((seat, seatIndex) => (
+                                        <li key={seatIndex} className="truncate">
+                                            <span className="font-mono text-muted-foreground mr-2">{seat.seatNumber}:</span>
+                                            {seat.studentName}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center h-full">
+                        <Sofa className="h-12 w-12 text-muted-foreground" />
+                        <p className="mt-4 text-muted-foreground text-center">Generated plan will be previewed here.</p>
+                    </div>
+                )}
             </div>
              <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline"><RefreshCw className="mr-2 h-4 w-4" /> Regenerate</Button>
+                <Button variant="outline" onClick={handleGeneratePlan} disabled={isLoading}><RefreshCw className="mr-2 h-4 w-4" /> Regenerate</Button>
                 <Button variant="outline"><Printer className="mr-2 h-4 w-4" /> Print Plan</Button>
                 <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Export</Button>
             </div>
@@ -146,9 +224,9 @@ export function SeatingPlanDialog() {
         </div>
 
         <DialogFooter>
-          <Button className="w-full md:w-auto">
-            <Bot className="mr-2 h-4 w-4" />
-            Generate Seating Plan
+          <Button className="w-full md:w-auto" onClick={handleGeneratePlan} disabled={isLoading}>
+            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
+            {isLoading ? "Generating..." : "Generate Seating Plan"}
           </Button>
         </DialogFooter>
       </DialogContent>
