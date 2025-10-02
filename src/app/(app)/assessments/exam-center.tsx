@@ -32,11 +32,13 @@ import { ScheduleExamDialog } from "./schedule-exam-dialog";
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeatingPlanDialog } from "./seating-plan-dialog";
+import Link from "next/link";
 
 export function ExamCenter() {
   const { exams, loading } = useApp();
 
   const sortedExams = useMemo(() => {
+    if (!exams) return [];
     return [...exams].sort((a, b) => {
         if (a.status === 'Upcoming' && b.status !== 'Upcoming') return -1;
         if (a.status !== 'Upcoming' && b.status === 'Upcoming') return 1;
@@ -141,7 +143,9 @@ export function ExamCenter() {
                 <CardTitle className="text-base">Grading & Weightage</CardTitle>
             </CardHeader>
             <CardFooter>
-                <Button className="w-full">Configure Grading Policies</Button>
+              <Button className="w-full" asChild>
+                  <Link href="/assessments/grading-policies">Configure Grading Policies</Link>
+              </Button>
             </CardFooter>
         </Card>
         <Card>
@@ -149,7 +153,9 @@ export function ExamCenter() {
                 <CardTitle className="text-base">Report Card Generation</CardTitle>
             </CardHeader>
             <CardFooter>
-                <Button className="w-full">Generate & Distribute Report Cards</Button>
+              <Button className="w-full" asChild>
+                  <Link href="/assessments/report-cards">Generate & Distribute Report Cards</Link>
+              </Button>
             </CardFooter>
         </Card>
       </div>

@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Bot, Sofa, Printer, Download, RefreshCw, Loader2 } from "lucide-react";
@@ -27,6 +26,10 @@ import { useState, useMemo } from "react";
 import { Resource } from "@/lib/placeholder-data";
 import { generateSeatingPlan, SeatingPlan } from "@/ai/flows/generate-seating-plan";
 import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import { generateSeatingPlanDocument } from "@/lib/seating-plan-doc-generator";
+import * as XLSX from "xlsx";
+
 
 export function SeatingPlanDialog() {
   const { exams, resources, students } = useApp();
@@ -106,6 +109,38 @@ export function SeatingPlanDialog() {
     } finally {
         setIsLoading(false);
     }
+  };
+  
+  const handlePrintPlan = () => {
+    if (!seatingPlan) {
+      toast({ variant: "destructive", title: "No Plan", description: "Please generate a seating plan first." });
+      return;
+    }
+    const selectedExam = upcomingExams.find(e => e.id === selectedExamId);
+    if (!selectedExam) return;
+    
+    generateSeatingPlanDocument(seatingPlan, selectedExam.name);
+  };
+  
+  const handleExport = () => {
+    if (!seatingPlan) {
+        toast({ variant: "destructive", title: "No Plan", description: "Please generate a seating plan first." });
+        return;
+    }
+
+    const exportData = seatingPlan.halls.flatMap(hall => 
+        hall.seats.map(seat => ({
+            "Hall Name": hall.hallName,
+            "Seat Number": seat.seatNumber,
+            "Student ID": seat.studentId,
+            "Student Name": seat.studentName,
+        }))
+    );
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Seating Plan");
+    XLSX.writeFile(workbook, "seating_plan.xlsx");
   };
 
 
@@ -217,8 +252,8 @@ export function SeatingPlanDialog() {
             </div>
              <div className="grid grid-cols-3 gap-2">
                 <Button variant="outline" onClick={handleGeneratePlan} disabled={isLoading}><RefreshCw className="mr-2 h-4 w-4" /> Regenerate</Button>
-                <Button variant="outline"><Printer className="mr-2 h-4 w-4" /> Print Plan</Button>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Export</Button>
+                <Button variant="outline" onClick={handlePrintPlan}><Printer className="mr-2 h-4 w-4" /> Print Plan</Button>
+                <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
             </div>
           </div>
         </div>
