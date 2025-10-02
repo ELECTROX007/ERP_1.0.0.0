@@ -446,5 +446,3 @@ export function AddTimetableDialog({ onSave }: AddTimetableDialogProps) {
     </Dialog>
   );
 }
-
-    
