@@ -1,0 +1,117 @@
+
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Library, Loader2, PlusCircle } from "lucide-react";
+
+const quizSchema = z.object({
+  title: z.string().min(3, "Quiz title must be at least 3 characters long."),
+  instructions: z.string().optional(),
+});
+
+type QuizFormValues = z.infer<typeof quizSchema>;
+
+export function CreateQuizDialog() {
+  const [isOpen, setIsOpen] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<QuizFormValues>({
+    resolver: zodResolver(quizSchema),
+    defaultValues: {
+      title: "",
+      instructions: "",
+    },
+  });
+
+  const onSubmit = async (data: QuizFormValues) => {
+    // In a real app, you would save this data to your database.
+    console.log(data);
+    toast({
+      title: "Quiz Saved!",
+      description: `The quiz "${data.title}" has been created.`,
+    });
+    setIsOpen(false);
+    form.reset();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <PlusCircle className="mr-2 h-4 w-4" /> Create Quiz
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Create New Quiz</DialogTitle>
+          <DialogDescription>
+            Use the Question Bank or create new questions for a quick quiz.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Quiz Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Chapter 2 Pop Quiz" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="instructions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Instructions</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Instructions for students" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <Button variant="outline" className="w-full">
+                <Library className="mr-2 h-4 w-4" />
+                Add questions from Question Bank
+            </Button>
+
+            <DialogFooter>
+               <DialogClose asChild>
+                <Button type="button" variant="secondary">Cancel</Button>
+               </DialogClose>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Quiz
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
