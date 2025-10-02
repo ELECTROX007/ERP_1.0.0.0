@@ -306,6 +306,12 @@ export const initialStreams: Stream[] = [
   { id: 'strm3', name: 'Humanities', subjects: 'English, History, Political Science, Psychology, Sociology' },
 ];
 
+export type LinkedResource = {
+  id: string;
+  name: string;
+  type: string;
+};
+
 export type UnitPlan = {
   id: string;
   class: number;
@@ -316,10 +322,11 @@ export type UnitPlan = {
   endDate: string;
   progress: number;
   status: 'Draft' | 'In Review' | 'Approved' | 'Rejected';
+  linkedResources?: LinkedResource[];
 };
 
 export const initialUnitPlans: UnitPlan[] = [
-    { id: 'plan1', class: 11, subject: 'Biology', unit: 'Unit 1: The Living World', hours: 12, startDate: '2024-04-01', endDate: '2024-04-15', progress: 80, status: 'Approved' },
+    { id: 'plan1', class: 11, subject: 'Biology', unit: 'Unit 1: The Living World', hours: 12, startDate: '2024-04-01', endDate: '2024-04-15', progress: 80, status: 'Approved', linkedResources: [{id: 'dr1', name: 'Photosynthesis Animation', type: 'Video'}] },
     { id: 'plan2', class: 11, subject: 'Chemistry', unit: 'Unit 2: Chemical Bonding', hours: 15, startDate: '2024-04-16', endDate: '2024-05-05', progress: 60, status: 'In Review' },
     { id: 'plan3', class: 11, subject: 'Mathematics', unit: 'Unit 1: Sets and Functions', hours: 18, startDate: '2024-05-06', endDate: '2024-05-25', progress: 20, status: 'Draft' },
     { id: 'plan4', class: 11, subject: 'Physics', unit: 'Unit 3: Motion in a Straight Line', hours: 10, startDate: '2024-04-01', endDate: '2024-04-12', progress: 0, status: 'Rejected' },
@@ -392,5 +399,3 @@ export const initialDigitalResources: DigitalResource[] = [
   { id: 'dr4', name: 'Algebra Basics', type: 'Document', subject: 'Maths', grade: 10, rating: 4.0, uploadedBy: 'Ms. Maria Garcia', url: '#' },
   { id: 'dr5', name: 'The Cell - An Overview', type: 'Presentation', subject: 'Science', grade: 9, rating: 4.6, uploadedBy: 'Anjali Gupta', url: '#' },
 ];
-
-    

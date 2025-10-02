@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,11 +18,17 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Link, Upload, File, Trash2 } from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { UnitPlan } from "@/lib/placeholder-data";
+import { UnitPlan, LinkedResource } from "@/lib/placeholder-data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+
+const linkedResourceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.string(),
+});
 
 const planSchema = z.object({
   unit: z.string().min(3, "Unit name is required."),
@@ -33,6 +39,7 @@ const planSchema = z.object({
   class: z.coerce.number(),
   subject: z.string().min(1, "Subject is required."),
   status: z.enum(['Draft', 'In Review', 'Approved', 'Rejected']),
+  linkedResources: z.array(linkedResourceSchema).optional(),
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
@@ -48,6 +55,7 @@ type UnitPlanDialogProps = {
 export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defaultSubject }: UnitPlanDialogProps) {
   const { addUnitPlan, updateUnitPlan, subjects } = useApp();
   const { toast } = useToast();
+  const [linkedResources, setLinkedResources] = useState<LinkedResource[]>([]);
 
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planSchema),
@@ -57,6 +65,7 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
       progress: 0,
       hours: 1,
       status: 'Draft',
+      linkedResources: [],
     }
   });
 
@@ -65,7 +74,9 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
       if (plan) {
         form.reset({
           ...plan,
+          linkedResources: plan.linkedResources || [],
         });
+        setLinkedResources(plan.linkedResources || []);
       } else {
         form.reset({
           unit: "",
@@ -76,18 +87,21 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
           class: defaultClass,
           subject: defaultSubject,
           status: 'Draft',
+          linkedResources: [],
         });
+        setLinkedResources([]);
       }
     }
   }, [isOpen, plan, defaultClass, defaultSubject, form]);
 
   const onSubmit = async (data: PlanFormValues) => {
     try {
+      const finalData = { ...data, linkedResources };
       if (plan) {
-        await updateUnitPlan(plan.id, data);
+        await updateUnitPlan(plan.id, finalData);
         toast({ title: "Success", description: "Unit plan has been updated." });
       } else {
-        await addUnitPlan(data);
+        await addUnitPlan(finalData);
         toast({ title: "Success", description: "Unit plan has been created." });
       }
       onOpenChange(false);
@@ -204,6 +218,37 @@ export function UnitPlanDialog({ isOpen, onOpenChange, plan, defaultClass, defau
                     )}
                 />
             </div>
+             <div>
+                <FormLabel>Linked Resources</FormLabel>
+                <div className="mt-2 space-y-2 rounded-lg border p-4">
+                    {linkedResources.length > 0 ? (
+                        <div className="space-y-2">
+                            {linkedResources.map(res => (
+                                <div key={res.id} className="flex items-center justify-between text-sm p-2 bg-muted rounded-md">
+                                    <div className="flex items-center gap-2">
+                                        <File className="h-4 w-4 text-muted-foreground" />
+                                        <span>{res.name} ({res.type})</span>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setLinkedResources(prev => prev.filter(r => r.id !== res.id))}>
+                                        <Trash2 className="h-3 w-3 text-destructive" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center">No resources linked yet.</p>
+                    )}
+                    <div className="flex gap-2 mt-4">
+                        <Button type="button" variant="outline" className="w-full">
+                            <Link className="mr-2 h-4 w-4" /> Link from Repository
+                        </Button>
+                         <Button type="button" variant="outline" className="w-full">
+                            <Upload className="mr-2 h-4 w-4" /> Upload New
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
             {plan && (
                  <FormField
                     control={form.control}
