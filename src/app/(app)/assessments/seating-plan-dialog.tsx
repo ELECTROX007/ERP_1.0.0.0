@@ -47,7 +47,11 @@ export function SeatingPlanDialog() {
   }, [exams]);
 
   const examHalls = useMemo(() => {
-    return resources.filter(res => res.type === 'Hall');
+    // Include halls, labs, and rooms suitable for exams, excluding things like sports facilities.
+    const suitableTypes = ['hall', 'lab', 'room'];
+    return resources.filter(res => 
+        suitableTypes.some(type => res.type.toLowerCase().includes(type))
+    );
   }, [resources]);
 
   const totalSelectedCapacity = useMemo(() => {
