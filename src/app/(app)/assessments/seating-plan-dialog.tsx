@@ -131,9 +131,9 @@ export function SeatingPlanDialog() {
             </div>
           </div>
           
-          <div className="space-y-4">
+          <div className="flex flex-col space-y-4">
             <h3 className="font-semibold">Step 4: Preview & Export</h3>
-            <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 p-4 text-center">
+            <div className="flex-grow flex flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted/50 p-4 text-center">
                 <Sofa className="h-12 w-12 text-muted-foreground" />
                 <p className="mt-4 text-muted-foreground">Generated plan will be previewed here.</p>
             </div>
