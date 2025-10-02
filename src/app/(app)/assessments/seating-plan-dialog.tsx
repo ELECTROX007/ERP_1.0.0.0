@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Bot, Sofa, Printer, Download, RefreshCw, Loader2 } from "lucide-react";
+import { Bot, Sofa, Printer, Download, RefreshCw, Loader2, Search } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Resource } from "@/lib/placeholder-data";
 import { generateSeatingPlan, SeatingPlan } from "@/ai/flows/generate-seating-plan";
@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { generateSeatingPlanDocument } from "@/lib/seating-plan-doc-generator";
 import * as XLSX from "xlsx";
+import { Input } from "@/components/ui/input";
 
 
 export function SeatingPlanDialog() {
@@ -41,6 +42,7 @@ export function SeatingPlanDialog() {
   const [separateClasses, setSeparateClasses] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [seatingPlan, setSeatingPlan] = useState<SeatingPlan | null>(null);
+  const [hallSearch, setHallSearch] = useState('');
 
   const upcomingExams = useMemo(() => {
     return exams.filter(exam => exam.status === 'Upcoming');
@@ -49,10 +51,14 @@ export function SeatingPlanDialog() {
   const examHalls = useMemo(() => {
     // Include halls, labs, and rooms suitable for exams, excluding things like sports facilities.
     const suitableTypes = ['hall', 'lab', 'room'];
-    return resources.filter(res => 
+    const filteredResources = resources.filter(res => 
         suitableTypes.some(type => res.type.toLowerCase().includes(type))
     );
-  }, [resources]);
+    if (!hallSearch) return filteredResources;
+    return filteredResources.filter(hall => 
+      hall.name.toLowerCase().includes(hallSearch.toLowerCase())
+    );
+  }, [resources, hallSearch]);
 
   const totalSelectedCapacity = useMemo(() => {
     return selectedHalls.reduce((total, hall) => total + hall.capacity, 0);
@@ -186,19 +192,32 @@ export function SeatingPlanDialog() {
             {/* Step 2 */}
             <div className="space-y-2">
               <h3 className="font-semibold">Step 2: Select Examination Halls</h3>
-              <div className="space-y-3 rounded-md border p-4">
+               <div className="relative mb-2">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                    placeholder="Search halls..."
+                    value={hallSearch}
+                    onChange={(e) => setHallSearch(e.target.value)}
+                    className="pl-8"
+                />
+              </div>
+              <div className="space-y-3 rounded-md border p-4 h-48 overflow-y-auto">
                 {examHalls.map(hall => (
                   <div key={hall.id} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Checkbox 
                         id={`hall-${hall.id}`} 
                         onCheckedChange={(checked) => handleHallSelection(hall, checked)}
+                        checked={selectedHalls.some(h => h.id === hall.id)}
                       />
                       <Label htmlFor={`hall-${hall.id}`}>{hall.name}</Label>
                     </div>
                     <span className="text-sm text-muted-foreground">Capacity: {hall.capacity}</span>
                   </div>
                 ))}
+                 {examHalls.length === 0 && (
+                  <p className="text-center text-sm text-muted-foreground">No halls found matching your search.</p>
+                )}
               </div>
               <p className="text-sm font-medium">Total Selected Capacity: {totalSelectedCapacity}</p>
             </div>
