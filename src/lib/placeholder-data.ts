@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -429,3 +428,43 @@ export const initialExams: Exam[] = [
      { subjectName: 'Chemistry', date: '2023-12-04', time: '09:00 AM - 12:00 PM' },
   ]},
 ];
+
+
+export type GradingScale = {
+    id: string;
+    name: string;
+    scale: {
+        grade: string;
+        marksRange: string;
+        gradePoints: number;
+    }[];
+};
+
+export type WeightageConfig = {
+    id: string;
+    formative: number;
+    summative: number;
+};
+
+export const initialGradingScales: GradingScale[] = [
+    {
+        id: '9-point',
+        name: '9-Point Grading Scale (Default)',
+        scale: [
+            { grade: 'A1', marksRange: '91-100', gradePoints: 10.0 },
+            { grade: 'A2', marksRange: '81-90', gradePoints: 9.0 },
+            { grade: 'B1', marksRange: '71-80', gradePoints: 8.0 },
+            { grade: 'B2', marksRange: '61-70', gradePoints: 7.0 },
+            { grade: 'C1', marksRange: '51-60', gradePoints: 6.0 },
+            { grade: 'C2', marksRange: '41-50', gradePoints: 5.0 },
+            { grade: 'D', marksRange: '33-40', gradePoints: 4.0 },
+            { grade: 'E', marksRange: '<33', gradePoints: 0.0 },
+        ]
+    }
+];
+
+export const initialWeightageConfig: WeightageConfig = {
+    id: 'current',
+    formative: 30,
+    summative: 70,
+};

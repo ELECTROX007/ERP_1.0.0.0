@@ -1,9 +1,8 @@
 
-
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 
@@ -41,6 +40,8 @@ interface AppContextType {
   workloadPolicies: WorkloadPolicy | null;
   digitalResources: DigitalResource[];
   exams: Exam[];
+  gradingScales: GradingScale[];
+  weightageConfig: WeightageConfig | null;
   
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -97,6 +98,7 @@ interface AppContextType {
     workloadPolicies: boolean;
     digitalResources: boolean;
     exams: boolean;
+    grading: boolean;
   };
 }
 
@@ -121,6 +123,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [workloadPolicies, setWorkloadPolicies] = useState<WorkloadPolicy | null>(null);
   const [digitalResources, setDigitalResources] = useState<DigitalResource[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
+  const [gradingScales, setGradingScales] = useState<GradingScale[]>([]);
+  const [weightageConfig, setWeightageConfig] = useState<WeightageConfig | null>(null);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -141,6 +145,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     workloadPolicies: true,
     digitalResources: true,
     exams: true,
+    grading: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -194,6 +199,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedSingleDoc('workloadPolicies', 'current', initialWorkloadPolicies);
     seedData('digitalResources', initialDigitalResources);
     seedData('exams', initialExams, 'id');
+    seedData('gradingScales', initialGradingScales, 'id');
+    seedSingleDoc('weightageConfig', 'current', initialWeightageConfig);
+
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
         const studentList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
@@ -311,6 +319,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setExams(list);
         setLoadingState('exams', false);
     }, (error) => { console.error("Exams listener error:", error); setLoadingState('exams', false); });
+    
+    const unsubGrading = onSnapshot(collection(db, "gradingScales"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GradingScale));
+        setGradingScales(list);
+        setLoadingState('grading', false);
+    }, (error) => { console.error("Grading Scales listener error:", error); setLoadingState('grading', false); });
+
+    const unsubWeightage = onSnapshot(doc(db, "weightageConfig", "current"), (doc) => {
+        if (doc.exists()) {
+            setWeightageConfig(doc.data() as WeightageConfig);
+        }
+        setLoadingState('grading', false);
+    }, (error) => { console.error("Weightage Config listener error:", error); setLoadingState('grading', false); });
 
 
     return () => {
@@ -332,6 +353,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubWorkloadPolicies();
         unsubDigitalResources();
         unsubExams();
+        unsubGrading();
+        unsubWeightage();
     };
   }, []);
 
@@ -621,6 +644,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         workloadPolicies,
         digitalResources,
         exams,
+        gradingScales,
+        weightageConfig,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 

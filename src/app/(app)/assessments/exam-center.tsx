@@ -33,6 +33,7 @@ import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeatingPlanDialog } from "./seating-plan-dialog";
 import Link from "next/link";
+import { GradingPoliciesDialog } from "./grading-policies-dialog";
 
 export function ExamCenter() {
   const { exams, loading } = useApp();
@@ -143,9 +144,7 @@ export function ExamCenter() {
                 <CardTitle className="text-base">Grading & Weightage</CardTitle>
             </CardHeader>
             <CardFooter>
-              <Button className="w-full" asChild>
-                  <Link href="/assessments/grading-policies">Configure Grading Policies</Link>
-              </Button>
+              <GradingPoliciesDialog />
             </CardFooter>
         </Card>
         <Card>
