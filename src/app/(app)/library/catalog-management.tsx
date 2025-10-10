@@ -65,7 +65,7 @@ export function CatalogManagement() {
                             <SelectValue placeholder="Filter by Subject" />
                         </SelectTrigger>
                         <SelectContent>
-                            {subjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                            {subjects.map((s, i) => <SelectItem key={`${s}-${i}`} value={s}>{s}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
