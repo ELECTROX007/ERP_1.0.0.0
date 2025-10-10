@@ -29,14 +29,20 @@ import {
 import { cn } from "@/lib/utils";
 import { useApp } from "@/context/app-context";
 import { ScheduleExamDialog } from "./schedule-exam-dialog";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SeatingPlanDialog } from "./seating-plan-dialog";
 import Link from "next/link";
 import { GradingPoliciesDialog } from "./grading-policies-dialog";
+import { Exam } from "@/lib/placeholder-data";
+import { ExamDetailsDialog } from "./exam-details-dialog";
+import { ManageGradingDialog } from "./manage-grading-dialog";
 
 export function ExamCenter() {
   const { exams, loading } = useApp();
+  const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isGradingOpen, setIsGradingOpen] = useState(false);
 
   const sortedExams = useMemo(() => {
     if (!exams) return [];
@@ -54,6 +60,16 @@ export function ExamCenter() {
     // This is a simplification. A real app might show a date range.
     return exam.subjects[0];
   }
+
+  const handleOpenDialog = (exam: Exam, dialog: 'details' | 'grading') => {
+    setSelectedExam(exam);
+    if (dialog === 'details') {
+      setIsDetailsOpen(true);
+    } else {
+      setIsGradingOpen(true);
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -117,8 +133,12 @@ export function ExamCenter() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
-                            <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem>Manage Grading</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleOpenDialog(exam, 'details')}>
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleOpenDialog(exam, 'grading')}>
+                              Manage Grading
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -158,6 +178,21 @@ export function ExamCenter() {
             </CardFooter>
         </Card>
       </div>
+
+       {selectedExam && (
+        <>
+          <ExamDetailsDialog
+            isOpen={isDetailsOpen}
+            onOpenChange={setIsDetailsOpen}
+            exam={selectedExam}
+          />
+          <ManageGradingDialog
+            isOpen={isGradingOpen}
+            onOpenChange={setIsGradingOpen}
+            exam={selectedExam}
+          />
+        </>
+      )}
     </div>
   );
 }
