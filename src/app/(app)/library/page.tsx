@@ -48,19 +48,6 @@ const kpiData = [
   },
 ];
 
-const PlaceholderContent = ({ title }: { title: string }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>{title}</CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div className="flex items-center justify-center h-64 border-2 border-dashed rounded-lg">
-        <p className="text-muted-foreground">{title} will be implemented here.</p>
-      </div>
-    </CardContent>
-  </Card>
-);
-
 export default function LibraryPage() {
   return (
     <div>
@@ -93,31 +80,15 @@ export default function LibraryPage() {
       </div>
 
       <Tabs defaultValue="circulation">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="circulation">Circulation</TabsTrigger>
           <TabsTrigger value="catalog">Catalog Management</TabsTrigger>
-          <TabsTrigger value="opac">OPAC</TabsTrigger>
-          <TabsTrigger value="acquisition">Acquisition</TabsTrigger>
-          <TabsTrigger value="inventory">Inventory & Audit</TabsTrigger>
-          <TabsTrigger value="reports">Reports & Settings</TabsTrigger>
         </TabsList>
         <TabsContent value="circulation" className="mt-6">
           <CirculationDesk />
         </TabsContent>
         <TabsContent value="catalog" className="mt-6">
           <CatalogManagement />
-        </TabsContent>
-        <TabsContent value="opac" className="mt-6">
-          <PlaceholderContent title="Online Public Access Catalog (OPAC)" />
-        </TabsContent>
-        <TabsContent value="acquisition" className="mt-6">
-          <PlaceholderContent title="Acquisition" />
-        </TabsContent>
-        <TabsContent value="inventory" className="mt-6">
-          <PlaceholderContent title="Inventory & Audit" />
-        </TabsContent>
-        <TabsContent value="reports" className="mt-6">
-          <PlaceholderContent title="Reports & Settings" />
         </TabsContent>
       </Tabs>
     </div>
