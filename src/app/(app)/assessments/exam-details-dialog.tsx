@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Exam } from "@/lib/placeholder-data";
+import { Edit } from "lucide-react";
 
 type ExamDetailsDialogProps = {
   isOpen: boolean;
@@ -59,6 +60,10 @@ export function ExamDetailsDialog({ isOpen, onOpenChange, exam }: ExamDetailsDia
           </Table>
         </div>
         <DialogFooter>
+            <Button variant="outline">
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Details
+            </Button>
           <Button onClick={() => onOpenChange(false)}>Close</Button>
         </DialogFooter>
       </DialogContent>
