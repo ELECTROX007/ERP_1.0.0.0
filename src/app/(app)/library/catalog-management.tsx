@@ -10,15 +10,30 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, MoreHorizontal } from 'lucide-react';
+import { Search, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddBookDialog } from './add-book-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Book } from '@/lib/placeholder-data';
 
 export function CatalogManagement() {
-    const { books, bookIssuances, loading, addBook } = useApp();
+    const { books, bookIssuances, loading, addBook, updateBook, deleteBook } = useApp();
     const [search, setSearch] = useState('');
     const [subjectFilter, setSubjectFilter] = useState('All');
     const [statusFilter, setStatusFilter] = useState('All');
+    const { toast } = useToast();
 
     const filteredBooks = useMemo(() => {
         return books
@@ -42,6 +57,22 @@ export function CatalogManagement() {
     }, [books, bookIssuances, search, subjectFilter, statusFilter]);
 
     const subjects = useMemo(() => ['All', ...Array.from(new Set(books.map(b => b.subject)))], [books]);
+    
+    const handleDelete = async (book: Book) => {
+        try {
+            await deleteBook(book.id);
+            toast({
+                title: "Book Deleted",
+                description: `"${book.title}" has been removed from the catalog.`,
+            });
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to delete book.",
+            });
+        }
+    };
 
     return (
         <Card>
@@ -79,7 +110,7 @@ export function CatalogManagement() {
                         </SelectContent>
                     </Select>
                     <div className="ml-auto">
-                        <AddBookDialog onSave={addBook} />
+                        <AddBookDialog onSave={(data) => addBook(data)} />
                     </div>
                 </div>
 
@@ -110,15 +141,37 @@ export function CatalogManagement() {
                                     <TableCell>{book.availableCount} / {book.totalCopies}</TableCell>
                                     <TableCell><Badge variant={book.status === 'Available' ? 'secondary' : 'outline'}>{book.status}</Badge></TableCell>
                                     <TableCell className="text-right">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                <DropdownMenuItem>Edit</DropdownMenuItem>
-                                                <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
+                                        <AlertDialog>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    <DropdownMenuItem asChild>
+                                                        <AddBookDialog book={book} onSave={(data) => updateBook(book.id, data)} trigger={<span>Edit</span>}/>
+                                                    </DropdownMenuItem>
+                                                    <AlertDialogTrigger asChild>
+                                                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                                                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                        </DropdownMenuItem>
+                                                    </AlertDialogTrigger>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This will permanently delete the book "{book.title}". This action cannot be undone.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDelete(book)} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
                                     </TableCell>
                                 </TableRow>
                             ))}

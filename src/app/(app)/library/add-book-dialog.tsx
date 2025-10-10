@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +22,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle, Sparkles } from "lucide-react";
 import { generateRandomBook } from "@/ai/flows/generate-book";
 import { useApp } from "@/context/app-context";
+import { Book } from "@/lib/placeholder-data";
+import { cn } from "@/lib/utils";
 
 const bookSchema = z.object({
   id: z.string().min(1, "Book ID is required."),
@@ -36,9 +38,11 @@ type BookFormValues = z.infer<typeof bookSchema>;
 
 type AddBookDialogProps = {
   onSave: (data: BookFormValues) => Promise<void>;
+  book?: Book;
+  trigger?: React.ReactNode;
 };
 
-export function AddBookDialog({ onSave }: AddBookDialogProps) {
+export function AddBookDialog({ onSave, book, trigger }: AddBookDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
@@ -46,15 +50,24 @@ export function AddBookDialog({ onSave }: AddBookDialogProps) {
 
   const form = useForm<BookFormValues>({
     resolver: zodResolver(bookSchema),
-    defaultValues: {
-      id: "",
-      title: "",
-      author: "",
-      isbn: "",
-      subject: "",
-      totalCopies: 1,
-    },
   });
+
+  useEffect(() => {
+    if (isOpen) {
+        if(book) {
+            form.reset(book)
+        } else {
+            form.reset({
+                id: "",
+                title: "",
+                author: "",
+                isbn: "",
+                subject: "",
+                totalCopies: 1,
+            });
+        }
+    }
+  }, [isOpen, book, form]);
 
   const handleAutofill = async () => {
     setIsGenerating(true);
@@ -81,37 +94,46 @@ export function AddBookDialog({ onSave }: AddBookDialogProps) {
   const onSubmit = async (data: BookFormValues) => {
     try {
       await onSave(data);
-      toast({ title: "Success", description: "New book has been added to the catalog." });
+      toast({ title: "Success", description: `Book has been ${book ? 'updated' : 'added'}.` });
       setIsOpen(false);
-      form.reset();
     } catch (error) {
       console.error(error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to add book." });
+      toast({ variant: "destructive", title: "Error", description: `Failed to ${book ? 'update' : 'add'} book.` });
     }
   };
+  
+  const isEditMode = !!book;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Book
-        </Button>
+        {trigger ? (
+             <div className={cn("relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50")}>
+                {trigger}
+            </div>
+        ) : (
+             <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add New Book
+            </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add New Book</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Book' : 'Add New Book'}</DialogTitle>
           <DialogDescription className="flex justify-between items-center">
-            <span>Enter the details of the new book to add it to the inventory.</span>
-            <Button variant="outline" size="sm" onClick={handleAutofill} disabled={isGenerating}>
-                {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Autofill
-            </Button>
+            <span>{isEditMode ? 'Update the details of this book.' : 'Enter the details of the new book to add it to the inventory.'}</span>
+            {!isEditMode && (
+                <Button variant="outline" size="sm" onClick={handleAutofill} disabled={isGenerating}>
+                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    Autofill
+                </Button>
+            )}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4">
-              <FormField control={form.control} name="id" render={({ field }) => ( <FormItem><FormLabel>Book ID</FormLabel><FormControl><Input placeholder="B-00125" {...field} /></FormControl><FormMessage /></FormItem> )}/>
+              <FormField control={form.control} name="id" render={({ field }) => ( <FormItem><FormLabel>Book ID</FormLabel><FormControl><Input placeholder="B-00125" {...field} disabled={isEditMode} /></FormControl><FormMessage /></FormItem> )}/>
               <FormField control={form.control} name="isbn" render={({ field }) => ( <FormItem><FormLabel>ISBN</FormLabel><FormControl><Input placeholder="978-..." {...field} /></FormControl><FormMessage /></FormItem> )}/>
             </div>
             <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Title</FormLabel><FormControl><Input placeholder="The Great Gatsby" {...field} /></FormControl><FormMessage /></FormItem> )}/>
@@ -126,7 +148,7 @@ export function AddBookDialog({ onSave }: AddBookDialogProps) {
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Add Book
+                {isEditMode ? 'Save Changes' : 'Add Book'}
               </Button>
             </DialogFooter>
           </form>

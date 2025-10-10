@@ -25,7 +25,8 @@ type NewCoScholasticParameterData = Omit<CoScholasticParameter, 'id'>;
 type UpdateCoScholasticParameterData = Partial<NewCoScholasticParameterData>;
 type NewGradingScaleData = Omit<GradingScale, 'id'>;
 type UpdateGradingScaleData = Partial<Omit<GradingScale, 'id'>>;
-type NewBookData = Book;
+type NewBookData = Omit<Book, 'id'>;
+type UpdateBookData = Partial<NewBookData>;
 
 interface AppContextType {
   students: Student[];
@@ -93,6 +94,8 @@ interface AppContextType {
   addGradingScale: (scale: NewGradingScaleData) => Promise<void>;
   updateGradingScale: (id: string, scale: UpdateGradingScaleData) => Promise<void>;
   addBook: (book: NewBookData) => Promise<void>;
+  updateBook: (id: string, book: UpdateBookData) => Promise<void>;
+  deleteBook: (id: string) => Promise<void>;
   issueBook: (studentId: string, bookId: string) => Promise<void>;
   returnBook: (issuanceId: string) => Promise<void>;
 
@@ -703,6 +706,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await setDoc(doc(db, "books", id), rest);
   };
 
+  const updateBook = async (id: string, bookData: UpdateBookData) => {
+    const bookDoc = doc(db, "books", id);
+    await updateDoc(bookDoc, bookData);
+  };
+
+  const deleteBook = async (id: string) => {
+    await deleteDoc(doc(db, "books", id));
+  };
+
   const issueBook = async (studentId: string, bookId: string) => {
     const student = students.find(s => s.id === studentId);
     if (!student) throw new Error("Student not found");
@@ -796,6 +808,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addGradingScale,
         updateGradingScale,
         addBook,
+        updateBook,
+        deleteBook,
         issueBook,
         returnBook,
         loading 
