@@ -2,9 +2,10 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
+import { addDays, format } from "date-fns";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
@@ -47,7 +48,9 @@ interface AppContextType {
   gradingScales: GradingScale[];
   weightageConfig: WeightageConfig | null;
   coScholasticParameters: CoScholasticParameter[];
-  
+  books: Book[];
+  bookIssuances: BookIssuance[];
+
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
   updateStudent: (id: string, student: UpdateStudentData) => Promise<void>;
@@ -88,7 +91,8 @@ interface AppContextType {
   deleteCoScholasticParameter: (id: string) => Promise<void>;
   addGradingScale: (scale: NewGradingScaleData) => Promise<void>;
   updateGradingScale: (id: string, scale: UpdateGradingScaleData) => Promise<void>;
-
+  issueBook: (studentId: string, bookId: string) => Promise<void>;
+  returnBook: (issuanceId: string) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -110,6 +114,8 @@ interface AppContextType {
     digitalResources: boolean;
     exams: boolean;
     grading: boolean;
+    books: boolean;
+    issuances: boolean;
   };
 }
 
@@ -137,6 +143,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [gradingScales, setGradingScales] = useState<GradingScale[]>([]);
   const [weightageConfig, setWeightageConfig] = useState<WeightageConfig | null>(null);
   const [coScholasticParameters, setCoScholasticParameters] = useState<CoScholasticParameter[]>([]);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [bookIssuances, setBookIssuances] = useState<BookIssuance[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -158,6 +166,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     digitalResources: true,
     exams: true,
     grading: true,
+    books: true,
+    issuances: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -214,6 +224,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('gradingScales', initialGradingScales, 'id');
     seedSingleDoc('weightageConfig', 'current', initialWeightageConfig);
     seedData('coScholasticParameters', initialCoScholasticParameters);
+    seedData('books', initialBooks, 'id');
+    seedData('bookIssuances', initialBookIssuances);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -352,6 +364,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('grading', false);
     }, (error) => { console.error("Co-Scholastic Parameters listener error:", error); setLoadingState('grading', false); });
 
+    const unsubBooks = onSnapshot(collection(db, "books"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Book));
+        setBooks(list);
+        setLoadingState('books', false);
+    }, (error) => { console.error("Books listener error:", error); setLoadingState('books', false); });
+
+    const unsubIssuances = onSnapshot(collection(db, "bookIssuances"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BookIssuance));
+        setBookIssuances(list);
+        setLoadingState('issuances', false);
+    }, (error) => { console.error("Issuances listener error:", error); setLoadingState('issuances', false); });
+
 
     return () => {
         unsubStudents();
@@ -375,6 +399,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubGrading();
         unsubWeightage();
         unsubCoScholastic();
+        unsubBooks();
+        unsubIssuances();
     };
   }, []);
 
@@ -669,6 +695,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const scaleDoc = doc(db, "gradingScales", id);
       await updateDoc(scaleDoc, scaleData);
   };
+  
+  const issueBook = async (studentId: string, bookId: string) => {
+    const student = students.find(s => s.id === studentId);
+    if (!student) throw new Error("Student not found");
+    
+    const book = books.find(b => b.id === bookId || b.isbn === bookId);
+    if (!book) throw new Error("Book not found");
+    
+    const existingIssuance = bookIssuances.find(i => i.bookId === book.id);
+    if(existingIssuance) throw new Error("Book is already issued to another student.");
+
+    const issueDate = new Date();
+    const dueDate = addDays(issueDate, 14);
+
+    const newIssuance = {
+      bookId: book.id,
+      bookTitle: book.title,
+      studentId,
+      studentName: `${student.firstName} ${student.lastName}`,
+      issueDate: format(issueDate, 'yyyy-MM-dd'),
+      dueDate: format(dueDate, 'yyyy-MM-dd'),
+    };
+    await addDoc(collection(db, 'bookIssuances'), newIssuance);
+  };
+  
+  const returnBook = async (issuanceId: string) => {
+    await deleteDoc(doc(db, 'bookIssuances', issuanceId));
+  };
 
 
   return (
@@ -694,6 +748,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         gradingScales,
         weightageConfig,
         coScholasticParameters,
+        books,
+        bookIssuances,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -732,6 +788,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         deleteCoScholasticParameter,
         addGradingScale,
         updateGradingScale,
+        issueBook,
+        returnBook,
         loading 
     }}>
       {children}

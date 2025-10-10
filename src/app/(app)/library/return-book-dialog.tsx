@@ -19,6 +19,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { useApp } from "@/context/app-context";
+import { isPast, parseISO } from "date-fns";
 
 const returnSchema = z.object({
   bookId: z.string().min(1, "Book ID or ISBN is required."),
@@ -29,6 +31,7 @@ type ReturnFormValues = z.infer<typeof returnSchema>;
 export function ReturnBookDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
+  const { returnBook, bookIssuances, books } = useApp();
 
   const form = useForm<ReturnFormValues>({
     resolver: zodResolver(returnSchema),
@@ -38,18 +41,38 @@ export function ReturnBookDialog() {
   });
 
   const onSubmit = async (data: ReturnFormValues) => {
-    // In a real app, you would process this return in your database.
-    console.log("Returning book:", data);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const book = books.find(b => b.id === data.bookId || b.isbn === data.bookId);
+      if (!book) {
+        form.setError("bookId", { type: "manual", message: "Book not found in catalog." });
+        return;
+      }
+        
+      const issuance = bookIssuances.find(i => i.bookId === book.id);
+      if (!issuance) {
+        form.setError("bookId", { type: "manual", message: "This book is not currently issued." });
+        return;
+      }
+      
+      await returnBook(issuance.id);
+      
+      const isOverdue = isPast(parseISO(issuance.dueDate));
+      
+      toast({
+        title: "Book Returned!",
+        description: `The book "${book.title}" has been returned. ${isOverdue ? 'Note: The book was overdue.' : ''}`,
+      });
 
-    toast({
-      title: "Book Returned!",
-      description: `The book (ID: ${data.bookId}) has been successfully returned and is now available.`,
-    });
-    setIsOpen(false);
-    form.reset();
+      setIsOpen(false);
+      form.reset();
+    } catch (error) {
+       const err = error as Error;
+       toast({
+         variant: "destructive",
+         title: "Error",
+         description: err.message || "Could not return book.",
+       });
+    }
   };
 
   return (

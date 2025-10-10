@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -480,3 +481,46 @@ export const initialCoScholasticParameters: CoScholasticParameter[] = [
     { id: 'cs2', parameter: 'Art & Craft', gradingSystem: '3-Point Scale (Outstanding, Good, Fair)' },
     { id: 'cs3', parameter: 'Music', gradingSystem: '3-Point Scale (Outstanding, Good, Fair)' },
 ];
+
+export type Book = {
+  id: string;
+  title: string;
+  author: string;
+  isbn: string;
+};
+
+export const initialBooks: Book[] = [
+    { id: "B-00123", title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "978-0061120084" },
+    { id: "B-00120", title: "Pride and Prejudice", author: "Jane Austen", isbn: "978-0141439518" },
+    { id: "B-00125", title: "1984", author: "George Orwell", isbn: "978-0451524935" },
+];
+
+export type BookIssuance = {
+  id: string;
+  bookId: string;
+  bookTitle: string;
+  studentId: string;
+  studentName: string;
+  issueDate: string; // YYYY-MM-DD
+  dueDate: string; // YYYY-MM-DD
+};
+
+export const initialBookIssuances: Omit<BookIssuance, 'id'>[] = [
+    {
+        bookId: "B-00123",
+        bookTitle: "To Kill a Mockingbird",
+        studentId: "STU001",
+        studentName: "Priya Sharma",
+        issueDate: "2024-05-15",
+        dueDate: "2024-05-29",
+    },
+    {
+        bookId: "B-00120",
+        bookTitle: "Pride and Prejudice",
+        studentId: "STU002",
+        studentName: "Amit Singh",
+        issueDate: "2024-05-10",
+        dueDate: "2024-05-24",
+    },
+];
+

@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { useApp } from "@/context/app-context";
 
 const issueSchema = z.object({
   studentId: z.string().min(1, "Student ID is required."),
@@ -30,6 +31,7 @@ type IssueFormValues = z.infer<typeof issueSchema>;
 export function IssueBookDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
+  const { issueBook, students, books } = useApp();
 
   const form = useForm<IssueFormValues>({
     resolver: zodResolver(issueSchema),
@@ -40,18 +42,35 @@ export function IssueBookDialog() {
   });
 
   const onSubmit = async (data: IssueFormValues) => {
-    // In a real app, you would save this data to your database.
-    console.log("Issuing book:", data);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const student = students.find(s => s.id === data.studentId);
+      const book = books.find(b => b.id === data.bookId || b.isbn === data.bookId);
 
-    toast({
-      title: "Book Issued!",
-      description: `The book (ID: ${data.bookId}) has been issued to student (ID: ${data.studentId}).`,
-    });
-    setIsOpen(false);
-    form.reset();
+      if (!student) {
+        form.setError("studentId", { type: "manual", message: "Student not found." });
+        return;
+      }
+      if (!book) {
+        form.setError("bookId", { type: "manual", message: "Book not found." });
+        return;
+      }
+      
+      await issueBook(data.studentId, data.bookId);
+
+      toast({
+        title: "Book Issued!",
+        description: `The book "${book.title}" has been issued to ${student.firstName} ${student.lastName}.`,
+      });
+      setIsOpen(false);
+      form.reset();
+    } catch (error) {
+        const err = error as Error;
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: err.message || "Could not issue book.",
+        })
+    }
   };
 
   return (
