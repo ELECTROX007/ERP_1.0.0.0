@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { usePathname } from 'next/navigation';
@@ -29,8 +30,8 @@ const navItems = {
         { href: '/timetable', label: 'Timetable', icon: Calendar },
         { href: '/lesson-plans', label: 'Lesson Plans', icon: BookCopy },
         { href: '/assessments', label: 'Assessments', icon: FileClock },
+        { href: '/library', label: 'Library', icon: Library },
         { href: '#', label: 'Assignments', icon: ClipboardCheck },
-        { href: '#', label: 'Library', icon: Library },
         { href: '#', label: 'Progress & Analytics', icon: LineChart },
         { href: '#', label: 'Support & Development', icon: LifeBuoy },
       ],
