@@ -19,7 +19,9 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle } from "lucide-react";
+import { Loader2, PlusCircle, Sparkles } from "lucide-react";
+import { generateRandomBook } from "@/ai/flows/generate-book";
+import { useApp } from "@/context/app-context";
 
 const bookSchema = z.object({
   id: z.string().min(1, "Book ID is required."),
@@ -38,7 +40,9 @@ type AddBookDialogProps = {
 
 export function AddBookDialog({ onSave }: AddBookDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
+  const { books } = useApp();
 
   const form = useForm<BookFormValues>({
     resolver: zodResolver(bookSchema),
@@ -51,6 +55,28 @@ export function AddBookDialog({ onSave }: AddBookDialogProps) {
       totalCopies: 1,
     },
   });
+
+  const handleAutofill = async () => {
+    setIsGenerating(true);
+    try {
+        const existingBooks = books.map(b => ({ id: b.id, isbn: b.isbn }));
+        const bookData = await generateRandomBook({ existingBooks });
+        form.reset(bookData);
+        toast({
+            title: "Form Autofilled",
+            description: "Review the generated details and save.",
+        });
+    } catch (error) {
+        console.error("Failed to generate book data:", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not generate book details. Please try again.",
+        });
+    } finally {
+        setIsGenerating(false);
+    }
+  };
 
   const onSubmit = async (data: BookFormValues) => {
     try {
@@ -74,8 +100,12 @@ export function AddBookDialog({ onSave }: AddBookDialogProps) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add New Book</DialogTitle>
-          <DialogDescription>
-            Enter the details of the new book to add it to the inventory.
+          <DialogDescription className="flex justify-between items-center">
+            <span>Enter the details of the new book to add it to the inventory.</span>
+            <Button variant="outline" size="sm" onClick={handleAutofill} disabled={isGenerating}>
+                {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                Autofill
+            </Button>
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
