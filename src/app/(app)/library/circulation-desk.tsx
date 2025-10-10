@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { IssueBookDialog } from "./issue-book-dialog";
+import { ReturnBookDialog } from "./return-book-dialog";
 
 const issuedBooks = [
   {
@@ -52,7 +53,7 @@ export function CirculationDesk() {
         </div>
         <div className="flex gap-2">
           <IssueBookDialog />
-          <Button variant="outline">Return Book</Button>
+          <ReturnBookDialog />
         </div>
       </CardHeader>
       <CardContent>
