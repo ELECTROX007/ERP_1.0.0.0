@@ -25,9 +25,10 @@ type ExamDetailsDialogProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   exam: Exam;
+  onEdit: () => void;
 };
 
-export function ExamDetailsDialog({ isOpen, onOpenChange, exam }: ExamDetailsDialogProps) {
+export function ExamDetailsDialog({ isOpen, onOpenChange, exam, onEdit }: ExamDetailsDialogProps) {
   if (!isOpen) return null;
 
   return (
@@ -60,7 +61,7 @@ export function ExamDetailsDialog({ isOpen, onOpenChange, exam }: ExamDetailsDia
           </Table>
         </div>
         <DialogFooter>
-            <Button variant="outline">
+            <Button variant="outline" onClick={onEdit}>
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Details
             </Button>

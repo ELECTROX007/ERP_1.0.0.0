@@ -19,6 +19,7 @@ type UpdateUnitPlanData = Partial<NewUnitPlanData>;
 type NewResourceData = Omit<Resource, 'id'>;
 type NewBookingData = Omit<ResourceBooking, 'id' | 'resourceName'>;
 type NewExamData = Omit<Exam, 'id' | 'status'>;
+type UpdateExamData = Partial<NewExamData>;
 type NewCoScholasticParameterData = Omit<CoScholasticParameter, 'id'>;
 type UpdateCoScholasticParameterData = Partial<NewCoScholasticParameterData>;
 type NewGradingScaleData = Omit<GradingScale, 'id'>;
@@ -81,6 +82,7 @@ interface AppContextType {
   addBooking: (booking: Omit<NewBookingData, 'date'> & { date: string }) => Promise<void>;
   deleteBooking: (id: string) => Promise<void>;
   addExam: (exam: NewExamData) => Promise<void>;
+  updateExam: (id: string, exam: UpdateExamData) => Promise<void>;
   addCoScholasticParameter: (parameter: NewCoScholasticParameterData) => Promise<void>;
   updateCoScholasticParameter: (id: string, parameter: UpdateCoScholasticParameterData) => Promise<void>;
   deleteCoScholasticParameter: (id: string) => Promise<void>;
@@ -208,7 +210,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('resourceBookings', initialResourceBookings);
     seedSingleDoc('workloadPolicies', 'current', initialWorkloadPolicies);
     seedData('digitalResources', initialDigitalResources);
-    seedData('exams', initialExams, 'id');
+    seedData('exams', initialExams);
     seedData('gradingScales', initialGradingScales, 'id');
     seedSingleDoc('weightageConfig', 'current', initialWeightageConfig);
     seedData('coScholasticParameters', initialCoScholasticParameters);
@@ -641,6 +643,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await addDoc(collection(db, "exams"), { ...examData, status: 'Upcoming' });
   };
   
+  const updateExam = async (id: string, examData: UpdateExamData) => {
+    const examDoc = doc(db, "exams", id);
+    await updateDoc(examDoc, examData);
+  }
+
   const addCoScholasticParameter = async (parameter: NewCoScholasticParameterData) => {
     await addDoc(collection(db, "coScholasticParameters"), parameter);
   };
@@ -719,6 +726,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addBooking,
         deleteBooking,
         addExam,
+        updateExam,
         addCoScholasticParameter,
         updateCoScholasticParameter,
         deleteCoScholasticParameter,

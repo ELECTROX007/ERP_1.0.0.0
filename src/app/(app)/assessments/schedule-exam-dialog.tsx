@@ -21,7 +21,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Exam } from "@/lib/placeholder-data";
 
 const examSubjectSchema = z.object({
     subjectName: z.string().min(1, "Subject is required."),
@@ -38,10 +39,21 @@ const examSchema = z.object({
 
 type ExamFormValues = z.infer<typeof examSchema>;
 
-export function ScheduleExamDialog() {
-  const [isOpen, setIsOpen] = useState(false);
+type ScheduleExamDialogProps = {
+    isOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    exam?: Exam;
+    onSave: (data: any) => Promise<void>;
+    isEditMode?: boolean;
+};
+
+export function ScheduleExamDialog({ isOpen: controlledIsOpen, onOpenChange: controlledOnOpenChange, exam, onSave, isEditMode = false }: ScheduleExamDialogProps) {
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
   const { toast } = useToast();
-  const { subjects: availableSubjects, addExam } = useApp();
+  const { subjects: availableSubjects } = useApp();
+
+  const isOpen = controlledIsOpen ?? internalIsOpen;
+  const onOpenChange = controlledOnOpenChange ?? setInternalIsOpen;
 
   const form = useForm<ExamFormValues>({
     resolver: zodResolver(examSchema),
@@ -53,6 +65,25 @@ export function ScheduleExamDialog() {
     },
   });
 
+  useEffect(() => {
+    if (isOpen && exam) {
+        form.reset({
+            name: exam.name,
+            grade: exam.grade,
+            section: exam.section,
+            subjects: exam.subjects,
+        });
+    } else if (isOpen && !isEditMode) {
+        form.reset({
+            name: "",
+            grade: "",
+            section: "",
+            subjects: [{ subjectName: "", date: "", time: "" }],
+        });
+    }
+  }, [isOpen, exam, form, isEditMode]);
+
+
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "subjects",
@@ -60,34 +91,24 @@ export function ScheduleExamDialog() {
 
   const onSubmit = async (data: ExamFormValues) => {
     try {
-      await addExam(data);
-      toast({ title: "Success", description: "Exam has been scheduled." });
-      setIsOpen(false);
-      form.reset({
-        name: "",
-        grade: "",
-        section: "",
-        subjects: [{ subjectName: "", date: "", time: "" }],
-      });
+      await onSave(data);
+      toast({ title: "Success", description: `Exam has been ${isEditMode ? 'updated' : 'scheduled'}.` });
+      onOpenChange(false);
     } catch (error) {
       console.error(error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to schedule exam." });
+      toast({ variant: "destructive", title: "Error", description: `Failed to ${isEditMode ? 'update' : 'schedule'} exam.` });
     }
   };
 
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Schedule Exam
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
+  const dialogTitle = isEditMode ? "Edit Examination Schedule" : "Schedule New Examination";
+  const dialogDescription = isEditMode ? "Update the details for this exam schedule." : "Fill in the details to create a new exam schedule.";
+  const buttonText = isEditMode ? "Save Changes" : "Save Schedule";
+
+  const dialogContent = (
+    <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Schedule New Examination</DialogTitle>
-          <DialogDescription>
-            Fill in the details to create a new exam schedule.
-          </DialogDescription>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>{dialogDescription}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -101,6 +122,7 @@ export function ScheduleExamDialog() {
 
             <div className="space-y-4">
               <FormLabel>Subjects & Schedule</FormLabel>
+              <div className="max-h-60 overflow-y-auto pr-2 space-y-4">
               {fields.map((field, index) => (
                 <div key={field.id} className="grid grid-cols-10 items-end gap-2 p-4 border rounded-lg">
                   <div className="col-span-4">
@@ -119,6 +141,7 @@ export function ScheduleExamDialog() {
                   </div>
                 </div>
               ))}
+              </div>
               <Button
                 type="button"
                 variant="outline"
@@ -136,12 +159,24 @@ export function ScheduleExamDialog() {
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Schedule
+                {buttonText}
               </Button>
             </DialogFooter>
           </form>
         </Form>
       </DialogContent>
+  );
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      {!isEditMode && (
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Schedule Exam
+            </Button>
+          </DialogTrigger>
+      )}
+      {dialogContent}
     </Dialog>
   );
 }

@@ -39,10 +39,11 @@ import { ExamDetailsDialog } from "./exam-details-dialog";
 import { ManageGradingDialog } from "./manage-grading-dialog";
 
 export function ExamCenter() {
-  const { exams, loading } = useApp();
+  const { exams, loading, addExam, updateExam } = useApp();
   const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isGradingOpen, setIsGradingOpen] = useState(false);
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
 
   const sortedExams = useMemo(() => {
     if (!exams) return [];
@@ -61,12 +62,15 @@ export function ExamCenter() {
     return exam.subjects[0];
   }
 
-  const handleOpenDialog = (exam: Exam, dialog: 'details' | 'grading') => {
+  const handleOpenDialog = (exam: Exam, dialog: 'details' | 'grading' | 'schedule') => {
     setSelectedExam(exam);
     if (dialog === 'details') {
       setIsDetailsOpen(true);
-    } else {
+    } else if (dialog === 'grading') {
       setIsGradingOpen(true);
+    } else {
+      setIsDetailsOpen(false); // Close details when opening schedule
+      setIsScheduleOpen(true);
     }
   };
 
@@ -82,7 +86,7 @@ export function ExamCenter() {
               generation.
             </CardDescription>
           </div>
-          <ScheduleExamDialog />
+          <ScheduleExamDialog onSave={addExam} />
         </CardHeader>
         <CardContent>
           {loading.exams ? (
@@ -185,11 +189,19 @@ export function ExamCenter() {
             isOpen={isDetailsOpen}
             onOpenChange={setIsDetailsOpen}
             exam={selectedExam}
+            onEdit={() => handleOpenDialog(selectedExam, 'schedule')}
           />
           <ManageGradingDialog
             isOpen={isGradingOpen}
             onOpenChange={setIsGradingOpen}
             exam={selectedExam}
+          />
+          <ScheduleExamDialog
+            isOpen={isScheduleOpen}
+            onOpenChange={setIsScheduleOpen}
+            exam={selectedExam}
+            onSave={(data) => updateExam(selectedExam.id, data)}
+            isEditMode
           />
         </>
       )}
