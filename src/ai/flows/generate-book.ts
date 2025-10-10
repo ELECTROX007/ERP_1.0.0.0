@@ -23,7 +23,7 @@ const GenerateBookOutputSchema = z.object({
   author: z.string().describe("A plausible author for the book."),
   isbn: z.string().describe("A valid 13-digit ISBN for the book."),
   subject: z.string().describe("A relevant subject or genre for the book (e.g., Fiction, Science, History)."),
-  totalCopies: z.number().describe("A random number of total copies between 1 and 10."),
+  totalCopies: z.coerce.number().describe("A random number of total copies between 1 and 10."),
 });
 export type GenerateBookOutput = z.infer<typeof GenerateBookOutputSchema>;
 
