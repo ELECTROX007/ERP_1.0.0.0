@@ -18,6 +18,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { CirculationDesk } from "./circulation-desk";
+import { CatalogManagement } from "./catalog-management";
 
 const kpiData = [
   {
@@ -104,7 +105,7 @@ export default function LibraryPage() {
           <CirculationDesk />
         </TabsContent>
         <TabsContent value="catalog" className="mt-6">
-          <PlaceholderContent title="Catalog Management" />
+          <CatalogManagement />
         </TabsContent>
         <TabsContent value="opac" className="mt-6">
           <PlaceholderContent title="Online Public Access Catalog (OPAC)" />

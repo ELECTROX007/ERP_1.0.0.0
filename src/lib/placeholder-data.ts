@@ -487,12 +487,16 @@ export type Book = {
   title: string;
   author: string;
   isbn: string;
+  subject: string;
+  totalCopies: number;
 };
 
 export const initialBooks: Book[] = [
-    { id: "B-00123", title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "978-0061120084" },
-    { id: "B-00120", title: "Pride and Prejudice", author: "Jane Austen", isbn: "978-0141439518" },
-    { id: "B-00125", title: "1984", author: "George Orwell", isbn: "978-0451524935" },
+    { id: "B-00123", title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "978-0061120084", subject: "Fiction", totalCopies: 3 },
+    { id: "B-00120", title: "Pride and Prejudice", author: "Jane Austen", isbn: "978-0141439518", subject: "Fiction", totalCopies: 5 },
+    { id: "B-00125", title: "1984", author: "George Orwell", isbn: "978-0451524935", subject: "Dystopian", totalCopies: 4 },
+    { id: "B-00124", title: "A Brief History of Time", author: "Stephen Hawking", isbn: "978-0553380163", subject: "Science", totalCopies: 5 },
+    { id: "B-00121", title: "The Lord of the Rings", author: "J.R.R. Tolkien", isbn: "978-0618640157", subject: "Fantasy", totalCopies: 2 },
 ];
 
 export type BookIssuance = {
@@ -523,4 +527,3 @@ export const initialBookIssuances: Omit<BookIssuance, 'id'>[] = [
         dueDate: "2024-05-24",
     },
 ];
-
