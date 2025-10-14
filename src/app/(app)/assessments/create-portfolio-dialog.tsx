@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,31 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, PlusCircle } from "lucide-react";
+import { Loader2, PlusCircle, CalendarIcon, Trash2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const portfolioSectionSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  checked: z.boolean().default(true),
+});
+
+const customSectionSchema = z.object({
+    value: z.string().min(2, "Section name must be at least 2 characters."),
+});
 
 const portfolioSchema = z.object({
   title: z.string().min(3, "Portfolio title must be at least 3 characters long."),
-  instructions: z.string().optional(),
+  description: z.string().optional(),
+  class: z.string().min(1, "Class is required."),
+  dueDate: z.date({ required_error: "Due date is required." }),
+  sections: z.array(portfolioSectionSchema),
+  customSections: z.array(customSectionSchema),
 });
 
 type PortfolioFormValues = z.infer<typeof portfolioSchema>;
@@ -37,8 +57,20 @@ export function CreatePortfolioDialog() {
     resolver: zodResolver(portfolioSchema),
     defaultValues: {
       title: "",
-      instructions: "",
+      description: "",
+      class: "",
+      sections: [
+        { id: "lab_reports", label: "Lab Reports", checked: true },
+        { id: "project_work", label: "Project Work", checked: true },
+        { id: "self_reflection", label: "Self-Reflection", checked: true },
+      ],
+      customSections: [],
     },
+  });
+
+  const { fields: customFields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "customSections",
   });
 
   const onSubmit = async (data: PortfolioFormValues) => {
@@ -61,9 +93,9 @@ export function CreatePortfolioDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Create New Portfolio Assessment</DialogTitle>
+          <DialogTitle>Create New Student Portfolio</DialogTitle>
           <DialogDescription>
-            Set up a portfolio for students to submit a collection of their work over time.
+            Define the structure and requirements for a new student portfolio.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -75,7 +107,7 @@ export function CreatePortfolioDialog() {
                 <FormItem>
                   <FormLabel>Portfolio Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Grade 10 Art Portfolio (Term 1)" {...field} />
+                    <Input placeholder="e.g. Grade 9 Science Portfolio" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -83,25 +115,114 @@ export function CreatePortfolioDialog() {
             />
             <FormField
               control={form.control}
-              name="instructions"
+              name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Instructions for Students</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Explain what students should include in their portfolio..." {...field} />
+                    <Textarea placeholder="Instructions for students..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="class"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Class</FormLabel>
+                             <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                    <SelectTrigger><SelectValue placeholder="Select Class" /></SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    {Array.from({length: 12}, (_, i) => i + 1).map(grade => (
+                                        <SelectItem key={grade} value={`Grade ${grade}`}>Grade {grade}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                             </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="dueDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Due Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button variant={"outline"} className={cn( "w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground" )}>
+                                {field.value ? ( format(field.value, "PPP") ) : ( <span>dd/mm/yyyy</span> )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date < new Date()} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
             
+            <div className="space-y-2">
+                <FormLabel>Portfolio Sections</FormLabel>
+                <div className="space-y-2">
+                    {form.getValues('sections').map((section, index) => (
+                        <FormField
+                            key={section.id}
+                            control={form.control}
+                            name={`sections.${index}.checked`}
+                            render={({ field }) => (
+                                <FormItem className="flex items-center gap-2 space-y-0">
+                                    <FormControl>
+                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">{section.label}</FormLabel>
+                                </FormItem>
+                            )}
+                        />
+                    ))}
+                    {customFields.map((field, index) => (
+                         <div key={field.id} className="flex items-center gap-2">
+                            <FormField
+                                control={form.control}
+                                name={`customSections.${index}.value`}
+                                render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormControl>
+                                            <Input {...field} placeholder="Custom section name..."/>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                         </div>
+                    ))}
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={() => append({ value: "" })}>
+                    <PlusCircle className="mr-2 h-4 w-4"/> Add Custom Section
+                </Button>
+            </div>
+
             <DialogFooter>
                <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
                </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Portfolio
+                Create Portfolio
               </Button>
             </DialogFooter>
           </form>
