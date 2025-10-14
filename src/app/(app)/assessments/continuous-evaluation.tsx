@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CreateQuizDialog } from "./create-quiz-dialog";
 import { CreatePortfolioDialog } from "./create-portfolio-dialog";
+import { StudentPortfolios } from "./student-portfolios";
 
 const formativeAssessmentsData = [
   {
@@ -49,42 +50,49 @@ export function ContinuousEvaluation() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Formative Assessments</CardTitle>
+        <CardTitle>Formative Assessments & Portfolios</CardTitle>
         <CardDescription>
           Create, manage, and analyze various formative assessments to track student progress.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CreateQuizDialog />
             <CreatePortfolioDialog />
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Quiz (FA1)</TableHead>
-              <TableHead>Project (FA2)</TableHead>
-              <TableHead>Observation</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {formativeAssessmentsData.map((data, index) => (
-              <TableRow key={index}>
-                <TableCell className="font-medium flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                        <AvatarImage src={data.student.avatar} />
-                        <AvatarFallback>{data.student.initials}</AvatarFallback>
-                    </Avatar>
-                    {data.student.name}
-                </TableCell>
-                <TableCell>{data.quiz}</TableCell>
-                <TableCell>{data.project}</TableCell>
-                <TableCell>{data.observation}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        
+        <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Formative Assessment Records</h3>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Quiz (FA1)</TableHead>
+                  <TableHead>Project (FA2)</TableHead>
+                  <TableHead>Observation</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {formativeAssessmentsData.map((data, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="font-medium flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={data.student.avatar} />
+                            <AvatarFallback>{data.student.initials}</AvatarFallback>
+                        </Avatar>
+                        {data.student.name}
+                    </TableCell>
+                    <TableCell>{data.quiz}</TableCell>
+                    <TableCell>{data.project}</TableCell>
+                    <TableCell>{data.observation}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+        </div>
+
+        <StudentPortfolios />
+
       </CardContent>
       <CardFooter>
           <Button>View Full Analytics Dashboard</Button>

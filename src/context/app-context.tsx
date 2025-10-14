@@ -1,9 +1,8 @@
 
-
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, Portfolio, initialPortfolios, StudentPortfolio, initialStudentPortfolios } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -30,6 +29,8 @@ type NewBookData = Omit<Book, 'id'>;
 type UpdateBookData = Partial<NewBookData>;
 type NewQuestionData = Omit<Question, 'id'>;
 type UpdateQuestionData = Partial<NewQuestionData>;
+type NewPortfolioData = Omit<Portfolio, 'id'>;
+type UpdatePortfolioData = Partial<Omit<Portfolio, 'id'>>;
 
 
 interface AppContextType {
@@ -57,6 +58,8 @@ interface AppContextType {
   books: Book[];
   bookIssuances: BookIssuance[];
   questions: Question[];
+  portfolios: Portfolio[];
+  studentPortfolios: StudentPortfolio[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -107,6 +110,7 @@ interface AppContextType {
   bulkAddQuestions: (questions: NewQuestionData[]) => Promise<void>;
   updateQuestion: (id: string, question: UpdateQuestionData) => Promise<void>;
   deleteQuestion: (id: string) => Promise<void>;
+  addPortfolio: (portfolio: NewPortfolioData) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -131,6 +135,8 @@ interface AppContextType {
     books: boolean;
     issuances: boolean;
     questions: boolean;
+    portfolios: boolean;
+    studentPortfolios: boolean;
   };
 }
 
@@ -161,6 +167,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [books, setBooks] = useState<Book[]>([]);
   const [bookIssuances, setBookIssuances] = useState<BookIssuance[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [studentPortfolios, setStudentPortfolios] = useState<StudentPortfolio[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -185,6 +193,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     books: true,
     issuances: true,
     questions: true,
+    portfolios: true,
+    studentPortfolios: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -244,6 +254,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('books', initialBooks, 'id');
     seedData('bookIssuances', initialBookIssuances);
     seedData('questions', initialQuestions);
+    seedData('portfolios', initialPortfolios);
+    seedData('studentPortfolios', initialStudentPortfolios);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -400,6 +412,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('questions', false);
     }, (error) => { console.error("Questions listener error:", error); setLoadingState('questions', false); });
 
+    const unsubPortfolios = onSnapshot(collection(db, "portfolios"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Portfolio));
+        setPortfolios(list);
+        setLoadingState('portfolios', false);
+    }, (error) => { console.error("Portfolios listener error:", error); setLoadingState('portfolios', false); });
+
+    const unsubStudentPortfolios = onSnapshot(collection(db, "studentPortfolios"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as StudentPortfolio));
+        setStudentPortfolios(list);
+        setLoadingState('studentPortfolios', false);
+    }, (error) => { console.error("Student Portfolios listener error:", error); setLoadingState('studentPortfolios', false); });
+
 
     return () => {
         unsubStudents();
@@ -426,6 +450,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubBooks();
         unsubIssuances();
         unsubQuestions();
+        unsubPortfolios();
+        unsubStudentPortfolios();
     };
   }, []);
 
@@ -789,6 +815,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, "questions", id));
   };
 
+  const addPortfolio = async (portfolioData: NewPortfolioData) => {
+    await addDoc(collection(db, 'portfolios'), portfolioData);
+  };
+
+
   return (
     <AppContext.Provider value={{ 
         students,
@@ -815,6 +846,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         books,
         bookIssuances,
         questions,
+        portfolios,
+        studentPortfolios,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -862,6 +895,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         bulkAddQuestions,
         updateQuestion,
         deleteQuestion,
+        addPortfolio,
         loading 
     }}>
       {children}

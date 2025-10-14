@@ -27,6 +27,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useApp } from "@/context/app-context";
 
 const portfolioSectionSchema = z.object({
   id: z.string(),
@@ -52,6 +53,7 @@ type PortfolioFormValues = z.infer<typeof portfolioSchema>;
 export function CreatePortfolioDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
+  const { addPortfolio } = useApp();
 
   const form = useForm<PortfolioFormValues>({
     resolver: zodResolver(portfolioSchema),
@@ -74,14 +76,37 @@ export function CreatePortfolioDialog() {
   });
 
   const onSubmit = async (data: PortfolioFormValues) => {
-    // In a real app, you would save this data to your database.
-    console.log(data);
-    toast({
-      title: "Portfolio Saved!",
-      description: `The portfolio "${data.title}" has been created.`,
-    });
-    setIsOpen(false);
-    form.reset();
+    try {
+      const selectedSections = data.sections
+        .filter(s => s.checked)
+        .map(s => ({ id: s.id, name: s.label, type: 'standard', submissions: [] }));
+      
+      const customSections = data.customSections.map(cs => ({
+        id: cs.value.toLowerCase().replace(/ /g, '_'),
+        name: cs.value,
+        type: 'custom',
+        submissions: []
+      }));
+      
+      const portfolioData = {
+        title: data.title,
+        description: data.description,
+        grade: parseInt(data.class.split(' ')[1]),
+        dueDate: data.dueDate.toISOString().split('T')[0],
+        sections: [...selectedSections, ...customSections],
+      };
+
+      await addPortfolio(portfolioData);
+      
+      toast({
+        title: "Portfolio Template Saved!",
+        description: `The portfolio template "${data.title}" has been created.`,
+      });
+      setIsOpen(false);
+      form.reset();
+    } catch (error) {
+      toast({ variant: 'destructive', title: "Error", description: "Failed to create portfolio."})
+    }
   };
 
   return (
@@ -222,7 +247,7 @@ export function CreatePortfolioDialog() {
                </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Create Portfolio
+                Create Portfolio Template
               </Button>
             </DialogFooter>
           </form>

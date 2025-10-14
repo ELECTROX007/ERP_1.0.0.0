@@ -548,3 +548,76 @@ export const initialQuestions: Question[] = [
     { id: 'q2', questionId: 'Q-CHEM-11-005', questionText: 'Explain the concept of chemical bonding.', subject: 'Chemistry', grade: 11, topic: 'Chemical Bonding', type: 'Descriptive', difficulty: 'Hard', marks: 10, author: 'A. Kaur' },
     { id: 'q3', questionId: 'Q-BIO-10-002', questionText: 'Describe the process of photosynthesis.', subject: 'Biology', grade: 10, topic: 'Life Processes', type: 'Descriptive', difficulty: 'Medium', marks: 10, author: 'Anjali Gupta' },
 ];
+
+export type PortfolioSection = {
+    id: string;
+    name: string;
+    type: 'standard' | 'custom';
+    submissions: { name: string; url: string; submittedOn: string; }[];
+};
+
+export type Portfolio = {
+    id: string;
+    title: string;
+    description: string;
+    grade: number;
+    dueDate: string;
+    sections: PortfolioSection[];
+};
+
+export const initialPortfolios: Portfolio[] = [
+    {
+        id: 'portfolio-template-1',
+        title: 'Grade 9 Science Portfolio',
+        description: 'A collection of your best work from this term.',
+        grade: 9,
+        dueDate: '2024-12-15',
+        sections: [
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [] },
+            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [] },
+            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
+        ]
+    }
+];
+
+export type StudentPortfolio = {
+    id: string;
+    studentId: string;
+    portfolioId: string;
+    title: string;
+    dueDate: string;
+    lastUpdated: string;
+    progress: number;
+    sections: PortfolioSection[];
+};
+
+export const initialStudentPortfolios: StudentPortfolio[] = [
+    {
+        id: 'sp1',
+        studentId: 'STU001',
+        portfolioId: 'portfolio-template-1',
+        title: 'Priya Sharma\'s Science Portfolio',
+        dueDate: '2024-12-15',
+        lastUpdated: '2024-11-20T10:00:00Z',
+        progress: 66,
+        sections: [
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report 1.pdf', url: '#', submittedOn: '2024-11-10' }] },
+            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [{ name: 'Volcano Model.pdf', url: '#', submittedOn: '2024-11-18' }] },
+            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
+        ]
+    },
+     {
+        id: 'sp2',
+        studentId: 'STU002',
+        portfolioId: 'portfolio-template-1',
+        title: 'Amit Singh\'s Science Portfolio',
+        dueDate: '2024-12-15',
+        lastUpdated: '2024-11-21T11:00:00Z',
+        progress: 33,
+        sections: [
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report - Titration.pdf', url: '#', submittedOn: '2024-11-15' }] },
+            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [] },
+            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
+        ]
+    },
+];
