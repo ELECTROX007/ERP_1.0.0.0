@@ -20,7 +20,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CreateQuizDialog } from "./create-quiz-dialog";
-import { CreateProjectRubricDialog } from "./create-project-rubric-dialog";
 import { CreatePortfolioDialog } from "./create-portfolio-dialog";
 
 const formativeAssessmentsData = [
@@ -56,9 +55,8 @@ export function ContinuousEvaluation() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CreateQuizDialog />
-            <CreateProjectRubricDialog />
             <CreatePortfolioDialog />
         </div>
         <Table>
