@@ -23,13 +23,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle } from "lucide-react";
 import { useApp } from "@/context/app-context";
+import { useAuth } from "@/context/auth-context";
 
 const questionSchema = z.object({
+  questionId: z.string().min(5, "Question ID must be at least 5 characters."),
   questionText: z.string().min(10, "Question must be at least 10 characters long."),
   subject: z.string().min(1, "Subject is required."),
   grade: z.coerce.number().min(1).max(12),
   topic: z.string().min(2, "Topic is required."),
-  questionType: z.enum(["Multiple Choice", "Short Answer", "Long Answer"]),
+  type: z.enum(["MCQ", "Descriptive", "Short Answer", "Long Answer"]),
+  difficulty: z.enum(["Easy", "Medium", "Hard"]),
   marks: z.coerce.number().min(1, "Marks must be at least 1."),
 });
 
@@ -38,29 +41,43 @@ type QuestionFormValues = z.infer<typeof questionSchema>;
 export function AddQuestionDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
-  const { subjects } = useApp();
+  const { subjects, addQuestion } = useApp();
+  const { user } = useAuth();
 
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(questionSchema),
     defaultValues: {
+      questionId: "",
       questionText: "",
       subject: "",
       grade: 10,
       topic: "",
-      questionType: "Short Answer",
+      type: "Short Answer",
+      difficulty: "Medium",
       marks: 1,
     },
   });
 
   const onSubmit = async (data: QuestionFormValues) => {
-    // In a real app, you would save this data to your database.
-    console.log(data);
-    toast({
-      title: "Question Saved!",
-      description: `The new question has been added to the question bank.`,
-    });
-    setIsOpen(false);
-    form.reset();
+    if (!user) {
+        toast({ variant: "destructive", title: "Error", description: "You must be logged in to add a question." });
+        return;
+    }
+    try {
+        await addQuestion({ ...data, author: user.name });
+        toast({
+            title: "Question Saved!",
+            description: `The new question has been added to the question bank.`,
+        });
+        setIsOpen(false);
+        form.reset();
+    } catch(e) {
+        toast({
+            variant: "destructive",
+            title: "Error saving question",
+            description: "There was an issue saving the question. Please try again.",
+        });
+    }
   };
 
   return (
@@ -77,6 +94,19 @@ export function AddQuestionDialog() {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+            <FormField
+              control={form.control}
+              name="questionId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Question ID</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Q-PHY-11-001" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="questionText"
@@ -136,14 +166,15 @@ export function AddQuestionDialog() {
               />
                <FormField
                 control={form.control}
-                name="questionType"
+                name="type"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Question Type</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                         <SelectContent>
-                            <SelectItem value="Multiple Choice">Multiple Choice</SelectItem>
+                            <SelectItem value="MCQ">MCQ</SelectItem>
+                            <SelectItem value="Descriptive">Descriptive</SelectItem>
                             <SelectItem value="Short Answer">Short Answer</SelectItem>
                             <SelectItem value="Long Answer">Long Answer</SelectItem>
                         </SelectContent>
@@ -153,19 +184,39 @@ export function AddQuestionDialog() {
                 )}
               />
             </div>
-             <FormField
-                control={form.control}
-                name="marks"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Marks</FormLabel>
-                    <FormControl>
-                      <Input type="number" min="1" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+             <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="difficulty"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Difficulty</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                <SelectItem value="Easy">Easy</SelectItem>
+                                <SelectItem value="Medium">Medium</SelectItem>
+                                <SelectItem value="Hard">Hard</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="marks"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Marks</FormLabel>
+                        <FormControl>
+                        <Input type="number" min="1" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>

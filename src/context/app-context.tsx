@@ -1,8 +1,9 @@
 
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -27,6 +28,7 @@ type NewGradingScaleData = Omit<GradingScale, 'id'>;
 type UpdateGradingScaleData = Partial<Omit<GradingScale, 'id'>>;
 type NewBookData = Omit<Book, 'id'>;
 type UpdateBookData = Partial<NewBookData>;
+type NewQuestionData = Omit<Question, 'id'>;
 
 interface AppContextType {
   students: Student[];
@@ -52,6 +54,7 @@ interface AppContextType {
   coScholasticParameters: CoScholasticParameter[];
   books: Book[];
   bookIssuances: BookIssuance[];
+  questions: Question[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -98,6 +101,7 @@ interface AppContextType {
   deleteBook: (id: string) => Promise<void>;
   issueBook: (studentId: string, bookId: string) => Promise<void>;
   returnBook: (issuanceId: string) => Promise<void>;
+  addQuestion: (question: NewQuestionData) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -121,6 +125,7 @@ interface AppContextType {
     grading: boolean;
     books: boolean;
     issuances: boolean;
+    questions: boolean;
   };
 }
 
@@ -150,6 +155,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [coScholasticParameters, setCoScholasticParameters] = useState<CoScholasticParameter[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
   const [bookIssuances, setBookIssuances] = useState<BookIssuance[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -173,6 +179,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     grading: true,
     books: true,
     issuances: true,
+    questions: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -231,6 +238,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('coScholasticParameters', initialCoScholasticParameters);
     seedData('books', initialBooks, 'id');
     seedData('bookIssuances', initialBookIssuances);
+    seedData('questions', initialQuestions);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -380,6 +388,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setBookIssuances(list);
         setLoadingState('issuances', false);
     }, (error) => { console.error("Issuances listener error:", error); setLoadingState('issuances', false); });
+    
+    const unsubQuestions = onSnapshot(collection(db, "questions"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Question));
+        setQuestions(list);
+        setLoadingState('questions', false);
+    }, (error) => { console.error("Questions listener error:", error); setLoadingState('questions', false); });
 
 
     return () => {
@@ -406,6 +420,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubCoScholastic();
         unsubBooks();
         unsubIssuances();
+        unsubQuestions();
     };
   }, []);
 
@@ -743,6 +758,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await deleteDoc(doc(db, 'bookIssuances', issuanceId));
   };
 
+  const addQuestion = async (questionData: NewQuestionData) => {
+    await addDoc(collection(db, 'questions'), questionData);
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -769,6 +788,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         coScholasticParameters,
         books,
         bookIssuances,
+        questions,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -812,6 +832,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         deleteBook,
         issueBook,
         returnBook,
+        addQuestion,
         loading 
     }}>
       {children}

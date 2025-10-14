@@ -87,6 +87,8 @@ export const initialStaff: Staff[] = [
     { id: 'STF004', name: 'Mr. Samuel Jones', role: 'Librarian', department: 'Library', email: 'sam.j@educentral.com', phone: '123-456-7893', avatar: 'https://picsum.photos/seed/staff4/100/100' },
     { id: 'STF005', name: 'Anjali Gupta', role: 'Science Teacher', department: 'Academics', email: 'anjali.g@educentral.com', phone: '123-456-7894', avatar: 'https://picsum.photos/seed/staff5/100/100' },
     { id: 'STF006', name: 'Rajesh Singh', role: 'Sports Coach', department: 'Sports', email: 'rajesh.s@educentral.com', phone: '123-456-7895', avatar: 'https://picsum.photos/seed/staff6/100/100' },
+    { id: 'STF007', name: 'S. Verma', role: 'Physics Teacher', department: 'Academics', email: 's.verma@educentral.com', phone: '123-456-7896', avatar: 'https://picsum.photos/seed/staff7/100/100' },
+    { id: 'STF008', name: 'A. Kaur', role: 'Chemistry Teacher', department: 'Academics', email: 'a.kaur@educentral.com', phone: '123-456-7897', avatar: 'https://picsum.photos/seed/staff8/100/100' },
 ];
 
 export const initialStudents: Student[] = [
@@ -129,6 +131,7 @@ export const initialSubjects: Subject[] = [
   { id: 'subj5', code: 'CHEM', name: 'Chemistry', type: 'Core' },
   { id: 'subj6', code: 'MATH', name: 'Mathematics', type: 'Core' },
   { id: 'subj7', code: 'SCI', name: 'Science', type: 'Core' },
+  { id: 'subj8', code: 'BIO', name: 'Biology', type: 'Core' },
 ];
 
 
@@ -430,7 +433,6 @@ export const initialExams: Exam[] = [
   ]},
 ];
 
-
 export type GradingScale = {
     id: string;
     name: string;
@@ -526,4 +528,23 @@ export const initialBookIssuances: Omit<BookIssuance, 'id'>[] = [
         issueDate: "2024-05-10",
         dueDate: "2024-05-24",
     },
+];
+
+export type Question = {
+  id: string;
+  questionId: string;
+  questionText: string;
+  subject: string;
+  grade: number;
+  topic: string;
+  type: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  marks: number;
+  author: string;
+};
+
+export const initialQuestions: Question[] = [
+    { id: 'q1', questionId: 'Q-PHY-11-001', questionText: 'What is the first law of motion?', subject: 'Physics', grade: 11, topic: 'Kinematics', type: 'MCQ', difficulty: 'Medium', marks: 5, author: 'S. Verma' },
+    { id: 'q2', questionId: 'Q-CHEM-11-005', questionText: 'Explain the concept of chemical bonding.', subject: 'Chemistry', grade: 11, topic: 'Chemical Bonding', type: 'Descriptive', difficulty: 'Hard', marks: 10, author: 'A. Kaur' },
+    { id: 'q3', questionId: 'Q-BIO-10-002', questionText: 'Describe the process of photosynthesis.', subject: 'Biology', grade: 10, topic: 'Life Processes', type: 'Descriptive', difficulty: 'Medium', marks: 10, author: 'Anjali Gupta' },
 ];
