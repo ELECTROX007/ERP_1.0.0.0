@@ -35,6 +35,7 @@ const questionSchema = z.object({
   type: z.enum(["MCQ", "Descriptive", "Short Answer", "Long Answer"]),
   difficulty: z.enum(["Easy", "Medium", "Hard"]),
   marks: z.coerce.number().min(1, "Marks must be at least 1."),
+  author: z.string().optional(),
 });
 
 type QuestionFormValues = z.infer<typeof questionSchema>;
