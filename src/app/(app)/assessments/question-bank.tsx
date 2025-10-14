@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bot, PlusCircle } from "lucide-react";
+import { AddQuestionDialog } from "./add-question-dialog";
+import { AiQuestionGeneratorDialog } from "./ai-question-generator-dialog";
 
 export function QuestionBank() {
   return (
@@ -20,8 +22,8 @@ export function QuestionBank() {
             </CardDescription>
         </div>
          <div className="flex gap-2">
-            <Button variant="outline"><PlusCircle className="mr-2 h-4 w-4"/> Add New Question</Button>
-            <Button><Bot className="mr-2 h-4 w-4"/> AI Question Paper Generator</Button>
+            <AddQuestionDialog />
+            <AiQuestionGeneratorDialog />
         </div>
       </CardHeader>
       <CardContent>
