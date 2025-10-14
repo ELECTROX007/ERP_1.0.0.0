@@ -23,12 +23,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Bot } from "lucide-react";
 import { useApp } from "@/context/app-context";
+import { generateQuestionPaper } from "@/ai/flows/generate-question-paper";
+import { useAuth } from "@/context/auth-context";
 
 const generatorSchema = z.object({
   subject: z.string().min(1, "Subject is required."),
   grade: z.coerce.number().min(1).max(12),
   topics: z.string().min(5, "Please specify at least one topic."),
-  numQuestions: z.coerce.number().min(1, "Must be at least 1.").max(50, "Cannot exceed 50."),
+  numQuestions: z.coerce.number().min(1, "Must be at least 1.").max(10, "Cannot exceed 10 for this demo."),
 });
 
 type GeneratorFormValues = z.infer<typeof generatorSchema>;
@@ -36,7 +38,8 @@ type GeneratorFormValues = z.infer<typeof generatorSchema>;
 export function AiQuestionGeneratorDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
-  const { subjects } = useApp();
+  const { subjects, bulkAddQuestions, questions } = useApp();
+  const { user } = useAuth();
 
   const form = useForm<GeneratorFormValues>({
     resolver: zodResolver(generatorSchema),
@@ -44,26 +47,52 @@ export function AiQuestionGeneratorDialog() {
       subject: "",
       grade: 10,
       topics: "",
-      numQuestions: 10,
+      numQuestions: 5,
     },
   });
 
   const onSubmit = async (data: GeneratorFormValues) => {
-    // In a real app, you would call your AI flow here.
-    console.log(data);
+    if (!user) {
+        toast({ variant: "destructive", title: "Error", description: "You must be logged in." });
+        return;
+    }
+    
     toast({
       title: "Generating Questions...",
-      description: `The AI is now creating ${data.numQuestions} questions for ${data.subject}.`,
+      description: `The AI is now creating ${data.numQuestions} questions for ${data.subject}. This may take a moment.`,
     });
-    // For now, just close the dialog after a delay
-    setTimeout(() => {
-      setIsOpen(false);
-      form.reset();
-       toast({
-        title: "Questions Generated!",
-        description: `Your question paper is ready for review.`,
-      });
-    }, 2000);
+
+    try {
+        const existingQuestionIds = questions.map(q => q.questionId);
+        const generatedQuestions = await generateQuestionPaper({ ...data, existingQuestionIds });
+
+        if (!generatedQuestions || generatedQuestions.length === 0) {
+            throw new Error("The AI did not return any questions. Please try again.");
+        }
+        
+        const questionsWithAuthor = generatedQuestions.map(q => ({
+            ...q,
+            author: user.name,
+        }));
+
+        await bulkAddQuestions(questionsWithAuthor);
+
+        toast({
+            title: "Questions Generated!",
+            description: `${generatedQuestions.length} new questions have been added to the bank.`,
+        });
+
+        setIsOpen(false);
+        form.reset();
+
+    } catch (error) {
+        console.error("Failed to generate or save questions:", error);
+        toast({
+            variant: "destructive",
+            title: "Generation Failed",
+            description: (error as Error).message || "An unexpected error occurred while generating questions.",
+        });
+    }
   };
 
   return (

@@ -102,6 +102,7 @@ interface AppContextType {
   issueBook: (studentId: string, bookId: string) => Promise<void>;
   returnBook: (issuanceId: string) => Promise<void>;
   addQuestion: (question: NewQuestionData) => Promise<void>;
+  bulkAddQuestions: (questions: NewQuestionData[]) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -761,6 +762,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addQuestion = async (questionData: NewQuestionData) => {
     await addDoc(collection(db, 'questions'), questionData);
   };
+  
+  const bulkAddQuestions = async (questionData: NewQuestionData[]) => {
+    const batch = writeBatch(db);
+    const questionsCollection = collection(db, "questions");
+
+    questionData.forEach(question => {
+      const newQuestionData = { ...question, createdAt: serverTimestamp() };
+      const docRef = doc(questionsCollection);
+      batch.set(docRef, newQuestionData);
+    });
+
+    await batch.commit();
+  };
 
 
   return (
@@ -833,6 +847,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         issueBook,
         returnBook,
         addQuestion,
+        bulkAddQuestions,
         loading 
     }}>
       {children}
