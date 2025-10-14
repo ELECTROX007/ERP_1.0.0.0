@@ -18,9 +18,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CreateQuizDialog } from "./create-quiz-dialog";
+import { CreateProjectRubricDialog } from "./create-project-rubric-dialog";
+import { CreatePortfolioDialog } from "./create-portfolio-dialog";
 
 const formativeAssessmentsData = [
   {
@@ -57,8 +58,8 @@ export function ContinuousEvaluation() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <CreateQuizDialog />
-            <Button variant="outline"><PlusCircle className="mr-2 h-4 w-4"/> Create Project Rubric</Button>
-            <Button variant="outline"><PlusCircle className="mr-2 h-4 w-4"/> Create Portfolio</Button>
+            <CreateProjectRubricDialog />
+            <CreatePortfolioDialog />
         </div>
         <Table>
           <TableHeader>
