@@ -121,13 +121,13 @@ export function CreateQuizDialog() {
               
               {selectedQuestions.length > 0 && (
                 <Collapsible className="space-y-2">
-                    <CollapsibleTrigger className="flex w-full justify-between items-center text-sm font-semibold">
+                    <div className="flex w-full justify-between items-center text-sm font-semibold">
                         <span>{selectedQuestions.length} questions added</span>
-                        <div className="flex items-center">
+                        <CollapsibleTrigger className="flex items-center">
                             <span>View</span>
                             <ChevronRight className="h-4 w-4 transform transition-transform duration-200 group-data-[state=open]:rotate-90"/>
-                        </div>
-                    </CollapsibleTrigger>
+                        </CollapsibleTrigger>
+                    </div>
                     <CollapsibleContent>
                         <div className="space-y-2 rounded-md border p-2 max-h-40 overflow-y-auto">
                             {selectedQuestions.map(q => (
