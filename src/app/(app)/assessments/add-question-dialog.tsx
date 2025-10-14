@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, PlusCircle } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { useAuth } from "@/context/auth-context";
+import { Question } from "@/lib/placeholder-data";
 
 const questionSchema = z.object({
   questionId: z.string().min(5, "Question ID must be at least 5 characters."),
@@ -38,11 +39,18 @@ const questionSchema = z.object({
 
 type QuestionFormValues = z.infer<typeof questionSchema>;
 
-export function AddQuestionDialog() {
+type AddQuestionDialogProps = {
+  question?: Question;
+  onSave?: (data: any) => void;
+  children?: React.ReactNode;
+};
+
+export function AddQuestionDialog({ question, onSave, children }: AddQuestionDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
-  const { subjects, addQuestion } = useApp();
+  const { subjects, addQuestion, updateQuestion } = useApp();
   const { user } = useAuth();
+  const isEditMode = !!question;
 
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(questionSchema),
@@ -58,17 +66,38 @@ export function AddQuestionDialog() {
     },
   });
 
+  useEffect(() => {
+    if (isOpen) {
+      if (isEditMode) {
+        form.reset(question);
+      } else {
+        form.reset({
+          questionId: "",
+          questionText: "",
+          subject: "",
+          grade: 10,
+          topic: "",
+          type: "Short Answer",
+          difficulty: "Medium",
+          marks: 1,
+        });
+      }
+    }
+  }, [isOpen, isEditMode, question, form]);
+
   const onSubmit = async (data: QuestionFormValues) => {
     if (!user) {
         toast({ variant: "destructive", title: "Error", description: "You must be logged in to add a question." });
         return;
     }
     try {
-        await addQuestion({ ...data, author: user.name });
-        toast({
-            title: "Question Saved!",
-            description: `The new question has been added to the question bank.`,
-        });
+        if (isEditMode) {
+            await updateQuestion(question.id, data);
+            toast({ title: "Question Updated!", description: "The question has been updated successfully."});
+        } else {
+            await addQuestion({ ...data, author: user.name });
+            toast({ title: "Question Saved!", description: `The new question has been added to the question bank.` });
+        }
         setIsOpen(false);
         form.reset();
     } catch(e) {
@@ -83,13 +112,13 @@ export function AddQuestionDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><PlusCircle className="mr-2 h-4 w-4"/> Add New Question</Button>
+        {children || <Button variant="outline"><PlusCircle className="mr-2 h-4 w-4"/> Add New Question</Button>}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add New Question</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Question' : 'Add New Question'}</DialogTitle>
           <DialogDescription>
-            Enter the details of the new question to add it to the repository.
+            {isEditMode ? 'Update the details for this question.' : 'Enter the details of the new question to add it to the repository.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -223,7 +252,7 @@ export function AddQuestionDialog() {
               </DialogClose>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Question
+                {isEditMode ? 'Save Changes' : 'Save Question'}
               </Button>
             </DialogFooter>
           </form>

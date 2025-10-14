@@ -29,6 +29,8 @@ type UpdateGradingScaleData = Partial<Omit<GradingScale, 'id'>>;
 type NewBookData = Omit<Book, 'id'>;
 type UpdateBookData = Partial<NewBookData>;
 type NewQuestionData = Omit<Question, 'id'>;
+type UpdateQuestionData = Partial<NewQuestionData>;
+
 
 interface AppContextType {
   students: Student[];
@@ -103,6 +105,8 @@ interface AppContextType {
   returnBook: (issuanceId: string) => Promise<void>;
   addQuestion: (question: NewQuestionData) => Promise<void>;
   bulkAddQuestions: (questions: NewQuestionData[]) => Promise<void>;
+  updateQuestion: (id: string, question: UpdateQuestionData) => Promise<void>;
+  deleteQuestion: (id: string) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -776,6 +780,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await batch.commit();
   };
 
+  const updateQuestion = async (id: string, questionData: UpdateQuestionData) => {
+    const questionDoc = doc(db, "questions", id);
+    await updateDoc(questionDoc, questionData);
+  };
+
+  const deleteQuestion = async (id: string) => {
+    await deleteDoc(doc(db, "questions", id));
+  };
 
   return (
     <AppContext.Provider value={{ 
@@ -848,6 +860,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         returnBook,
         addQuestion,
         bulkAddQuestions,
+        updateQuestion,
+        deleteQuestion,
         loading 
     }}>
       {children}

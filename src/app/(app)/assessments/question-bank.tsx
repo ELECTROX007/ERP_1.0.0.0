@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Search } from "lucide-react";
+import { MoreHorizontal, Search, Trash2 } from "lucide-react";
 import { AddQuestionDialog } from "./add-question-dialog";
 import { AiQuestionGeneratorDialog } from "./ai-question-generator-dialog";
 import {
@@ -30,10 +30,26 @@ import {
 import { Input } from '@/components/ui/input';
 import { useApp } from '@/context/app-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Question } from '@/lib/placeholder-data';
+
 
 export function QuestionBank() {
-  const { questions, loading } = useApp();
+  const { questions, loading, deleteQuestion } = useApp();
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
   const filteredQuestions = useMemo(() => {
     if (!searchQuery) {
@@ -48,6 +64,15 @@ export function QuestionBank() {
         q.author.toLowerCase().includes(lowercasedQuery)
     );
   }, [questions, searchQuery]);
+
+  const handleDelete = async (question: Question) => {
+    try {
+      await deleteQuestion(question.id);
+      toast({ title: "Question Deleted", description: `Question "${question.questionId}" has been removed.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to delete question." });
+    }
+  };
 
   return (
     <Card>
@@ -104,17 +129,39 @@ export function QuestionBank() {
                         <TableCell>{question.difficulty}</TableCell>
                         <TableCell>{question.author}</TableCell>
                         <TableCell className="text-right">
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon">
-                                        <MoreHorizontal className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                    <DropdownMenuItem>View/Edit</DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+                            <AlertDialog>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        <AddQuestionDialog question={question}>
+                                            <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50">View/Edit</div>
+                                        </AddQuestionDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                                               <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                            </DropdownMenuItem>
+                                        </AlertDialogTrigger>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      This action cannot be undone. This will permanently delete the question "{question.questionId}".
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDelete(question)} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                         </TableCell>
                     </TableRow>
                 ))}
