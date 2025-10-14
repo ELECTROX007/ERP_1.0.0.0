@@ -120,29 +120,9 @@ export function CreateQuizDialog() {
               />
               
               {selectedQuestions.length > 0 && (
-                 <Collapsible className="space-y-2">
-                    <div className="flex w-full justify-between items-center text-sm font-semibold">
-                        <span>{selectedQuestions.length} questions added</span>
-                        <CollapsibleTrigger asChild>
-                           <div className="flex items-center gap-1 cursor-pointer group">
-                                <span>View</span>
-                                <ChevronRight className="h-4 w-4 transform transition-transform duration-200 group-data-[state=open]:rotate-90"/>
-                           </div>
-                        </CollapsibleTrigger>
-                    </div>
-                    <CollapsibleContent>
-                        <div className="space-y-2 rounded-md border p-2 max-h-40 overflow-y-auto">
-                            {selectedQuestions.map(q => (
-                                <div key={q.id} className="flex justify-between items-center text-sm p-2 bg-muted rounded-md">
-                                    <span className="truncate pr-2">{q.questionText}</span>
-                                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeQuestion(q.id)}>
-                                        <Trash2 className="h-3 w-3 text-destructive" />
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                    </CollapsibleContent>
-                </Collapsible>
+                 <div className="space-y-2 text-sm">
+                    <p>{selectedQuestions.length} questions added to this quiz.</p>
+                 </div>
               )}
 
               <Button variant="outline" className="w-full" type="button" onClick={() => setIsQuestionSelectorOpen(true)}>
