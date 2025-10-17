@@ -3,9 +3,9 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion } from "firebase/firestore";
 import { addDays, format } from "date-fns";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
@@ -113,6 +113,7 @@ interface AppContextType {
   deleteQuestion: (id: string) => Promise<void>;
   addPortfolio: (portfolio: NewPortfolioData) => Promise<void>;
   assignPortfolioToStudents: (template: PortfolioTemplate, studentIds: string[]) => Promise<void>;
+  addSubmissionToPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -848,6 +849,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await batch.commit();
   };
 
+  const addSubmissionToPortfolio = async (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => {
+    const portfolioRef = doc(db, "studentPortfolios", portfolioId);
+    const portfolioSnap = await getDoc(portfolioRef);
+
+    if (portfolioSnap.exists()) {
+        const portfolioData = portfolioSnap.data() as StudentPortfolio;
+        const newSections = portfolioData.sections.map(section => {
+            if (section.id === sectionId) {
+                return {
+                    ...section,
+                    submissions: [...(section.submissions || []), submission]
+                };
+            }
+            return section;
+        });
+
+        await updateDoc(portfolioRef, { sections: newSections, lastUpdated: new Date().toISOString() });
+    } else {
+        throw new Error("Portfolio not found!");
+    }
+  };
+
 
   return (
     <AppContext.Provider value={{ 
@@ -926,6 +949,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         deleteQuestion,
         addPortfolio,
         assignPortfolioToStudents,
+        addSubmissionToPortfolio,
         loading 
     }}>
       {children}

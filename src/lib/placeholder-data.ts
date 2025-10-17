@@ -553,11 +553,18 @@ export const initialQuestions: Question[] = [
     { id: 'q3', questionId: 'Q-BIO-10-002', questionText: 'Describe the process of photosynthesis.', subject: 'Biology', grade: 10, topic: 'Life Processes', type: 'Descriptive', difficulty: 'Medium', marks: 10, author: 'Anjali Gupta' },
 ];
 
+export type PortfolioSubmission = {
+    name: string;
+    url: string;
+    submittedOn: string;
+    fileType: string;
+};
+
 export type PortfolioSection = {
     id: string;
     name: string;
     type: 'standard' | 'custom';
-    submissions: { name: string; url: string; submittedOn: string; }[];
+    submissions: PortfolioSubmission[];
 };
 
 export type PortfolioTemplate = {
@@ -566,8 +573,9 @@ export type PortfolioTemplate = {
     description: string;
     grade: number;
     dueDate: string;
-    sections: PortfolioSection[];
+    sections: Omit<PortfolioSection, 'submissions'>[];
 };
+
 
 export const initialPortfolios: PortfolioTemplate[] = [
     {
@@ -577,9 +585,9 @@ export const initialPortfolios: PortfolioTemplate[] = [
         grade: 9,
         dueDate: '2024-12-15',
         sections: [
-            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [] },
-            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [] },
-            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard' },
+            { id: 'project_work', name: 'Project Work', type: 'standard' },
+            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard' },
         ]
     }
 ];
@@ -605,8 +613,8 @@ export const initialStudentPortfolios: StudentPortfolio[] = [
         lastUpdated: '2024-11-20T10:00:00Z',
         progress: 66,
         sections: [
-            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report 1.pdf', url: '#', submittedOn: '2024-11-10' }] },
-            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [{ name: 'Volcano Model.pdf', url: '#', submittedOn: '2024-11-18' }] },
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report 1.pdf', url: '#', submittedOn: '2024-11-10', fileType: 'pdf' }] },
+            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [{ name: 'Volcano Model.jpg', url: '#', submittedOn: '2024-11-18', fileType: 'jpg' }] },
             { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
         ]
     },
@@ -619,7 +627,7 @@ export const initialStudentPortfolios: StudentPortfolio[] = [
         lastUpdated: '2024-11-21T11:00:00Z',
         progress: 33,
         sections: [
-            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report - Titration.pdf', url: '#', submittedOn: '2024-11-15' }] },
+            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report - Titration.pdf', url: '#', submittedOn: '2024-11-15', fileType: 'pdf' }] },
             { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [] },
             { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
         ]

@@ -10,11 +10,15 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { StudentPortfolio, Student } from "@/lib/placeholder-data";
+import { StudentPortfolio, Student, PortfolioSection } from "@/lib/placeholder-data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { FileText, Link as LinkIcon } from "lucide-react";
+import { Upload, Download } from "lucide-react";
 import Link from "next/link";
+import { useApp } from "@/context/app-context";
+import { useToast } from "@/hooks/use-toast";
+import { simulateUpload } from "@/lib/file-helpers";
+import { FileIcon } from "@/components/file-icon";
 
 type ViewPortfolioDialogProps = {
   isOpen: boolean;
@@ -33,7 +37,27 @@ const getInitials = (name: string = '') => {
 
 
 export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }: ViewPortfolioDialogProps) {
+  const { addSubmissionToPortfolio } = useApp();
+  const { toast } = useToast();
+
   if (!isOpen) return null;
+
+  const handleFileUpload = async (sectionId: string) => {
+    try {
+      const newSubmission = await simulateUpload();
+      await addSubmissionToPortfolio(portfolio.id, sectionId, newSubmission);
+      toast({
+        title: "File Uploaded",
+        description: `"${newSubmission.name}" has been added to the portfolio.`,
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was an error simulating the file upload.",
+      });
+    }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -58,19 +82,34 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                     <AccordionItem key={section.id} value={section.id}>
                         <AccordionTrigger>{section.name}</AccordionTrigger>
                         <AccordionContent>
-                           {section.submissions.length > 0 ? (
+                           {section.submissions && section.submissions.length > 0 ? (
                                <div className="space-y-2">
                                    {section.submissions.map((submission, index) => (
-                                        <Button key={index} variant="outline" asChild className="w-full justify-start">
-                                            <Link href={submission.url} target="_blank">
-                                                <LinkIcon className="mr-2 h-4 w-4" />
-                                                {submission.name}
-                                            </Link>
-                                        </Button>
+                                        <div key={index} className="flex items-center justify-between p-2 rounded-md border bg-muted/50">
+                                            <div className="flex items-center gap-3">
+                                                <FileIcon fileType={submission.fileType} />
+                                                <span className="font-medium">{submission.name}</span>
+                                            </div>
+                                            <Button variant="ghost" size="icon" asChild>
+                                                <Link href={submission.url} target="_blank" download={submission.name}>
+                                                    <Download className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                        </div>
                                    ))}
+                                    <Button variant="outline" className="w-full mt-2" onClick={() => handleFileUpload(section.id)}>
+                                        <Upload className="mr-2 h-4 w-4" />
+                                        Upload Another File
+                                    </Button>
                                </div>
                            ) : (
-                               <p className="text-sm text-muted-foreground px-4">No submissions for this section yet.</p>
+                               <div className="text-center p-4">
+                                   <p className="text-sm text-muted-foreground mb-4">No submissions for this section yet.</p>
+                                   <Button variant="outline" onClick={() => handleFileUpload(section.id)}>
+                                       <Upload className="mr-2 h-4 w-4" />
+                                       Upload File
+                                   </Button>
+                               </div>
                            )}
                         </AccordionContent>
                     </AccordionItem>
