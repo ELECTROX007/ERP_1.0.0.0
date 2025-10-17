@@ -41,14 +41,18 @@ export function StudentPortfolios() {
     const portfoliosWithStudentData = useMemo(() => {
         return studentPortfolios.map(portfolio => {
             const student = students.find(s => s.id === portfolio.studentId);
+            if (!student) return null; // If student not found, filter it out
+
             return {
                 ...portfolio,
-                studentName: student ? `${student.firstName} ${student.lastName}` : 'Unknown Student',
-                studentAvatar: student?.avatar,
-                studentGrade: student?.grade,
-                studentSection: student?.section,
+                studentName: `${student.firstName} ${student.lastName}`,
+                studentAvatar: student.avatar,
+                studentGrade: student.grade,
+                studentSection: student.section,
             };
-        }).filter(p => {
+        }).filter(Boolean) // Remove null entries
+        .filter(p => {
+             if (!p) return false;
              const searchLower = searchQuery.toLowerCase();
              const nameMatch = p.studentName.toLowerCase().includes(searchLower);
              const gradeMatch = gradeFilter === 'all' || String(p.studentGrade) === gradeFilter;
@@ -102,6 +106,7 @@ export function StudentPortfolios() {
             {portfoliosWithStudentData.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {portfoliosWithStudentData.map(portfolio => (
+                       portfolio && (
                         <Card key={portfolio.id}>
                             <CardHeader>
                                 <div className="flex items-center gap-3">
@@ -124,6 +129,7 @@ export function StudentPortfolios() {
                                 </Button>
                             </CardFooter>
                         </Card>
+                       )
                     ))}
                 </div>
             ) : (

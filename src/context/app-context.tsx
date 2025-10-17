@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
@@ -7,7 +8,7 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 import { addDays, format } from "date-fns";
 
-type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth'> & { dateOfBirth: Date };
+type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
 type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
 type NewStaffData = Omit<Staff, 'avatar'>;
 type UpdateStaffData = Partial<Omit<Staff, 'id' | 'avatar'>>;
@@ -461,6 +462,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
         avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
         status: 'Active',
+        section: ['A', 'B', 'C'][Math.floor(Math.random() * 3)],
         grades: {},
         createdAt: serverTimestamp(),
       };
@@ -495,6 +497,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         dateOfBirth: student.dateOfBirth.toISOString().split('T')[0],
         avatar: `https://picsum.photos/seed/student${Date.now()}${Math.random()}/100/100`,
         status: 'Active',
+        section: ['A', 'B', 'C'][Math.floor(Math.random() * 3)],
         grades: {},
         createdAt: serverTimestamp(),
       };
@@ -531,6 +534,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 ...studentData,
                 dateOfBirth: applicantData.dateOfBirth,
                 status: 'Active',
+                section: ['A', 'B', 'C'][Math.floor(Math.random() * 3)],
                 grades: {},
                 avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
                 createdAt: serverTimestamp(),
