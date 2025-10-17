@@ -29,6 +29,7 @@ export type Student = {
   
   // Academic
   grade: number;
+  section: string;
   status: 'Active' | 'Inactive' | 'Graduated';
   
   // Medical
@@ -433,14 +434,17 @@ export const initialExams: Exam[] = [
   ]},
 ];
 
+export type GradingScaleItem = {
+    grade: string;
+    marksRange: string;
+    gradePoints: number;
+};
+
+
 export type GradingScale = {
     id: string;
     name: string;
-    scale: {
-        grade: string;
-        marksRange: string;
-        gradePoints: number;
-    }[];
+    scale: GradingScaleItem[];
 };
 
 export type WeightageConfig = {
