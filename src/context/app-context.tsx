@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, Portfolio, initialPortfolios, StudentPortfolio, initialStudentPortfolios } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -30,8 +30,8 @@ type NewBookData = Omit<Book, 'id'>;
 type UpdateBookData = Partial<NewBookData>;
 type NewQuestionData = Omit<Question, 'id'>;
 type UpdateQuestionData = Partial<NewQuestionData>;
-type NewPortfolioData = Omit<Portfolio, 'id'>;
-type UpdatePortfolioData = Partial<Omit<Portfolio, 'id'>>;
+type NewPortfolioData = Omit<PortfolioTemplate, 'id'>;
+type UpdatePortfolioData = Partial<Omit<PortfolioTemplate, 'id'>>;
 
 
 interface AppContextType {
@@ -59,7 +59,7 @@ interface AppContextType {
   books: Book[];
   bookIssuances: BookIssuance[];
   questions: Question[];
-  portfolios: Portfolio[];
+  portfolioTemplates: PortfolioTemplate[];
   studentPortfolios: StudentPortfolio[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
@@ -112,6 +112,7 @@ interface AppContextType {
   updateQuestion: (id: string, question: UpdateQuestionData) => Promise<void>;
   deleteQuestion: (id: string) => Promise<void>;
   addPortfolio: (portfolio: NewPortfolioData) => Promise<void>;
+  assignPortfolioToStudents: (template: PortfolioTemplate, studentIds: string[]) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -168,7 +169,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [books, setBooks] = useState<Book[]>([]);
   const [bookIssuances, setBookIssuances] = useState<BookIssuance[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [portfolioTemplates, setPortfolioTemplates] = useState<PortfolioTemplate[]>([]);
   const [studentPortfolios, setStudentPortfolios] = useState<StudentPortfolio[]>([]);
   
   const [loading, setLoading] = useState({
@@ -414,8 +415,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, (error) => { console.error("Questions listener error:", error); setLoadingState('questions', false); });
 
     const unsubPortfolios = onSnapshot(collection(db, "portfolios"), (snapshot) => {
-        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Portfolio));
-        setPortfolios(list);
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PortfolioTemplate));
+        setPortfolioTemplates(list);
         setLoadingState('portfolios', false);
     }, (error) => { console.error("Portfolios listener error:", error); setLoadingState('portfolios', false); });
 
@@ -822,6 +823,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addPortfolio = async (portfolioData: NewPortfolioData) => {
     await addDoc(collection(db, 'portfolios'), portfolioData);
   };
+  
+  const assignPortfolioToStudents = async (template: PortfolioTemplate, studentIds: string[]) => {
+    const batch = writeBatch(db);
+    const studentPortfoliosCollection = collection(db, "studentPortfolios");
+    
+    studentIds.forEach(studentId => {
+        const student = students.find(s => s.id === studentId);
+        if (student) {
+            const newPortfolio: Omit<StudentPortfolio, 'id'> = {
+                studentId: student.id,
+                portfolioId: template.id,
+                title: template.title,
+                dueDate: template.dueDate,
+                lastUpdated: new Date().toISOString(),
+                progress: 0,
+                sections: template.sections.map(s => ({ ...s, submissions: [] })),
+            };
+            const docRef = doc(studentPortfoliosCollection);
+            batch.set(docRef, newPortfolio);
+        }
+    });
+    
+    await batch.commit();
+  };
 
 
   return (
@@ -850,7 +875,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         books,
         bookIssuances,
         questions,
-        portfolios,
+        portfolioTemplates,
         studentPortfolios,
         addStudent, 
         bulkAddStudents, 
@@ -900,6 +925,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateQuestion,
         deleteQuestion,
         addPortfolio,
+        assignPortfolioToStudents,
         loading 
     }}>
       {children}

@@ -560,7 +560,7 @@ export type PortfolioSection = {
     submissions: { name: string; url: string; submittedOn: string; }[];
 };
 
-export type Portfolio = {
+export type PortfolioTemplate = {
     id: string;
     title: string;
     description: string;
@@ -569,7 +569,7 @@ export type Portfolio = {
     sections: PortfolioSection[];
 };
 
-export const initialPortfolios: Portfolio[] = [
+export const initialPortfolios: PortfolioTemplate[] = [
     {
         id: 'portfolio-template-1',
         title: 'Grade 9 Science Portfolio',
