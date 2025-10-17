@@ -555,7 +555,7 @@ export const initialQuestions: Question[] = [
 
 export type PortfolioSubmission = {
     name: string;
-    url: string;
+    dataUrl: string; // Changed from url to dataUrl
     submittedOn: string;
     fileType: string;
 };
@@ -603,33 +603,4 @@ export type StudentPortfolio = {
     sections: PortfolioSection[];
 };
 
-export const initialStudentPortfolios: StudentPortfolio[] = [
-    {
-        id: 'sp1',
-        studentId: 'STU001',
-        portfolioId: 'portfolio-template-1',
-        title: 'Priya Sharma\'s Science Portfolio',
-        dueDate: '2024-12-15',
-        lastUpdated: '2024-11-20T10:00:00Z',
-        progress: 66,
-        sections: [
-            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report 1.pdf', url: '#', submittedOn: '2024-11-10', fileType: 'pdf' }] },
-            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [{ name: 'Volcano Model.jpg', url: '#', submittedOn: '2024-11-18', fileType: 'jpg' }] },
-            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
-        ]
-    },
-     {
-        id: 'sp2',
-        studentId: 'STU002',
-        portfolioId: 'portfolio-template-1',
-        title: 'Amit Singh\'s Science Portfolio',
-        dueDate: '2024-12-15',
-        lastUpdated: '2024-11-21T11:00:00Z',
-        progress: 33,
-        sections: [
-            { id: 'lab_reports', name: 'Lab Reports', type: 'standard', submissions: [{ name: 'Lab Report - Titration.pdf', url: '#', submittedOn: '2024-11-15', fileType: 'pdf' }] },
-            { id: 'project_work', name: 'Project Work', type: 'standard', submissions: [] },
-            { id: 'self_reflection', name: 'Self-Reflection', type: 'standard', submissions: [] },
-        ]
-    },
-];
+export const initialStudentPortfolios: StudentPortfolio[] = [];

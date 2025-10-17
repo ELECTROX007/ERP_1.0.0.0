@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,6 @@ import { Upload, Download } from "lucide-react";
 import Link from "next/link";
 import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
-import { simulateUpload } from "@/lib/file-helpers";
 import { FileIcon } from "@/components/file-icon";
 
 type ViewPortfolioDialogProps = {
@@ -39,25 +39,51 @@ const getInitials = (name: string = '') => {
 export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }: ViewPortfolioDialogProps) {
   const { addSubmissionToPortfolio } = useApp();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const currentSectionId = useRef<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleFileUpload = async (sectionId: string) => {
-    try {
-      const newSubmission = await simulateUpload();
-      await addSubmissionToPortfolio(portfolio.id, sectionId, newSubmission);
-      toast({
-        title: "File Uploaded",
-        description: `"${newSubmission.name}" has been added to the portfolio.`,
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was an error simulating the file upload.",
-      });
+  const triggerFileUpload = (sectionId: string) => {
+    currentSectionId.current = sectionId;
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && currentSectionId.current) {
+        const sectionId = currentSectionId.current;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const dataUrl = e.target?.result as string;
+                const newSubmission = {
+                    name: file.name,
+                    dataUrl: dataUrl,
+                    fileType: file.name.split('.').pop() || 'file',
+                    submittedOn: new Date().toISOString(),
+                };
+                await addSubmissionToPortfolio(portfolio.id, sectionId, newSubmission);
+                toast({
+                    title: "File Uploaded",
+                    description: `"${file.name}" has been added to the portfolio.`,
+                });
+            } catch (error) {
+                 toast({
+                    variant: "destructive",
+                    title: "Upload Failed",
+                    description: "There was an error saving the file. It may be too large.",
+                });
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+    // Reset file input for next upload
+    if(event.target) {
+        event.target.value = '';
     }
   };
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -77,6 +103,12 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
           </div>
         </DialogHeader>
         <div className="py-4 max-h-[60vh] overflow-y-auto">
+            <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={handleFileChange}
+            />
             <Accordion type="multiple" defaultValue={portfolio.sections.map(s => s.id)} className="w-full">
                 {portfolio.sections.map(section => (
                     <AccordionItem key={section.id} value={section.id}>
@@ -88,16 +120,16 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                                         <div key={index} className="flex items-center justify-between p-2 rounded-md border bg-muted/50">
                                             <div className="flex items-center gap-3">
                                                 <FileIcon fileType={submission.fileType} />
-                                                <span className="font-medium">{submission.name}</span>
+                                                <span className="font-medium truncate max-w-xs">{submission.name}</span>
                                             </div>
                                             <Button variant="ghost" size="icon" asChild>
-                                                <Link href={submission.url} target="_blank" download={submission.name}>
+                                                <a href={submission.dataUrl} download={submission.name}>
                                                     <Download className="h-4 w-4" />
-                                                </Link>
+                                                </a>
                                             </Button>
                                         </div>
                                    ))}
-                                    <Button variant="outline" className="w-full mt-2" onClick={() => handleFileUpload(section.id)}>
+                                    <Button variant="outline" className="w-full mt-2" onClick={() => triggerFileUpload(section.id)}>
                                         <Upload className="mr-2 h-4 w-4" />
                                         Upload Another File
                                     </Button>
@@ -105,7 +137,7 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                            ) : (
                                <div className="text-center p-4">
                                    <p className="text-sm text-muted-foreground mb-4">No submissions for this section yet.</p>
-                                   <Button variant="outline" onClick={() => handleFileUpload(section.id)}>
+                                   <Button variant="outline" onClick={() => triggerFileUpload(section.id)}>
                                        <Upload className="mr-2 h-4 w-4" />
                                        Upload File
                                    </Button>
