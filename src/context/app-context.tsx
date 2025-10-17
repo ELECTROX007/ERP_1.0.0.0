@@ -114,6 +114,7 @@ interface AppContextType {
   addPortfolio: (portfolio: NewPortfolioData) => Promise<void>;
   assignPortfolioToStudents: (template: PortfolioTemplate, studentIds: string[]) => Promise<void>;
   addSubmissionToPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
+  deleteSubmissionFromPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -870,6 +871,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         throw new Error("Portfolio not found!");
     }
   };
+  
+  const deleteSubmissionFromPortfolio = async (portfolioId: string, sectionId: string, submissionToDelete: PortfolioSubmission) => {
+    const portfolioRef = doc(db, "studentPortfolios", portfolioId);
+    const portfolioSnap = await getDoc(portfolioRef);
+
+    if (portfolioSnap.exists()) {
+        const portfolioData = portfolioSnap.data() as StudentPortfolio;
+        const newSections = portfolioData.sections.map(section => {
+            if (section.id === sectionId) {
+                return {
+                    ...section,
+                    submissions: (section.submissions || []).filter(
+                        sub => sub.dataUrl !== submissionToDelete.dataUrl
+                    )
+                };
+            }
+            return section;
+        });
+
+        await updateDoc(portfolioRef, { sections: newSections, lastUpdated: new Date().toISOString() });
+    } else {
+        throw new Error("Portfolio not found!");
+    }
+  };
 
 
   return (
@@ -950,6 +975,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addPortfolio,
         assignPortfolioToStudents,
         addSubmissionToPortfolio,
+        deleteSubmissionFromPortfolio,
         loading 
     }}>
       {children}
@@ -964,5 +990,3 @@ export const useApp = () => {
   }
   return context;
 };
-
-    

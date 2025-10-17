@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,14 +11,27 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { StudentPortfolio, Student, PortfolioSection } from "@/lib/placeholder-data";
+import { StudentPortfolio, Student, PortfolioSection, PortfolioSubmission } from "@/lib/placeholder-data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Upload, Download } from "lucide-react";
+import { Upload, Download, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
 import { FileIcon } from "@/components/file-icon";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { cn } from "@/lib/utils";
+
 
 type ViewPortfolioDialogProps = {
   isOpen: boolean;
@@ -37,7 +50,7 @@ const getInitials = (name: string = '') => {
 
 
 export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }: ViewPortfolioDialogProps) {
-  const { addSubmissionToPortfolio } = useApp();
+  const { addSubmissionToPortfolio, deleteSubmissionFromPortfolio } = useApp();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentSectionId = useRef<string | null>(null);
@@ -56,6 +69,14 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
         const reader = new FileReader();
         reader.onload = async (e) => {
             try {
+                if (file.size > 1024 * 1024) { // 1MB limit
+                     toast({
+                        variant: "destructive",
+                        title: "File too large",
+                        description: "Please upload files smaller than 1MB for this demo.",
+                    });
+                    return;
+                }
                 const dataUrl = e.target?.result as string;
                 const newSubmission = {
                     name: file.name,
@@ -83,6 +104,22 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
         event.target.value = '';
     }
   };
+
+  const handleDelete = async (sectionId: string, submission: PortfolioSubmission) => {
+    try {
+        await deleteSubmissionFromPortfolio(portfolio.id, sectionId, submission);
+        toast({
+            title: "File Deleted",
+            description: `"${submission.name}" has been removed from the portfolio.`,
+        });
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Deletion Failed",
+            description: "There was an error deleting the file.",
+        });
+    }
+  }
 
 
   return (
@@ -122,11 +159,34 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                                                 <FileIcon fileType={submission.fileType} />
                                                 <span className="font-medium truncate max-w-xs">{submission.name}</span>
                                             </div>
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <a href={submission.dataUrl} download={submission.name}>
-                                                    <Download className="h-4 w-4" />
-                                                </a>
-                                            </Button>
+                                            <div className="flex items-center gap-1">
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <a href={submission.dataUrl} download={submission.name}>
+                                                        <Download className="h-4 w-4" />
+                                                    </a>
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete the file "{submission.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDelete(section.id, submission)} className={cn("bg-destructive text-destructive-foreground hover:bg-destructive/90")}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         </div>
                                    ))}
                                     <Button variant="outline" className="w-full mt-2" onClick={() => triggerFileUpload(section.id)}>
@@ -155,3 +215,4 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
     </Dialog>
   );
 }
+
