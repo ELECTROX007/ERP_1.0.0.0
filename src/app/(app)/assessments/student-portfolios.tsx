@@ -51,7 +51,7 @@ export function StudentPortfolios() {
         }).filter(p => {
              const searchLower = searchQuery.toLowerCase();
              const nameMatch = p.studentName.toLowerCase().includes(searchLower);
-             const gradeMatch = gradeFilter === 'all' || p.studentGrade === parseInt(gradeFilter);
+             const gradeMatch = gradeFilter === 'all' || String(p.studentGrade) === gradeFilter;
              const sectionMatch = sectionFilter === 'all' || p.studentSection === sectionFilter;
              return nameMatch && gradeMatch && sectionMatch;
         });
