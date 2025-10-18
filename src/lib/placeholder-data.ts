@@ -555,7 +555,7 @@ export const initialQuestions: Question[] = [
 
 export type PortfolioSubmission = {
     name: string;
-    dataUrl: string; // Changed from url to dataUrl
+    url: string;
     submittedOn: string;
     fileType: string;
 };

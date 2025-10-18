@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,11 +11,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { StudentPortfolio, Student, PortfolioSection, PortfolioSubmission } from "@/lib/placeholder-data";
+import { StudentPortfolio, Student, PortfolioSubmission } from "@/lib/placeholder-data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Upload, Download, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Link as LinkIcon, Trash2 } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
 import { FileIcon } from "@/components/file-icon";
@@ -31,6 +30,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { cn } from "@/lib/utils";
+import { AddLinkDialog } from "./add-link-dialog";
 
 
 type ViewPortfolioDialogProps = {
@@ -52,56 +52,26 @@ const getInitials = (name: string = '') => {
 export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }: ViewPortfolioDialogProps) {
   const { addSubmissionToPortfolio, deleteSubmissionFromPortfolio } = useApp();
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const currentSectionId = useRef<string | null>(null);
+  const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false);
+  const [currentSectionId, setCurrentSectionId] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const triggerFileUpload = (sectionId: string) => {
-    currentSectionId.current = sectionId;
-    fileInputRef.current?.click();
+  const handleOpenLinkDialog = (sectionId: string) => {
+    setCurrentSectionId(sectionId);
+    setIsLinkDialogOpen(true);
   };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && currentSectionId.current) {
-        const sectionId = currentSectionId.current;
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-            try {
-                if (file.size > 1 * 1024 * 1024) { // 1MB limit for Firestore
-                     toast({
-                        variant: "destructive",
-                        title: "File too large",
-                        description: "Please upload files smaller than 1MB for direct database storage.",
-                    });
-                    return;
-                }
-                const dataUrl = e.target?.result as string;
-                const newSubmission = {
-                    name: file.name,
-                    dataUrl: dataUrl,
-                    fileType: file.name.split('.').pop() || 'file',
-                    submittedOn: new Date().toISOString(),
-                };
-                await addSubmissionToPortfolio(portfolio.id, sectionId, newSubmission);
-                toast({
-                    title: "File Uploaded",
-                    description: `"${file.name}" has been added to the portfolio.`,
-                });
-            } catch (error) {
-                 toast({
-                    variant: "destructive",
-                    title: "Upload Failed",
-                    description: "There was an error saving the file. It may be too large.",
-                });
-            }
+  
+  const handleAddLink = async (name: string, url: string) => {
+    if (currentSectionId) {
+        const newSubmission: PortfolioSubmission = {
+            name,
+            url,
+            submittedOn: new Date().toISOString(),
+            fileType: 'link' // We can use 'link' as a generic type
         };
-        reader.readAsDataURL(file);
-    }
-    // Reset file input for next upload
-    if(event.target) {
-        event.target.value = '';
+        await addSubmissionToPortfolio(portfolio.id, currentSectionId, newSubmission);
+        toast({ title: "Link Added", description: `"${name}" has been added to the portfolio.`});
     }
   };
 
@@ -109,20 +79,21 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
     try {
         await deleteSubmissionFromPortfolio(portfolio.id, sectionId, submission);
         toast({
-            title: "File Deleted",
+            title: "Submission Deleted",
             description: `"${submission.name}" has been removed from the portfolio.`,
         });
     } catch (error) {
         toast({
             variant: "destructive",
             title: "Deletion Failed",
-            description: "There was an error deleting the file.",
+            description: "There was an error deleting the submission.",
         });
     }
   }
 
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
@@ -140,13 +111,6 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
           </div>
         </DialogHeader>
         <div className="py-4 max-h-[60vh] overflow-y-auto">
-            <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                onChange={handleFileChange}
-                accept="image/*,video/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-            />
             <Accordion type="multiple" defaultValue={portfolio.sections.map(s => s.id)} className="w-full">
                 {portfolio.sections.map(section => (
                     <AccordionItem key={section.id} value={section.id}>
@@ -156,16 +120,11 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                                <div className="space-y-2">
                                    {section.submissions.map((submission, index) => (
                                         <div key={index} className="flex items-center justify-between p-2 rounded-md border bg-muted/50">
-                                            <div className="flex items-center gap-3">
+                                            <a href={submission.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:underline">
                                                 <FileIcon fileType={submission.fileType} />
                                                 <span className="font-medium truncate max-w-xs">{submission.name}</span>
-                                            </div>
+                                            </a>
                                             <div className="flex items-center gap-1">
-                                                <Button variant="ghost" size="icon" asChild>
-                                                    <a href={submission.dataUrl} download={submission.name}>
-                                                        <Download className="h-4 w-4" />
-                                                    </a>
-                                                </Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
                                                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
@@ -176,7 +135,7 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                                                         <AlertDialogHeader>
                                                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                                             <AlertDialogDescription>
-                                                                This action cannot be undone. This will permanently delete the file "{submission.name}".
+                                                                This action cannot be undone. This will permanently delete the submission "{submission.name}".
                                                             </AlertDialogDescription>
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
@@ -190,17 +149,17 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                                             </div>
                                         </div>
                                    ))}
-                                    <Button variant="outline" className="w-full mt-2" onClick={() => triggerFileUpload(section.id)}>
-                                        <Upload className="mr-2 h-4 w-4" />
-                                        Upload Another File
+                                    <Button variant="outline" className="w-full mt-2" onClick={() => handleOpenLinkDialog(section.id)}>
+                                        <LinkIcon className="mr-2 h-4 w-4" />
+                                        Add Another Link
                                     </Button>
                                </div>
                            ) : (
                                <div className="text-center p-4">
                                    <p className="text-sm text-muted-foreground mb-4">No submissions for this section yet.</p>
-                                   <Button variant="outline" onClick={() => triggerFileUpload(section.id)}>
-                                       <Upload className="mr-2 h-4 w-4" />
-                                       Upload File
+                                   <Button variant="outline" onClick={() => handleOpenLinkDialog(section.id)}>
+                                       <LinkIcon className="mr-2 h-4 w-4" />
+                                       Add Link
                                    </Button>
                                </div>
                            )}
@@ -214,5 +173,12 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <AddLinkDialog 
+        isOpen={isLinkDialogOpen}
+        onOpenChange={setIsLinkDialogOpen}
+        onSave={handleAddLink}
+    />
+    </>
   );
 }
+

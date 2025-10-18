@@ -5,7 +5,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
@@ -860,7 +860,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (section.id === sectionId) {
                 return {
                     ...section,
-                    submissions: [...(section.submissions || []), submission]
+                    submissions: arrayUnion(submission)
                 };
             }
             return section;
@@ -878,19 +878,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (portfolioSnap.exists()) {
         const portfolioData = portfolioSnap.data() as StudentPortfolio;
-        const newSections = portfolioData.sections.map(section => {
-            if (section.id === sectionId) {
-                return {
-                    ...section,
-                    submissions: (section.submissions || []).filter(
-                        sub => sub.dataUrl !== submissionToDelete.dataUrl
-                    )
-                };
-            }
-            return section;
-        });
+        
+        const sectionToUpdate = portfolioData.sections.find(s => s.id === sectionId);
+        if (!sectionToUpdate) throw new Error("Section not found");
 
-        await updateDoc(portfolioRef, { sections: newSections, lastUpdated: new Date().toISOString() });
+        const submissionToRemove = sectionToUpdate.submissions.find(s => s.url === submissionToDelete.url && s.name === submissionToDelete.name);
+        if (!submissionToRemove) throw new Error("Submission not found");
+
+        await updateDoc(portfolioRef, {
+            [`sections`]: portfolioData.sections.map(section => 
+                section.id === sectionId 
+                ? { ...section, submissions: arrayRemove(submissionToRemove) }
+                : section
+            ),
+            lastUpdated: new Date().toISOString()
+        });
     } else {
         throw new Error("Portfolio not found!");
     }
