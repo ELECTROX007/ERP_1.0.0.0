@@ -1,9 +1,8 @@
 
-
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -32,6 +31,7 @@ type NewQuestionData = Omit<Question, 'id'>;
 type UpdateQuestionData = Partial<NewQuestionData>;
 type NewPortfolioData = Omit<PortfolioTemplate, 'id'>;
 type UpdatePortfolioData = Partial<Omit<PortfolioTemplate, 'id'>>;
+type UpdateFormativeAssessmentData = Partial<Omit<FormativeAssessment, 'id'>>;
 
 
 interface AppContextType {
@@ -61,6 +61,7 @@ interface AppContextType {
   questions: Question[];
   portfolioTemplates: PortfolioTemplate[];
   studentPortfolios: StudentPortfolio[];
+  formativeAssessments: FormativeAssessment[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -115,6 +116,7 @@ interface AppContextType {
   assignPortfolioToStudents: (template: PortfolioTemplate, studentIds: string[]) => Promise<void>;
   addSubmissionToPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
   deleteSubmissionFromPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
+  updateFormativeAssessment: (id: string, data: UpdateFormativeAssessmentData) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -141,6 +143,7 @@ interface AppContextType {
     questions: boolean;
     portfolios: boolean;
     studentPortfolios: boolean;
+    formativeAssessments: boolean;
   };
 }
 
@@ -173,6 +176,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [portfolioTemplates, setPortfolioTemplates] = useState<PortfolioTemplate[]>([]);
   const [studentPortfolios, setStudentPortfolios] = useState<StudentPortfolio[]>([]);
+  const [formativeAssessments, setFormativeAssessments] = useState<FormativeAssessment[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -199,6 +203,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     questions: true,
     portfolios: true,
     studentPortfolios: true,
+    formativeAssessments: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -260,6 +265,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('questions', initialQuestions);
     seedData('portfolios', initialPortfolios);
     seedData('studentPortfolios', initialStudentPortfolios);
+    seedData('formativeAssessments', initialFormativeAssessments);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -427,6 +433,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setStudentPortfolios(list);
         setLoadingState('studentPortfolios', false);
     }, (error) => { console.error("Student Portfolios listener error:", error); setLoadingState('studentPortfolios', false); });
+    
+    const unsubFormativeAssessments = onSnapshot(collection(db, "formativeAssessments"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FormativeAssessment));
+        setFormativeAssessments(list);
+        setLoadingState('formativeAssessments', false);
+    }, (error) => { console.error("Formative Assessments listener error:", error); setLoadingState('formativeAssessments', false); });
 
 
     return () => {
@@ -456,6 +468,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubQuestions();
         unsubPortfolios();
         unsubStudentPortfolios();
+        unsubFormativeAssessments();
     };
   }, []);
 
@@ -856,17 +869,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (portfolioSnap.exists()) {
         const portfolioData = portfolioSnap.data() as StudentPortfolio;
-        const newSections = portfolioData.sections.map(section => {
-            if (section.id === sectionId) {
-                return {
-                    ...section,
-                    submissions: arrayUnion(submission)
-                };
-            }
-            return section;
+        const section = portfolioData.sections.find(s => s.id === sectionId);
+
+        if (section) {
+            section.submissions.push(submission);
+        }
+        
+        await updateDoc(portfolioRef, { 
+            sections: portfolioData.sections,
+            lastUpdated: new Date().toISOString(),
         });
 
-        await updateDoc(portfolioRef, { sections: newSections, lastUpdated: new Date().toISOString() });
     } else {
         throw new Error("Portfolio not found!");
     }
@@ -896,6 +909,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } else {
         throw new Error("Portfolio not found!");
     }
+  };
+  
+  const updateFormativeAssessment = async (id: string, data: UpdateFormativeAssessmentData) => {
+    const assessmentRef = doc(db, "formativeAssessments", id);
+    await updateDoc(assessmentRef, data);
   };
 
 
@@ -927,6 +945,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         questions,
         portfolioTemplates,
         studentPortfolios,
+        formativeAssessments,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -978,6 +997,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         assignPortfolioToStudents,
         addSubmissionToPortfolio,
         deleteSubmissionFromPortfolio,
+        updateFormativeAssessment,
         loading 
     }}>
       {children}
@@ -992,3 +1012,5 @@ export const useApp = () => {
   }
   return context;
 };
+
+    

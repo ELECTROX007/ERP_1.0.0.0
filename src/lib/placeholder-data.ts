@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -604,3 +603,24 @@ export type StudentPortfolio = {
 };
 
 export const initialStudentPortfolios: StudentPortfolio[] = [];
+
+export type FormativeAssessment = {
+    id: string;
+    studentId: string;
+    studentName: string;
+    grade: number;
+    section: string;
+    subject: string;
+    quiz: string;
+    project: string;
+    observation: string;
+};
+
+export const initialFormativeAssessments: FormativeAssessment[] = [
+    { id: 'fa1', studentId: 'stu-10-a-01', studentName: 'Priya Sharma', grade: 10, section: 'A', subject: 'Science', quiz: '8/10', project: 'A', observation: 'Good' },
+    { id: 'fa2', studentId: 'stu-10-a-02', studentName: 'Amit Singh', grade: 10, section: 'A', subject: 'Science', quiz: '5/10', project: 'B', observation: 'Needs Focus' },
+    { id: 'fa3', studentId: 'stu-10-b-01', studentName: 'Rohan Verma', grade: 10, section: 'B', subject: 'Science', quiz: '9/10', project: 'A+', observation: 'Excellent participation' },
+    { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
+];
+
+    
