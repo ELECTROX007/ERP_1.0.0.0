@@ -69,11 +69,11 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
         const reader = new FileReader();
         reader.onload = async (e) => {
             try {
-                if (file.size > 1024 * 1024) { // 1MB limit
+                if (file.size > 25 * 1024 * 1024) { // 25MB limit
                      toast({
                         variant: "destructive",
                         title: "File too large",
-                        description: "Please upload files smaller than 1MB for this demo.",
+                        description: "Please upload files smaller than 25MB for this demo.",
                     });
                     return;
                 }
@@ -145,6 +145,7 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
                 ref={fileInputRef}
                 className="hidden"
                 onChange={handleFileChange}
+                accept="image/*,video/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
             />
             <Accordion type="multiple" defaultValue={portfolio.sections.map(s => s.id)} className="w-full">
                 {portfolio.sections.map(section => (
@@ -215,4 +216,3 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
     </Dialog>
   );
 }
-
