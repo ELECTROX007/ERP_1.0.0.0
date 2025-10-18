@@ -31,6 +31,7 @@ type NewQuestionData = Omit<Question, 'id'>;
 type UpdateQuestionData = Partial<NewQuestionData>;
 type NewPortfolioData = Omit<PortfolioTemplate, 'id'>;
 type UpdatePortfolioData = Partial<Omit<PortfolioTemplate, 'id'>>;
+type NewFormativeAssessmentData = Omit<FormativeAssessment, 'id'>;
 type UpdateFormativeAssessmentData = Partial<Omit<FormativeAssessment, 'id'>>;
 
 
@@ -117,6 +118,7 @@ interface AppContextType {
   addSubmissionToPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
   deleteSubmissionFromPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
   updateFormativeAssessment: (id: string, data: UpdateFormativeAssessmentData) => Promise<void>;
+  addFormativeAssessment: (data: NewFormativeAssessmentData) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -869,17 +871,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (portfolioSnap.exists()) {
         const portfolioData = portfolioSnap.data() as StudentPortfolio;
-        const section = portfolioData.sections.find(s => s.id === sectionId);
+        const sectionIndex = portfolioData.sections.findIndex(s => s.id === sectionId);
 
-        if (section) {
-            section.submissions.push(submission);
+        if (sectionIndex !== -1) {
+            const newSections = [...portfolioData.sections];
+            newSections[sectionIndex] = {
+                ...newSections[sectionIndex],
+                submissions: [...newSections[sectionIndex].submissions, submission]
+            };
+
+            await updateDoc(portfolioRef, { 
+                sections: newSections,
+                lastUpdated: new Date().toISOString(),
+            });
         }
-        
-        await updateDoc(portfolioRef, { 
-            sections: portfolioData.sections,
-            lastUpdated: new Date().toISOString(),
-        });
-
     } else {
         throw new Error("Portfolio not found!");
     }
@@ -891,20 +896,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     if (portfolioSnap.exists()) {
         const portfolioData = portfolioSnap.data() as StudentPortfolio;
-        
         const sectionToUpdate = portfolioData.sections.find(s => s.id === sectionId);
         if (!sectionToUpdate) throw new Error("Section not found");
 
-        const submissionToRemove = sectionToUpdate.submissions.find(s => s.url === submissionToDelete.url && s.name === submissionToDelete.name);
-        if (!submissionToRemove) throw new Error("Submission not found");
-
         await updateDoc(portfolioRef, {
-            [`sections`]: portfolioData.sections.map(section => 
-                section.id === sectionId 
-                ? { ...section, submissions: arrayRemove(submissionToRemove) }
-                : section
-            ),
-            lastUpdated: new Date().toISOString()
+          sections: portfolioData.sections.map(section => {
+            if (section.id === sectionId) {
+              return {
+                ...section,
+                submissions: section.submissions.filter(s => s.dataUrl !== submissionToDelete.dataUrl || s.name !== submissionToDelete.name)
+              };
+            }
+            return section;
+          }),
+          lastUpdated: new Date().toISOString()
         });
     } else {
         throw new Error("Portfolio not found!");
@@ -914,6 +919,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const updateFormativeAssessment = async (id: string, data: UpdateFormativeAssessmentData) => {
     const assessmentRef = doc(db, "formativeAssessments", id);
     await updateDoc(assessmentRef, data);
+  };
+  
+  const addFormativeAssessment = async (data: NewFormativeAssessmentData) => {
+    await addDoc(collection(db, 'formativeAssessments'), data);
   };
 
 
@@ -998,6 +1007,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addSubmissionToPortfolio,
         deleteSubmissionFromPortfolio,
         updateFormativeAssessment,
+        addFormativeAssessment,
         loading 
     }}>
       {children}

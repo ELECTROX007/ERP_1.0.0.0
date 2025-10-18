@@ -8,7 +8,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -30,26 +29,40 @@ import { EditableTableCell } from "./editable-table-cell";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export function ContinuousEvaluation() {
-    const { formativeAssessments, subjects, loading, updateFormativeAssessment } = useApp();
+    const { students, formativeAssessments, subjects, loading, updateFormativeAssessment, addFormativeAssessment } = useApp();
     const [selectedClass, setSelectedClass] = useState("10");
-    const [selectedSubject, setSelectedSubject] = useState("All");
-    const [editedAssessments, setEditedAssessments] = useState<{[id: string]: Partial<FormativeAssessment>}>({});
+    const [selectedSubject, setSelectedSubject] = useState("Science");
+    const [editedAssessments, setEditedAssessments] = useState<{ [studentId: string]: Partial<FormativeAssessment> }>({});
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
 
-    const filteredAssessments = useMemo(() => {
-        return formativeAssessments
-            .filter(a => String(a.grade) === selectedClass)
-            .filter(a => selectedSubject === "All" || a.subject === selectedSubject);
-    }, [formativeAssessments, selectedClass, selectedSubject]);
+    const filteredStudents = useMemo(() => {
+        return students.filter(s => String(s.grade) === selectedClass && s.status === 'Active');
+    }, [students, selectedClass]);
+    
+    const assessmentData = useMemo(() => {
+        return filteredStudents.map(student => {
+            const assessment = formativeAssessments.find(a => a.studentId === student.id && a.subject === selectedSubject);
+            return {
+                studentId: student.id,
+                studentName: `${student.firstName} ${student.lastName}`,
+                assessmentId: assessment?.id,
+                quiz: assessment?.quiz || '-',
+                project: assessment?.project || '-',
+                observation: assessment?.observation || '-',
+            };
+        });
+    }, [filteredStudents, formativeAssessments, selectedSubject]);
 
-    const handleUpdate = (id: string, field: keyof FormativeAssessment, value: string | number) => {
+
+    const handleUpdate = (studentId: string, field: keyof FormativeAssessment, value: string | number) => {
         setEditedAssessments(prev => ({
             ...prev,
-            [id]: {
-                ...prev[id],
+            [studentId]: {
+                ...prev[studentId],
                 [field]: value
             }
         }));
@@ -58,9 +71,30 @@ export function ContinuousEvaluation() {
     const handleSaveChanges = async () => {
         setIsSaving(true);
         try {
-            const updates = Object.entries(editedAssessments).map(([id, data]) => 
-                updateFormativeAssessment(id, data)
-            );
+            const updates: Promise<void>[] = [];
+            for (const studentId in editedAssessments) {
+                const dataToSave = editedAssessments[studentId];
+                const existingRecord = assessmentData.find(d => d.studentId === studentId);
+                
+                if (existingRecord?.assessmentId) {
+                    updates.push(updateFormativeAssessment(existingRecord.assessmentId, dataToSave));
+                } else {
+                    const student = filteredStudents.find(s => s.id === studentId);
+                    if (student) {
+                        const newRecord = {
+                            studentId: student.id,
+                            studentName: `${student.firstName} ${student.lastName}`,
+                            grade: student.grade,
+                            section: student.section,
+                            subject: selectedSubject,
+                            quiz: dataToSave.quiz || '-',
+                            project: dataToSave.project || '-',
+                            observation: dataToSave.observation || '-',
+                        };
+                         updates.push(addFormativeAssessment(newRecord));
+                    }
+                }
+            }
             await Promise.all(updates);
             setEditedAssessments({});
             toast({ title: "Success", description: "Formative assessment records updated." });
@@ -92,89 +126,95 @@ export function ContinuousEvaluation() {
             <CreatePortfolioDialog />
         </div>
         
-        <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <h3 className="text-lg font-semibold">Formative Assessment Records</h3>
-                 <div className="flex flex-wrap items-center gap-2">
-                     <Select value={selectedClass} onValueChange={setSelectedClass}>
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Filter by Class" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Classes</SelectItem>
-                            {Array.from({length: 12}, (_, i) => i + 1).map(g => (
-                                <SelectItem key={g} value={String(g)}>Grade {g}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                     <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Filter by Subject" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="All">All Subjects</SelectItem>
-                            {subjects.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-            {loading.formativeAssessments ? <Skeleton className="h-48 w-full" /> : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Quiz</TableHead>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Observation</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredAssessments.map((assessment) => {
-                    const editedData = editedAssessments[assessment.id] || {};
-                    return (
-                        <TableRow key={assessment.id}>
-                            <TableCell className="font-medium flex items-center gap-3">
-                                <Avatar className="h-8 w-8">
-                                    <AvatarImage src={`https://picsum.photos/seed/${assessment.studentId}/100/100`} />
-                                    <AvatarFallback>{assessment.studentName.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                {assessment.studentName}
-                            </TableCell>
-                            <TableCell>
-                                <EditableTableCell 
-                                    value={editedData.quiz ?? assessment.quiz}
-                                    onSave={(value) => handleUpdate(assessment.id, 'quiz', value)}
-                                />
-                            </TableCell>
-                            <TableCell>
-                                <EditableTableCell 
-                                    value={editedData.project ?? assessment.project}
-                                    onSave={(value) => handleUpdate(assessment.id, 'project', value)}
-                                />
-                            </TableCell>
-                            <TableCell>
-                                <EditableTableCell 
-                                    value={editedData.observation ?? assessment.observation}
-                                    onSave={(value) => handleUpdate(assessment.id, 'observation', value)}
-                                    inputType="textarea"
-                                />
-                            </TableCell>
-                        </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            )}
-            {isDirty && (
-                <div className="flex justify-end gap-2 mt-4">
-                    <Button variant="ghost" onClick={handleDiscardChanges}>Discard</Button>
-                    <Button onClick={handleSaveChanges} disabled={isSaving}>
-                        {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                        Save Changes
-                    </Button>
-                </div>
-            )}
-        </div>
+        <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+            <AccordionItem value="item-1">
+                <AccordionTrigger>
+                     <h3 className="text-lg font-semibold">Formative Assessment Records</h3>
+                </AccordionTrigger>
+                <AccordionContent className="pt-4">
+                    <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                             <div className="flex flex-wrap items-center gap-2">
+                                 <Select value={selectedClass} onValueChange={setSelectedClass}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Filter by Class" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {Array.from({length: 12}, (_, i) => i + 1).map(g => (
+                                            <SelectItem key={g} value={String(g)}>Grade {g}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                 <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Filter by Subject" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {subjects.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        {loading.formativeAssessments || loading.students ? <Skeleton className="h-48 w-full" /> : (
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Student</TableHead>
+                                <TableHead>Quiz</TableHead>
+                                <TableHead>Project</TableHead>
+                                <TableHead>Observation</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {assessmentData.map((record) => {
+                                const editedData = editedAssessments[record.studentId] || {};
+                                return (
+                                    <TableRow key={record.studentId}>
+                                        <TableCell className="font-medium flex items-center gap-3">
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage src={`https://picsum.photos/seed/${record.studentId}/100/100`} />
+                                                <AvatarFallback>{record.studentName.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            {record.studentName}
+                                        </TableCell>
+                                        <TableCell>
+                                            <EditableTableCell 
+                                                value={editedData.quiz ?? record.quiz}
+                                                onSave={(value) => handleUpdate(record.studentId, 'quiz', value)}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <EditableTableCell 
+                                                value={editedData.project ?? record.project}
+                                                onSave={(value) => handleUpdate(record.studentId, 'project', value)}
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <EditableTableCell 
+                                                value={editedData.observation ?? record.observation}
+                                                onSave={(value) => handleUpdate(record.studentId, 'observation', value)}
+                                                inputType="textarea"
+                                            />
+                                        </TableCell>
+                                    </TableRow>
+                                )
+                              })}
+                            </TableBody>
+                          </Table>
+                        )}
+                        {isDirty && (
+                            <div className="flex justify-end gap-2 mt-4">
+                                <Button variant="ghost" onClick={handleDiscardChanges}>Discard</Button>
+                                <Button onClick={handleSaveChanges} disabled={isSaving}>
+                                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                    Save Changes
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
 
         <StudentPortfolios />
 
