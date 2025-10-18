@@ -69,11 +69,11 @@ export function ViewPortfolioDialog({ isOpen, onOpenChange, portfolio, student }
         const reader = new FileReader();
         reader.onload = async (e) => {
             try {
-                if (file.size > 25 * 1024 * 1024) { // 25MB limit
+                if (file.size > 1 * 1024 * 1024) { // 1MB limit for Firestore
                      toast({
                         variant: "destructive",
                         title: "File too large",
-                        description: "Please upload files smaller than 25MB for this demo.",
+                        description: "Please upload files smaller than 1MB for direct database storage.",
                     });
                     return;
                 }
