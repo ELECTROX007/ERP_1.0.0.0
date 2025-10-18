@@ -11,7 +11,7 @@ import {
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase, FolderKanban, BookCopy, FileClock, ClipboardCheck, Library, LineChart, LifeBuoy, CircleDollarSign, Receipt, TrendingDown, Percent, Settings, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase, FolderKanban, BookCopy, FileClock, ClipboardCheck, Library, LineChart, LifeBuoy, CircleDollarSign, Receipt, TrendingDown, Percent, Settings, ShieldCheck, MessageSquare, Bell } from 'lucide-react';
 
 type Role = 'admin' | 'teacher' | 'student';
 
@@ -42,6 +42,11 @@ const navItems = {
         { href: '#', label: 'Financial Reports', icon: CircleDollarSign },
         { href: '#', label: 'Finance Settings', icon: Settings },
         { href: '#', label: 'Audit & Archive', icon: ShieldCheck },
+      ],
+      communication: [
+        { href: '/communication?tab=notifications', label: 'Notifications', icon: Bell },
+        { href: '/communication?tab=events', label: 'Events', icon: Calendar },
+        { href: '/communication?tab=messaging', label: 'Messaging', icon: MessageSquare },
       ]
   },
   teacher: [{ href: '/grades', label: 'Grades', icon: BookOpenCheck }],
@@ -87,6 +92,16 @@ const AdminNav = () => {
                 {navItems.admin.finance.map((item) => (
                     <SidebarMenuItem key={item.label}>
                         <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }} disabled>
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarGroup>
+             <SidebarGroup>
+                <SidebarGroupLabel>Communication</SidebarGroupLabel>
+                {navItems.admin.communication.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith('/communication') && item.href.includes(usePathname())} tooltip={{ children: item.label }}>
                             <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
