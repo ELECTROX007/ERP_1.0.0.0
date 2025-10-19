@@ -62,7 +62,7 @@ export function ContinuousEvaluation() {
     }, [filteredStudents, formativeAssessments, selectedSubject]);
 
 
-    const handleUpdate = async (studentId: string, field: keyof FormativeAssessment, value: string | number) => {
+    const handleUpdate = async (studentId: string, field: keyof Omit<FormativeAssessment, 'id' | 'studentId' | 'studentName' | 'grade' | 'section' | 'subject'>, value: string) => {
         setSavingStates(prev => ({ ...prev, [`${studentId}-${String(field)}`]: true }));
         try {
             const existingRecord = assessmentData.find(d => d.studentId === studentId);
