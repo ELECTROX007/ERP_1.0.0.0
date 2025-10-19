@@ -29,14 +29,15 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AssessmentToggleGroup } from "./assessment-toggle-group";
+import { cn } from "@/lib/utils";
+
 
 export function ContinuousEvaluation() {
     const { students, formativeAssessments, subjects, loading, updateFormativeAssessment, addFormativeAssessment } = useApp();
     const [selectedClass, setSelectedClass] = useState("10");
     const [selectedSubject, setSelectedSubject] = useState("Science");
-    const [editedAssessments, setEditedAssessments] = useState<{ [studentId: string]: Partial<FormativeAssessment> }>({});
-    const [isSaving, setIsSaving] = useState(false);
+    const [savingStates, setSavingStates] = useState<{ [key: string]: boolean }>({});
+
     const { toast } = useToast();
 
     const quizProjectOptions = ['A', 'B', 'C', 'D', 'F'];
@@ -61,59 +62,37 @@ export function ContinuousEvaluation() {
     }, [filteredStudents, formativeAssessments, selectedSubject]);
 
 
-    const handleUpdate = (studentId: string, field: keyof FormativeAssessment, value: string | number) => {
-        setEditedAssessments(prev => ({
-            ...prev,
-            [studentId]: {
-                ...prev[studentId],
-                [field]: value
-            }
-        }));
-    };
-
-    const handleSaveChanges = async () => {
-        setIsSaving(true);
+    const handleUpdate = async (studentId: string, field: keyof FormativeAssessment, value: string | number) => {
+        setSavingStates(prev => ({ ...prev, [`${studentId}-${String(field)}`]: true }));
         try {
-            const updates: Promise<void>[] = [];
-            for (const studentId in editedAssessments) {
-                const dataToSave = editedAssessments[studentId];
-                const existingRecord = assessmentData.find(d => d.studentId === studentId);
-                
-                if (existingRecord?.assessmentId) {
-                    updates.push(updateFormativeAssessment(existingRecord.assessmentId, dataToSave));
-                } else {
-                    const student = filteredStudents.find(s => s.id === studentId);
-                    if (student) {
-                        const newRecord = {
-                            studentId: student.id,
-                            studentName: `${student.firstName} ${student.lastName}`,
-                            grade: student.grade,
-                            section: student.section,
-                            subject: selectedSubject,
-                            quiz: dataToSave.quiz || '-',
-                            project: dataToSave.project || '-',
-                            observation: dataToSave.observation || '-',
-                        };
-                         updates.push(addFormativeAssessment(newRecord));
-                    }
+            const existingRecord = assessmentData.find(d => d.studentId === studentId);
+            
+            if (existingRecord?.assessmentId) {
+                await updateFormativeAssessment(existingRecord.assessmentId, { [field]: value });
+            } else {
+                const student = filteredStudents.find(s => s.id === studentId);
+                if (student) {
+                    const newRecord: Omit<FormativeAssessment, 'id'> = {
+                        studentId: student.id,
+                        studentName: `${student.firstName} ${student.lastName}`,
+                        grade: student.grade,
+                        section: student.section,
+                        subject: selectedSubject,
+                        quiz: '-',
+                        project: '-',
+                        observation: '-',
+                        ...{ [field]: value }
+                    };
+                    await addFormativeAssessment(newRecord);
                 }
             }
-            await Promise.all(updates);
-            setEditedAssessments({});
-            toast({ title: "Success", description: "Formative assessment records updated." });
         } catch (error) {
             console.error(error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to save changes." });
+            toast({ variant: "destructive", title: "Error", description: "Failed to save change." });
         } finally {
-            setIsSaving(false);
+            setSavingStates(prev => ({ ...prev, [`${studentId}-${String(field)}`]: false }));
         }
     };
-    
-    const handleDiscardChanges = () => {
-        setEditedAssessments({});
-    };
-    
-    const isDirty = Object.keys(editedAssessments).length > 0;
 
   return (
     <Card>
@@ -170,7 +149,19 @@ export function ContinuousEvaluation() {
                             </TableHeader>
                             <TableBody>
                               {assessmentData.map((record) => {
-                                const editedData = editedAssessments[record.studentId] || {};
+                                const isSavingQuiz = savingStates[`${record.studentId}-quiz`];
+                                const isSavingProject = savingStates[`${record.studentId}-project`];
+                                const isSavingObservation = savingStates[`${record.studentId}-observation`];
+
+                                const getCellBg = (value: string) => {
+                                    if (value === 'A' || value === 'Excellent') return 'bg-green-100 dark:bg-green-900/50';
+                                    if (value === 'B' || value === 'Good') return 'bg-blue-100 dark:bg-blue-900/50';
+                                    if (value === 'C' || value === 'Fair') return 'bg-yellow-100 dark:bg-yellow-900/50';
+                                    if (value === 'D' || value === 'Poor') return 'bg-orange-100 dark:bg-orange-900/50';
+                                    if (value === 'F') return 'bg-red-100 dark:bg-red-900/50';
+                                    return '';
+                                }
+
                                 return (
                                     <TableRow key={record.studentId}>
                                         <TableCell className="font-medium flex items-center gap-3">
@@ -180,41 +171,44 @@ export function ContinuousEvaluation() {
                                             </Avatar>
                                             {record.studentName}
                                         </TableCell>
-                                        <TableCell>
-                                            <AssessmentToggleGroup
-                                                value={editedData.quiz ?? record.quiz}
-                                                onValueChange={(value) => handleUpdate(record.studentId, 'quiz', value)}
-                                                options={quizProjectOptions}
-                                            />
+                                        <TableCell className={cn("w-36", getCellBg(record.quiz))}>
+                                            {isSavingQuiz ? <Loader2 className="h-4 w-4 animate-spin"/> : (
+                                                <Select value={record.quiz} onValueChange={(value) => handleUpdate(record.studentId, 'quiz', value)}>
+                                                    <SelectTrigger className="border-0 focus:ring-0 focus:ring-offset-0 bg-transparent"><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="-">-</SelectItem>
+                                                        {quizProjectOptions.map(o => <SelectItem key={`q-${o}`} value={o}>{o}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            )}
                                         </TableCell>
-                                        <TableCell>
-                                             <AssessmentToggleGroup
-                                                value={editedData.project ?? record.project}
-                                                onValueChange={(value) => handleUpdate(record.studentId, 'project', value)}
-                                                options={quizProjectOptions}
-                                            />
+                                        <TableCell className={cn("w-36", getCellBg(record.project))}>
+                                            {isSavingProject ? <Loader2 className="h-4 w-4 animate-spin"/> : (
+                                                <Select value={record.project} onValueChange={(value) => handleUpdate(record.studentId, 'project', value)}>
+                                                    <SelectTrigger className="border-0 focus:ring-0 focus:ring-offset-0 bg-transparent"><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="-">-</SelectItem>
+                                                        {quizProjectOptions.map(o => <SelectItem key={`p-${o}`} value={o}>{o}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            )}
                                         </TableCell>
-                                        <TableCell>
-                                            <AssessmentToggleGroup
-                                                value={editedData.observation ?? record.observation}
-                                                onValueChange={(value) => handleUpdate(record.studentId, 'observation', value)}
-                                                options={observationOptions}
-                                            />
+                                        <TableCell className={cn("w-40", getCellBg(record.observation))}>
+                                            {isSavingObservation ? <Loader2 className="h-4 w-4 animate-spin"/> : (
+                                                <Select value={record.observation} onValueChange={(value) => handleUpdate(record.studentId, 'observation', value)}>
+                                                    <SelectTrigger className="border-0 focus:ring-0 focus:ring-offset-0 bg-transparent"><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="-">-</SelectItem>
+                                                        {observationOptions.map(o => <SelectItem key={`o-${o}`} value={o}>{o}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 )
                               })}
                             </TableBody>
                           </Table>
-                        )}
-                        {isDirty && (
-                            <div className="flex justify-end gap-2 mt-4">
-                                <Button variant="ghost" onClick={handleDiscardChanges}>Discard</Button>
-                                <Button onClick={handleSaveChanges} disabled={isSaving}>
-                                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                                    Save Changes
-                                </Button>
-                            </div>
                         )}
                     </div>
                 </AccordionContent>
