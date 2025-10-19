@@ -17,6 +17,7 @@ import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
 import { Logo } from "@/components/logo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 function LoadingScreen() {
     return (
@@ -64,6 +65,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!user) {
     return <LoadingScreen />;
   }
+  
+  const isTeacher = user.role === 'teacher';
+  const nonAcademicPaths = [
+    "/students",
+    "/staff",
+    "/finance", // Example, assuming finance routes start with this
+    "/communication",
+  ];
+  
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+  const isRestricted = isTeacher && nonAcademicPaths.some(path => currentPath.startsWith(path));
 
   return (
     <SidebarProvider>
@@ -81,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Sidebar>
             <SidebarInset>
                 <MobileHeader />
-                <main className="flex-1 p-4 sm:p-6 lg:p-8">
+                <main className={cn("flex-1 p-4 sm:p-6 lg:p-8", isRestricted && "is-blurred")}>
                     {children}
                 </main>
             </SidebarInset>
