@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -25,11 +24,11 @@ import { StudentPortfolios } from "./student-portfolios";
 import { useApp } from "@/context/app-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormativeAssessment } from "@/lib/placeholder-data";
-import { EditableTableCell } from "./editable-table-cell";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AssessmentToggleGroup } from "./assessment-toggle-group";
 
 export function ContinuousEvaluation() {
     const { students, formativeAssessments, subjects, loading, updateFormativeAssessment, addFormativeAssessment } = useApp();
@@ -38,6 +37,9 @@ export function ContinuousEvaluation() {
     const [editedAssessments, setEditedAssessments] = useState<{ [studentId: string]: Partial<FormativeAssessment> }>({});
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
+
+    const quizProjectOptions = ['A', 'B', 'C', 'D', 'F'];
+    const observationOptions = ['Excellent', 'Good', 'Fair', 'Poor'];
 
     const filteredStudents = useMemo(() => {
         return students.filter(s => String(s.grade) === selectedClass && s.status === 'Active');
@@ -178,22 +180,24 @@ export function ContinuousEvaluation() {
                                             {record.studentName}
                                         </TableCell>
                                         <TableCell>
-                                            <EditableTableCell 
+                                            <AssessmentToggleGroup
                                                 value={editedData.quiz ?? record.quiz}
-                                                onSave={(value) => handleUpdate(record.studentId, 'quiz', value)}
+                                                onValueChange={(value) => handleUpdate(record.studentId, 'quiz', value)}
+                                                options={quizProjectOptions}
                                             />
                                         </TableCell>
                                         <TableCell>
-                                            <EditableTableCell 
+                                             <AssessmentToggleGroup
                                                 value={editedData.project ?? record.project}
-                                                onSave={(value) => handleUpdate(record.studentId, 'project', value)}
+                                                onValueChange={(value) => handleUpdate(record.studentId, 'project', value)}
+                                                options={quizProjectOptions}
                                             />
                                         </TableCell>
                                         <TableCell>
-                                            <EditableTableCell 
+                                            <AssessmentToggleGroup
                                                 value={editedData.observation ?? record.observation}
-                                                onSave={(value) => handleUpdate(record.studentId, 'observation', value)}
-                                                inputType="textarea"
+                                                onValueChange={(value) => handleUpdate(record.studentId, 'observation', value)}
+                                                options={observationOptions}
                                             />
                                         </TableCell>
                                     </TableRow>
