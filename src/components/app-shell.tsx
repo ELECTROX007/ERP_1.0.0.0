@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/context/auth-context";
@@ -10,6 +11,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarInset,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
@@ -35,6 +37,17 @@ function LoadingScreen() {
                  <Skeleton className="h-96 w-full" />
             </div>
         </div>
+    )
+}
+
+function MobileHeader() {
+    return (
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-4 md:hidden">
+            <SidebarTrigger />
+            <div className="flex-1">
+                {/* You can add a page title here if needed */}
+            </div>
+        </header>
     )
 }
 
@@ -67,6 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
+                <MobileHeader />
                 <main className="flex-1 p-4 sm:p-6 lg:p-8">
                     {children}
                 </main>
