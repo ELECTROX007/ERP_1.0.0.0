@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { subjects } from "@/lib/placeholder-data";
 import {
   Select,
   SelectContent,
@@ -18,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useApp } from "@/context/app-context";
 
 export function TeacherGrades() {
-  const { students } = useApp();
+  const { students, subjects } = useApp();
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [studentGrades, setStudentGrades] = useState<Record<string, string>>({});
   const { toast } = useToast();
@@ -84,22 +83,22 @@ export function TeacherGrades() {
               </TableHeader>
               <TableBody>
                 {subjects.map(subject => (
-                  <TableRow key={subject}>
-                    <TableCell className="font-medium">{subject}</TableCell>
+                  <TableRow key={subject.id}>
+                    <TableCell className="font-medium">{subject.name}</TableCell>
                     <TableCell>
                       <Input
                         className="w-24"
-                        value={studentGrades[subject] || ""}
-                        onChange={e => handleGradeChange(subject, e.target.value)}
+                        value={studentGrades[subject.name] || ""}
+                        onChange={e => handleGradeChange(subject.name, e.target.value)}
                         placeholder="e.g. A+"
                       />
                     </TableCell>
                     <TableCell className="text-right">
-                      {studentGrades[subject] && (
+                      {studentGrades[subject.name] && (
                         <GradeGuidanceButton
                           studentName={`${selectedStudent.firstName} ${selectedStudent.lastName}`}
-                          subject={subject}
-                          grade={studentGrades[subject]}
+                          subject={subject.name}
+                          grade={studentGrades[subject.name]}
                         />
                       )}
                     </TableCell>

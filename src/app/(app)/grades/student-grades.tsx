@@ -1,15 +1,15 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/context/auth-context";
-import { subjects } from "@/lib/placeholder-data";
 import { GradeGuidanceButton } from "./grade-guidance-button";
 import { useApp } from "@/context/app-context";
 
 export function StudentGrades() {
   const { user } = useAuth();
-  const { students } = useApp();
+  const { students, subjects } = useApp();
   const student = students.find(s => s.email === user?.email);
 
   if (!student) {
@@ -32,16 +32,16 @@ export function StudentGrades() {
           </TableHeader>
           <TableBody>
             {subjects.map(subject => {
-              const grade = student.grades[subject] || "N/A";
+              const grade = student.grades[subject.name] || "N/A";
               return (
-                <TableRow key={subject}>
-                  <TableCell className="font-medium">{subject}</TableCell>
+                <TableRow key={subject.id}>
+                  <TableCell className="font-medium">{subject.name}</TableCell>
                   <TableCell>{grade}</TableCell>
                   <TableCell className="text-right">
                     {grade !== "N/A" && (
                         <GradeGuidanceButton
                             studentName={`${student.firstName} ${student.lastName}`}
-                            subject={subject}
+                            subject={subject.name}
                             grade={grade}
                         />
                     )}
