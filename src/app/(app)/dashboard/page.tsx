@@ -305,7 +305,7 @@ export default function DashboardPage() {
             case 'teacher':
                 return <TeacherDashboard />;
             case 'student':
-return <StudentDashboard />;
+                return <StudentDashboard />;
             default:
                 return <div>Please log in to view your dashboard.</div>;
         }
@@ -321,5 +321,3 @@ return <StudentDashboard />;
         </div>
     )
 }
-
-    
