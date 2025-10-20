@@ -37,7 +37,8 @@ const AdminDashboard = () => {
     }, [unitPlans]);
 
     const teacherWorkload = useMemo(() => {
-        return staff.filter(s => s.department === 'Academics').map(teacher => {
+        const academicStaff = staff.filter(s => s.department === 'Academics');
+        const workload = academicStaff.map(teacher => {
             let weeklyPeriods = 0;
             timetables.forEach(timetable => {
                 Object.values(timetable.schedule).forEach(daySchedule => {
@@ -49,7 +50,8 @@ const AdminDashboard = () => {
                 });
             });
             return { name: teacher.name.split(' ')[0], weeklyPeriods };
-        }).slice(0, 7); // Limiting to first 7 teachers for chart visibility
+        });
+        return workload.slice(0, 7); // Limiting to first 7 teachers for chart visibility
     }, [staff, timetables]);
 
 
@@ -321,3 +323,5 @@ export default function DashboardPage() {
         </div>
     )
 }
+
+    
