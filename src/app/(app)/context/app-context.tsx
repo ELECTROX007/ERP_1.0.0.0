@@ -3,9 +3,9 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, Portfolio, initialPortfolios, StudentPortfolio, initialStudentPortfolios } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
 
 type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
@@ -30,8 +30,10 @@ type NewBookData = Omit<Book, 'id'>;
 type UpdateBookData = Partial<NewBookData>;
 type NewQuestionData = Omit<Question, 'id'>;
 type UpdateQuestionData = Partial<NewQuestionData>;
-type NewPortfolioData = Omit<Portfolio, 'id'>;
-type UpdatePortfolioData = Partial<Omit<Portfolio, 'id'>>;
+type NewPortfolioData = Omit<PortfolioTemplate, 'id'>;
+type UpdatePortfolioData = Partial<Omit<PortfolioTemplate, 'id'>>;
+type NewFormativeAssessmentData = Omit<FormativeAssessment, 'id'>;
+type UpdateFormativeAssessmentData = Partial<Omit<FormativeAssessment, 'id'>>;
 
 
 interface AppContextType {
@@ -59,8 +61,9 @@ interface AppContextType {
   books: Book[];
   bookIssuances: BookIssuance[];
   questions: Question[];
-  portfolios: Portfolio[];
+  portfolioTemplates: PortfolioTemplate[];
   studentPortfolios: StudentPortfolio[];
+  formativeAssessments: FormativeAssessment[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -112,6 +115,11 @@ interface AppContextType {
   updateQuestion: (id: string, question: UpdateQuestionData) => Promise<void>;
   deleteQuestion: (id: string) => Promise<void>;
   addPortfolio: (portfolio: NewPortfolioData) => Promise<void>;
+  assignPortfolioToStudents: (template: PortfolioTemplate, studentIds: string[]) => Promise<void>;
+  addSubmissionToPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
+  deleteSubmissionFromPortfolio: (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => Promise<void>;
+  updateFormativeAssessment: (id: string, data: UpdateFormativeAssessmentData) => Promise<void>;
+  addFormativeAssessment: (data: NewFormativeAssessmentData) => Promise<void>;
 
   loading: {
     students: boolean;
@@ -138,6 +146,7 @@ interface AppContextType {
     questions: boolean;
     portfolios: boolean;
     studentPortfolios: boolean;
+    formativeAssessments: boolean;
   };
 }
 
@@ -168,8 +177,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [books, setBooks] = useState<Book[]>([]);
   const [bookIssuances, setBookIssuances] = useState<BookIssuance[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
+  const [portfolioTemplates, setPortfolioTemplates] = useState<PortfolioTemplate[]>([]);
   const [studentPortfolios, setStudentPortfolios] = useState<StudentPortfolio[]>([]);
+  const [formativeAssessments, setFormativeAssessments] = useState<FormativeAssessment[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -196,6 +206,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     questions: true,
     portfolios: true,
     studentPortfolios: true,
+    formativeAssessments: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -257,6 +268,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('questions', initialQuestions);
     seedData('portfolios', initialPortfolios);
     seedData('studentPortfolios', initialStudentPortfolios);
+    seedData('formativeAssessments', initialFormativeAssessments);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -414,8 +426,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, (error) => { console.error("Questions listener error:", error); setLoadingState('questions', false); });
 
     const unsubPortfolios = onSnapshot(collection(db, "portfolios"), (snapshot) => {
-        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Portfolio));
-        setPortfolios(list);
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PortfolioTemplate));
+        setPortfolioTemplates(list);
         setLoadingState('portfolios', false);
     }, (error) => { console.error("Portfolios listener error:", error); setLoadingState('portfolios', false); });
 
@@ -424,6 +436,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setStudentPortfolios(list);
         setLoadingState('studentPortfolios', false);
     }, (error) => { console.error("Student Portfolios listener error:", error); setLoadingState('studentPortfolios', false); });
+    
+    const unsubFormativeAssessments = onSnapshot(collection(db, "formativeAssessments"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FormativeAssessment));
+        setFormativeAssessments(list);
+        setLoadingState('formativeAssessments', false);
+    }, (error) => { console.error("Formative Assessments listener error:", error); setLoadingState('formativeAssessments', false); });
 
 
     return () => {
@@ -453,6 +471,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubQuestions();
         unsubPortfolios();
         unsubStudentPortfolios();
+        unsubFormativeAssessments();
     };
   }, []);
 
@@ -822,6 +841,93 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const addPortfolio = async (portfolioData: NewPortfolioData) => {
     await addDoc(collection(db, 'portfolios'), portfolioData);
   };
+  
+  const assignPortfolioToStudents = async (template: PortfolioTemplate, studentIds: string[]) => {
+    const batch = writeBatch(db);
+    const studentPortfoliosCollection = collection(db, "studentPortfolios");
+    
+    studentIds.forEach(studentId => {
+        const student = students.find(s => s.id === studentId);
+        if (student) {
+            const newPortfolio: Omit<StudentPortfolio, 'id'> = {
+                studentId: student.id,
+                portfolioId: template.id,
+                title: template.title,
+                dueDate: template.dueDate,
+                lastUpdated: new Date().toISOString(),
+                progress: 0,
+                sections: template.sections.map(s => ({ ...s, submissions: [] })),
+            };
+            const docRef = doc(studentPortfoliosCollection);
+            batch.set(docRef, newPortfolio);
+        }
+    });
+    
+    await batch.commit();
+  };
+
+  const addSubmissionToPortfolio = async (portfolioId: string, sectionId: string, submission: PortfolioSubmission) => {
+    const portfolioRef = doc(db, "studentPortfolios", portfolioId);
+    const portfolioSnap = await getDoc(portfolioRef);
+
+    if (portfolioSnap.exists()) {
+        const portfolioData = portfolioSnap.data() as StudentPortfolio;
+        const sectionIndex = portfolioData.sections.findIndex(s => s.id === sectionId);
+
+        if (sectionIndex !== -1) {
+            const newSections = [...portfolioData.sections];
+            newSections[sectionIndex] = {
+                ...newSections[sectionIndex],
+                submissions: [...newSections[sectionIndex].submissions, submission]
+            };
+
+            await updateDoc(portfolioRef, { 
+                sections: newSections,
+                lastUpdated: new Date().toISOString(),
+            });
+        }
+    } else {
+        throw new Error("Portfolio not found!");
+    }
+  };
+  
+  const deleteSubmissionFromPortfolio = async (portfolioId: string, sectionId: string, submissionToDelete: PortfolioSubmission) => {
+    const portfolioRef = doc(db, "studentPortfolios", portfolioId);
+    const portfolioSnap = await getDoc(portfolioRef);
+
+    if (portfolioSnap.exists()) {
+        const portfolioData = portfolioSnap.data() as StudentPortfolio;
+        const sectionToUpdate = portfolioData.sections.find(s => s.id === sectionId);
+        if (!sectionToUpdate) throw new Error("Section not found");
+
+        await updateDoc(portfolioRef, {
+          sections: portfolioData.sections.map(section => {
+            if (section.id === sectionId) {
+              return {
+                ...section,
+                submissions: section.submissions.filter(s => s.url !== submissionToDelete.url || s.name !== submissionToDelete.name)
+              };
+            }
+            return section;
+          }),
+          lastUpdated: new Date().toISOString()
+        });
+    } else {
+        throw new Error("Portfolio not found!");
+    }
+  };
+  
+  const updateFormativeAssessment = async (id: string, data: UpdateFormativeAssessmentData) => {
+    const assessmentRef = doc(db, "formativeAssessments", id);
+    await updateDoc(assessmentRef, data);
+  };
+  
+  const addFormativeAssessment = async (data: NewFormativeAssessmentData) => {
+    if (!data.section) {
+      throw new Error("Section is a required field for formative assessments.");
+    }
+    await addDoc(collection(db, 'formativeAssessments'), data);
+  };
 
 
   return (
@@ -850,8 +956,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         books,
         bookIssuances,
         questions,
-        portfolios,
+        portfolioTemplates,
         studentPortfolios,
+        formativeAssessments,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -900,6 +1007,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateQuestion,
         deleteQuestion,
         addPortfolio,
+        assignPortfolioToStudents,
+        addSubmissionToPortfolio,
+        deleteSubmissionFromPortfolio,
+        updateFormativeAssessment,
+        addFormativeAssessment,
         loading 
     }}>
       {children}
@@ -914,3 +1026,4 @@ export const useApp = () => {
   }
   return context;
 };
+
