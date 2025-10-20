@@ -42,7 +42,7 @@ const AdminDashboard = () => {
             timetables.forEach(timetable => {
                 Object.values(timetable.schedule).forEach(daySchedule => {
                     Object.values(daySchedule).forEach(slot => {
-                        if ('teacher' in slot && slot.teacher === teacher.name) {
+                        if (typeof slot === 'object' && 'teacher' in slot && slot.teacher === teacher.name) {
                             weeklyPeriods++;
                         }
                     });
@@ -321,3 +321,5 @@ export default function DashboardPage() {
         </div>
     )
 }
+
+    
