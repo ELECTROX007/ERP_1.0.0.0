@@ -8,12 +8,13 @@ import { BookOpenCheck, Calendar, Users, Activity, BarChart3, Clock, Briefcase, 
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/context/app-context";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useTeacherWorkload } from "@/hooks/use-teacher-workload";
 
 
 const getInitials = (name: string = '') => {
@@ -25,7 +26,10 @@ const getInitials = (name: string = '') => {
 };
 
 const AdminDashboard = () => {
-    const { students, staff, staffLeaveRequests, unitPlans, timetables } = useApp();
+    const { students, staff, staffLeaveRequests, unitPlans } = useApp();
+    const [academicSeason, setAcademicSeason] = useState("2024-25");
+    const [term, setTerm] = useState("1");
+    const workloadData = useTeacherWorkload(academicSeason, term);
 
     const staffOnLeave = staffLeaveRequests.filter(req => req.status === 'Approved').length;
     const attendancePercentage = staff.length > 0 ? (((staff.length - staffOnLeave) / staff.length) * 100).toFixed(1) : "100";
@@ -37,22 +41,11 @@ const AdminDashboard = () => {
     }, [unitPlans]);
 
     const teacherWorkload = useMemo(() => {
-        const academicStaff = staff.filter(s => s.department === 'Academics');
-        const workload = academicStaff.map(teacher => {
-            let weeklyPeriods = 0;
-            timetables.forEach(timetable => {
-                Object.values(timetable.schedule).forEach(daySchedule => {
-                    Object.values(daySchedule).forEach(slot => {
-                        if (typeof slot === 'object' && 'teacher' in slot && slot.teacher === teacher.name) {
-                            weeklyPeriods++;
-                        }
-                    });
-                });
-            });
-            return { name: teacher.name.split(' ')[0], weeklyPeriods };
-        });
-        return workload.slice(0, 7); // Limiting to first 7 teachers for chart visibility
-    }, [staff, timetables]);
+        return workloadData.map(teacher => ({
+            name: teacher.name.split(' ')[0],
+            weeklyPeriods: teacher.weeklyPeriods
+        })).slice(0, 7); // Limiting to first 7 teachers for chart visibility
+    }, [workloadData]);
 
 
     return (
@@ -103,7 +96,7 @@ const AdminDashboard = () => {
                 <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle>Teacher Weekly Workload</CardTitle>
-                        <CardDescription>Number of periods assigned per teacher for the current term.</CardDescription>
+                        <CardDescription>Number of periods assigned per teacher for the current week.</CardDescription>
                     </CardHeader>
                     <CardContent className="pl-2">
                         <ResponsiveContainer width="100%" height={300}>
@@ -323,5 +316,3 @@ export default function DashboardPage() {
         </div>
     )
 }
-
-    

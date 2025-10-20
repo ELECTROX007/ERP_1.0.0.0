@@ -26,9 +26,10 @@ import {
   useReactTable,
   ColumnDef,
 } from "@tanstack/react-table";
+import { useTeacherWorkload } from '@/hooks/use-teacher-workload';
 
 
-type WorkloadData = Staff & {
+type EnrichedWorkloadData = Staff & {
     subjects: string;
     weeklyPeriods: number;
     dailyMax: number;
@@ -45,23 +46,21 @@ export function TeacherWorkloadDashboard() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
 
+  const workloadData = useTeacherWorkload(selectedAcademicSeason, selectedTerm);
 
-  const workloadData = useMemo(() => {
+  const enrichedWorkloadData = useMemo(() => {
     if (!workloadPolicies) return [];
     
-    const filteredTimetables = timetables.filter(tt => tt.id.startsWith(`${selectedAcademicSeason}_${selectedTerm}_`));
-
-    return staff.map(teacher => {
-      let weeklyPeriods = 0;
+    return workloadData.map(teacher => {
       const dailyPeriods: { [key: string]: number } = { Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0 };
       const subjects: Set<string> = new Set();
+      const filteredTimetables = timetables.filter(tt => tt.id.startsWith(`${selectedAcademicSeason}_${selectedTerm}_`));
 
       filteredTimetables.forEach(timetable => {
         Object.keys(timetable.schedule).forEach(day => {
           if (dailyPeriods.hasOwnProperty(day)) {
             Object.values(timetable.schedule[day]).forEach(slot => {
               if ('teacher' in slot && slot.teacher === teacher.name) {
-                weeklyPeriods++;
                 dailyPeriods[day]++;
                 subjects.add(slot.subject);
               }
@@ -73,28 +72,27 @@ export function TeacherWorkloadDashboard() {
       const dailyMax = Math.max(0, ...Object.values(dailyPeriods));
       
       let workloadStatus: 'Overloaded' | 'Optimal' | 'Underloaded' = 'Optimal';
-      if (weeklyPeriods > workloadPolicies.maxPeriodsWeek || dailyMax > workloadPolicies.maxPeriodsDay) {
+      if (teacher.weeklyPeriods > workloadPolicies.maxPeriodsWeek || dailyMax > workloadPolicies.maxPeriodsDay) {
           workloadStatus = 'Overloaded';
-      } else if (weeklyPeriods < 15) { // Assuming a static lower bound for now
+      } else if (teacher.weeklyPeriods < 15) { // Assuming a static lower bound for now
           workloadStatus = 'Underloaded';
       }
 
       return {
         ...teacher,
         subjects: Array.from(subjects).join(', '),
-        weeklyPeriods,
         dailyMax,
         workloadStatus,
       };
     });
-  }, [staff, timetables, workloadPolicies, selectedAcademicSeason, selectedTerm]);
+  }, [workloadData, workloadPolicies, timetables, selectedAcademicSeason, selectedTerm]);
   
   const handleAdjustClick = (teacher: Staff) => {
     setSelectedTeacher(teacher);
     setIsAdjustDialogOpen(true);
   };
   
-  const columns: ColumnDef<WorkloadData>[] = [
+  const columns: ColumnDef<EnrichedWorkloadData>[] = [
     {
         header: 'Sr. No.',
         cell: ({ row }) => row.index + 1,
@@ -169,7 +167,7 @@ export function TeacherWorkloadDashboard() {
   ];
 
   const table = useReactTable({
-    data: workloadData,
+    data: enrichedWorkloadData,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
