@@ -58,17 +58,15 @@ export function TeacherWorkloadDashboard() {
 
       filteredTimetables.forEach(timetable => {
         Object.keys(timetable.schedule).forEach(day => {
-          Object.values(timetable.schedule[day]).forEach(slot => {
-            if ('teacher' in slot && slot.teacher === teacher.name) {
-              weeklyPeriods++;
-              if(dailyPeriods[day]) {
+          if (dailyPeriods.hasOwnProperty(day)) {
+            Object.values(timetable.schedule[day]).forEach(slot => {
+              if ('teacher' in slot && slot.teacher === teacher.name) {
+                weeklyPeriods++;
                 dailyPeriods[day]++;
-              } else {
-                dailyPeriods[day] = 1;
+                subjects.add(slot.subject);
               }
-              subjects.add(slot.subject);
-            }
-          });
+            });
+          }
         });
       });
       
