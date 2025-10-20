@@ -48,6 +48,7 @@ const navItems = {
   },
   teacher: {
       academic: [
+        { href: '/dashboard', label: 'Teacher\'s Dashboard', icon: LayoutDashboard },
         { href: '/curriculum', label: 'Curriculum', icon: FolderKanban },
         { href: '/timetable', label: 'Timetable', icon: Calendar },
         { href: '/lesson-plans', label: 'Lesson Plans', icon: BookCopy },
