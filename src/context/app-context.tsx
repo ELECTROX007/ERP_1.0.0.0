@@ -1,8 +1,9 @@
 
+
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments, studentForLedger, feeLedgerData } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -63,6 +64,8 @@ interface AppContextType {
   portfolioTemplates: PortfolioTemplate[];
   studentPortfolios: StudentPortfolio[];
   formativeAssessments: FormativeAssessment[];
+  studentForLedger: typeof studentForLedger;
+  feeLedgerData: typeof feeLedgerData;
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -146,6 +149,7 @@ interface AppContextType {
     portfolios: boolean;
     studentPortfolios: boolean;
     formativeAssessments: boolean;
+    feeLedger: boolean;
   };
 }
 
@@ -206,6 +210,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     portfolios: true,
     studentPortfolios: true,
     formativeAssessments: true,
+    feeLedger: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -904,7 +909,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (section.id === sectionId) {
               return {
                 ...section,
-                submissions: section.submissions.filter(s => s.dataUrl !== submissionToDelete.dataUrl || s.name !== submissionToDelete.name)
+                submissions: section.submissions.filter(s => s.url !== submissionToDelete.url || s.name !== submissionToDelete.name)
               };
             }
             return section;
@@ -922,6 +927,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const addFormativeAssessment = async (data: NewFormativeAssessmentData) => {
+    if (!data.section) {
+      throw new Error("Section is a required field for formative assessments.");
+    }
     await addDoc(collection(db, 'formativeAssessments'), data);
   };
 
@@ -955,6 +963,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         portfolioTemplates,
         studentPortfolios,
         formativeAssessments,
+        studentForLedger,
+        feeLedgerData,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -1022,5 +1032,3 @@ export const useApp = () => {
   }
   return context;
 };
-
-    

@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -218,7 +219,7 @@ export type PerformanceAppraisal = {
 export const initialPerformanceAppraisals: PerformanceAppraisal[] = [
     { id: 'APP001', employeeId: 'STF005', employeeName: 'Anjali Gupta', role: 'Science Teacher', appraisalStatus: 'Manager Review', dueDate: '2023-12-15', employeeSelfAppraisal: 'Exceeded expectations in student engagement and curriculum development.', managerReview: 'Anjali has shown exceptional leadership in the science fair project.' },
     { id: 'APP002', employeeId: 'STF006', employeeName: 'Rajesh Singh', role: 'Sports Coach', appraisalStatus: 'Manager Review', dueDate: '2023-12-10', employeeSelfAppraisal: 'Coached the football team to the district finals.', managerReview: '' },
-    { id: 'APP003', employeeId: 'STF003', employeeName: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
+    { id: 'APP003', employeeId: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', appraisalStatus: 'Completed', dueDate: '2023-11-30', employeeSelfAppraisal: 'Successfully implemented the new advanced math curriculum.', managerReview: 'Maria\'s contributions have significantly improved math scores across the board.' },
 ];
 
 export type AcademicTerm = {
@@ -554,7 +555,7 @@ export const initialQuestions: Question[] = [
 
 export type PortfolioSubmission = {
     name: string;
-    url: string;
+    dataUrl: string;
     submittedOn: string;
     fileType: string;
 };
@@ -623,4 +624,21 @@ export const initialFormativeAssessments: FormativeAssessment[] = [
     { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
 ];
 
-    
+export const studentForLedger = {
+    name: 'Priya Sharma',
+    id: 'S-00123',
+    class: '9 B',
+    feeStructure: 'Grade 9 Standard',
+    avatar: 'https://picsum.photos/seed/student1/100/100',
+    initials: 'PS',
+};
+
+export const feeLedgerData = [
+    { date: '2023-07-01', particulars: 'Q1 Tuition Fee', invoice: 'INV-00098', debit: 12500, credit: null, balance: 12500 },
+    { date: '2023-07-10', particulars: 'Payment Received', invoice: null, debit: null, credit: 12500, balance: 0 },
+    { date: '2023-10-01', particulars: 'Q2 Tuition Fee', invoice: 'INV-00124', debit: 12500, credit: null, balance: 12500 },
+    { date: '2023-10-05', particulars: 'Early Bird Discount', invoice: null, debit: null, credit: 2500, balance: 10000 },
+    { date: '2023-11-12', particulars: 'Partial Payment', invoice: null, debit: null, credit: 5000, balance: 5000 },
+    { date: '2024-01-01', particulars: 'Q3 Tuition Fee', invoice: 'INV-00150', debit: 12500, credit: null, balance: 17500 },
+    { date: '2024-01-08', particulars: 'Payment Received', invoice: null, debit: null, credit: 12500, balance: 5000 },
+];

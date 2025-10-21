@@ -33,7 +33,7 @@ const navItems = {
         { href: '#', label: 'Support & Development', icon: LifeBuoy },
       ],
       finance: [
-        { href: '#', label: 'Fee Collection', icon: Receipt },
+        { href: '/finance', label: 'Fee Collection', icon: Receipt },
         { href: '#', label: 'Expenses', icon: TrendingDown },
         { href: '#', label: 'Discounts', icon: Percent },
         { href: '#', label: 'Financial Reports', icon: CircleDollarSign },
@@ -106,7 +106,7 @@ const AdminNav = () => {
                 <SidebarGroupLabel>Finance</SidebarGroupLabel>
                 {navItems.admin.finance.map((item) => (
                     <SidebarMenuItem key={item.label}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }} disabled>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }} disabled={item.href === '#'}>
                             <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
