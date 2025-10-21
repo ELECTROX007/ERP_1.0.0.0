@@ -1,5 +1,4 @@
 
-
 export type User = {
   id: string;
   name: string;
@@ -94,8 +93,10 @@ export const initialStaff: Staff[] = [
 ];
 
 export const initialStudents: Student[] = [
-  // This data is now fetched from Firestore.
-  // Keeping this here for reference, but it's no longer used.
+    { id: 'stu-10-a-01', firstName: "Priya", lastName: "Sharma", email: "priya.sharma@example.com", dateOfBirth: "2010-05-15", gender: "Female", nationality: "Indian", avatar: "https://picsum.photos/seed/stu-10-a-01/100/100", grade: 10, section: "A", status: "Active", fatherName: "Rohan Sharma", fatherContact: "9876543210", motherName: "Sunita Sharma", motherContact: "9876543211", currentAddress: "123 Blossom Avenue, Mumbai", grades: { 'Science': 'A+', 'Maths': 'A' } },
+    { id: 'stu-10-a-02', firstName: "Amit", lastName: "Singh", email: "amit.singh@example.com", dateOfBirth: "2010-03-22", gender: "Male", nationality: "Indian", avatar: "https://picsum.photos/seed/stu-10-a-02/100/100", grade: 10, section: "A", status: "Active", fatherName: "Vijay Singh", fatherContact: "9876543212", motherName: "Rekha Singh", motherContact: "9876543213", currentAddress: "456 Oak Street, Mumbai", grades: { 'Science': 'B', 'Maths': 'A' } },
+    { id: 'stu-10-b-01', firstName: "Rohan", lastName: "Verma", email: "rohan.verma@example.com", dateOfBirth: "2010-01-10", gender: "Male", nationality: "Indian", avatar: "https://picsum.photos/seed/stu-10-b-01/100/100", grade: 10, section: "B", status: "Active", fatherName: "Anil Verma", fatherContact: "9876543214", motherName: "Poonam Verma", motherContact: "9876543215", currentAddress: "789 Pine Lane, Mumbai", grades: { 'Science': 'A', 'Maths': 'B+' } },
+    { id: 'stu-9-a-01', firstName: "Meera", lastName: "Krishnan", email: "meera.k@example.com", dateOfBirth: "2011-08-30", gender: "Female", nationality: "Indian", avatar: "https://picsum.photos/seed/stu-9-a-01/100/100", grade: 9, section: "A", status: "Active", fatherName: "Suresh Krishnan", fatherContact: "9876543216", motherName: "Latha Krishnan", motherContact: "9876543217", currentAddress: "321 Maple Drive, Mumbai", grades: { 'Science': 'B+', 'Maths': 'A+' } },
 ];
 
 export type TimetableSlot = {
