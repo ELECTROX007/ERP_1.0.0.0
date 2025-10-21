@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef, FilterFn, Row, SortDirection } from "@tanstack/react-table"
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils"
 import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowUpDown } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const StudentActions = ({ student }: { student: Student }) => {
@@ -176,6 +178,31 @@ export const columns: ColumnDef<Student>[] = [
     header: "Class",
     cell: ({ row }) => <div className="text-center">{row.getValue("grade")}</div>,
     filterFn: gradeFilter,
+  },
+  {
+    accessorKey: "section",
+    header: "Section",
+    cell: ({ row, table }) => {
+      const student = row.original;
+      const { updateStudent } = table.options.meta as any;
+      
+      const handleSectionChange = async (newSection: string) => {
+        await updateStudent(student.id, { section: newSection });
+      };
+
+      return (
+        <Select value={student.section} onValueChange={handleSectionChange}>
+            <SelectTrigger className="w-28">
+                <SelectValue placeholder="Select Section"/>
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="A">Section A</SelectItem>
+                <SelectItem value="B">Section B</SelectItem>
+                <SelectItem value="C">Section C</SelectItem>
+            </SelectContent>
+        </Select>
+      );
+    },
   },
   {
     accessorKey: "fatherName",

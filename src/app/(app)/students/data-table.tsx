@@ -51,8 +51,24 @@ export function DataTable<TData, TValue>({
     []
   )
   const importInputRef = React.useRef<HTMLInputElement>(null);
-  const { bulkAddStudents } = useApp();
+  const { bulkAddStudents, updateStudent } = useApp();
   const { toast } = useToast();
+
+  const handleUpdateStudent = async (id: string, data: Partial<Student>) => {
+    try {
+        await updateStudent(id, data);
+        toast({
+            title: "Success",
+            description: `Student's section has been updated.`,
+        });
+    } catch(e) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: `Failed to update student's section.`,
+        });
+    }
+  }
 
   const table = useReactTable({
     data,
@@ -69,6 +85,9 @@ export function DataTable<TData, TValue>({
       globalFilter,
       columnFilters,
     },
+    meta: {
+        updateStudent: handleUpdateStudent,
+    }
   })
 
   const handleExport = () => {
@@ -183,6 +202,23 @@ export function DataTable<TData, TValue>({
             </Select>
             
              <Select
+                value={(table.getColumn("section")?.getFilterValue() as string) ?? ""}
+                onValueChange={(value) =>
+                    table.getColumn("section")?.setFilterValue(value === 'all' ? '' : value)
+                }
+             >
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Filter by Section" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Sections</SelectItem>
+                    <SelectItem value="A">Section A</SelectItem>
+                    <SelectItem value="B">Section B</SelectItem>
+                    <SelectItem value="C">Section C</SelectItem>
+                </SelectContent>
+            </Select>
+
+             <Select
                 value={(table.getColumn("status")?.getFilterValue() as string) ?? ""}
                 onValueChange={(value) =>
                     table.getColumn("status")?.setFilterValue(value === 'all' ? '' : value)
@@ -277,5 +313,3 @@ export function DataTable<TData, TValue>({
     </div>
   )
 }
-
-    
