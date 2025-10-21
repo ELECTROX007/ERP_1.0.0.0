@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments, studentForLedger, feeLedgerData } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments, Invoice, initialInvoices, FeePayment, initialFeePayments } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -64,8 +64,8 @@ interface AppContextType {
   portfolioTemplates: PortfolioTemplate[];
   studentPortfolios: StudentPortfolio[];
   formativeAssessments: FormativeAssessment[];
-  studentForLedger: typeof studentForLedger;
-  feeLedgerData: typeof feeLedgerData;
+  invoices: Invoice[];
+  feePayments: FeePayment[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -149,7 +149,8 @@ interface AppContextType {
     portfolios: boolean;
     studentPortfolios: boolean;
     formativeAssessments: boolean;
-    feeLedger: boolean;
+    invoices: boolean;
+    feePayments: boolean;
   };
 }
 
@@ -183,6 +184,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [portfolioTemplates, setPortfolioTemplates] = useState<PortfolioTemplate[]>([]);
   const [studentPortfolios, setStudentPortfolios] = useState<StudentPortfolio[]>([]);
   const [formativeAssessments, setFormativeAssessments] = useState<FormativeAssessment[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [feePayments, setFeePayments] = useState<FeePayment[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -210,7 +213,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     portfolios: true,
     studentPortfolios: true,
     formativeAssessments: true,
-    feeLedger: true,
+    invoices: true,
+    feePayments: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -273,6 +277,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('portfolios', initialPortfolios);
     seedData('studentPortfolios', initialStudentPortfolios);
     seedData('formativeAssessments', initialFormativeAssessments);
+    seedData('invoices', initialInvoices);
+    seedData('feePayments', initialFeePayments);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -446,6 +452,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setFormativeAssessments(list);
         setLoadingState('formativeAssessments', false);
     }, (error) => { console.error("Formative Assessments listener error:", error); setLoadingState('formativeAssessments', false); });
+    
+    const unsubInvoices = onSnapshot(collection(db, "invoices"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Invoice));
+        setInvoices(list);
+        setLoadingState('invoices', false);
+    }, (error) => { console.error("Invoices listener error:", error); setLoadingState('invoices', false); });
+    
+    const unsubFeePayments = onSnapshot(collection(db, "feePayments"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FeePayment));
+        setFeePayments(list);
+        setLoadingState('feePayments', false);
+    }, (error) => { console.error("Fee Payments listener error:", error); setLoadingState('feePayments', false); });
 
 
     return () => {
@@ -476,6 +494,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubPortfolios();
         unsubStudentPortfolios();
         unsubFormativeAssessments();
+        unsubInvoices();
+        unsubFeePayments();
     };
   }, []);
 
@@ -963,8 +983,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         portfolioTemplates,
         studentPortfolios,
         formativeAssessments,
-        studentForLedger,
-        feeLedgerData,
+        invoices,
+        feePayments,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
@@ -1032,3 +1052,4 @@ export const useApp = () => {
   }
   return context;
 };
+

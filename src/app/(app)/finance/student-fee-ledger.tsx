@@ -31,7 +31,7 @@ export function StudentFeeLedger() {
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
     const ledgerData = useMemo(() => {
-        if (!selectedStudent) return { summary: null, transactions: [] };
+        if (!selectedStudent || !invoices || !feePayments) return { summary: null, transactions: [] };
 
         const studentInvoices = invoices.filter(inv => inv.studentId === selectedStudent.id);
         const studentPayments = feePayments.filter(pay => pay.studentId === selectedStudent.id);
@@ -41,7 +41,7 @@ export function StudentFeeLedger() {
             totalPaid: studentPayments.reduce((acc, pay) => acc + pay.amount, 0),
             totalDiscounts: studentInvoices.reduce((acc, inv) => acc + (inv.items.reduce((itemAcc, item) => itemAcc + (item.discount || 0), 0)), 0),
         };
-        summary.currentBalance = summary.totalPayable - summary.totalPaid - summary.totalDiscounts;
+        const currentBalance = summary.totalPayable - summary.totalPaid - summary.totalDiscounts;
 
         const transactions = [
             ...studentInvoices.map(inv => ({
@@ -66,7 +66,7 @@ export function StudentFeeLedger() {
             return { ...t, balance };
         });
 
-        return { summary, transactions: transactionsWithBalance };
+        return { summary: {...summary, currentBalance }, transactions: transactionsWithBalance };
 
     }, [selectedStudent, invoices, feePayments]);
 
@@ -122,7 +122,7 @@ export function StudentFeeLedger() {
                     </Popover>
                 </div>
 
-                {loading.students || loading.invoices || loading.feeLedger ? (
+                {loading.students || loading.invoices || loading.feePayments ? (
                     <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground"/></div>
                 ) : selectedStudent ? (
                     <div className="mb-6 rounded-lg border p-6">

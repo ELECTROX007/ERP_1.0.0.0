@@ -625,17 +625,6 @@ export const initialFormativeAssessments: FormativeAssessment[] = [
     { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
 ];
 
-export type FeeStructure = {
-    id: string;
-    name: string;
-    components: {
-        id: string;
-        name: string;
-        amount: number;
-        frequency: 'One-Time' | 'Monthly' | 'Quarterly' | 'Annually';
-    }[];
-};
-
 export type InvoiceItem = {
     description: string;
     amount: number;
@@ -663,24 +652,12 @@ export type FeePayment = {
     receiptNumber: string;
 };
 
-
-export const studentForLedger = {
-    name: 'Priya Sharma',
-    id: 'S-00123',
-    class: '9 B',
-    feeStructure: 'Grade 9 Standard',
-    avatar: 'https://picsum.photos/seed/student1/100/100',
-    initials: 'PS',
-};
-
-export const feeLedgerData = [
-    { date: '2023-07-01', particulars: 'Q1 Tuition Fee', invoice: 'INV-00098', debit: 12500, credit: null, balance: 12500 },
-    { date: '2023-07-10', particulars: 'Payment Received', invoice: null, debit: null, credit: 12500, balance: 0 },
-    { date: '2023-10-01', particulars: 'Q2 Tuition Fee', invoice: 'INV-00124', debit: 12500, credit: null, balance: 12500 },
-    { date: '2023-10-05', particulars: 'Early Bird Discount', invoice: null, debit: null, credit: 2500, balance: 10000 },
-    { date: '2023-11-12', particulars: 'Partial Payment', invoice: null, debit: null, credit: 5000, balance: 5000 },
-    { date: '2024-01-01', particulars: 'Q3 Tuition Fee', invoice: 'INV-00150', debit: 12500, credit: null, balance: 17500 },
-    { date: '2024-01-08', particulars: 'Payment Received', invoice: null, debit: null, credit: 12500, balance: 5000 },
+export const initialInvoices: Invoice[] = [
+  { id: 'inv1', studentId: 'stu-10-a-01', invoiceNumber: 'INV-00098', invoiceDate: '2023-07-01', dueDate: '2023-07-15', items: [{ description: 'Q1 Tuition Fee', amount: 12500 }], totalAmount: 12500, status: 'Paid' },
+  { id: 'inv2', studentId: 'stu-10-a-01', invoiceNumber: 'INV-00124', invoiceDate: '2023-10-01', dueDate: '2023-10-15', items: [{ description: 'Q2 Tuition Fee', amount: 12500, discount: 2500 }], totalAmount: 10000, status: 'Paid' },
 ];
 
-    
+export const initialFeePayments: FeePayment[] = [
+  { id: 'pay1', invoiceId: 'inv1', studentId: 'stu-10-a-01', amount: 12500, paymentDate: '2023-07-10', mode: 'Online', receiptNumber: 'REC-00102' },
+  { id: 'pay2', invoiceId: 'inv2', studentId: 'stu-10-a-01', amount: 10000, paymentDate: '2023-10-08', mode: 'Card', receiptNumber: 'REC-00155' },
+];
