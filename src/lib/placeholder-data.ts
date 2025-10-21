@@ -31,6 +31,7 @@ export type Student = {
   grade: number;
   section: string;
   status: 'Active' | 'Inactive' | 'Graduated';
+  feeStructureId?: string;
   
   // Medical
   bloodGroup?: string;
@@ -555,7 +556,7 @@ export const initialQuestions: Question[] = [
 
 export type PortfolioSubmission = {
     name: string;
-    dataUrl: string;
+    url: string;
     submittedOn: string;
     fileType: string;
 };
@@ -624,6 +625,45 @@ export const initialFormativeAssessments: FormativeAssessment[] = [
     { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
 ];
 
+export type FeeStructure = {
+    id: string;
+    name: string;
+    components: {
+        id: string;
+        name: string;
+        amount: number;
+        frequency: 'One-Time' | 'Monthly' | 'Quarterly' | 'Annually';
+    }[];
+};
+
+export type InvoiceItem = {
+    description: string;
+    amount: number;
+    discount?: number;
+};
+
+export type Invoice = {
+    id: string;
+    studentId: string;
+    invoiceNumber: string;
+    invoiceDate: string;
+    dueDate: string;
+    items: InvoiceItem[];
+    totalAmount: number;
+    status: 'Draft' | 'Generated' | 'Paid' | 'Overdue' | 'Cancelled';
+};
+
+export type FeePayment = {
+    id: string;
+    invoiceId: string;
+    studentId: string;
+    amount: number;
+    paymentDate: string;
+    mode: 'Cash' | 'Cheque' | 'Card' | 'Online';
+    receiptNumber: string;
+};
+
+
 export const studentForLedger = {
     name: 'Priya Sharma',
     id: 'S-00123',
@@ -642,3 +682,5 @@ export const feeLedgerData = [
     { date: '2024-01-01', particulars: 'Q3 Tuition Fee', invoice: 'INV-00150', debit: 12500, credit: null, balance: 17500 },
     { date: '2024-01-08', particulars: 'Payment Received', invoice: null, debit: null, credit: 12500, balance: 5000 },
 ];
+
+    
