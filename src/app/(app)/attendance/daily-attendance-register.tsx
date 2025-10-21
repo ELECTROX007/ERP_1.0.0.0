@@ -17,11 +17,12 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { CalendarIcon, CheckCheck, Loader2, Search } from 'lucide-react';
+import { CalendarIcon, CheckCheck, Loader2, Search, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { Student, StudentAttendance } from '@/lib/placeholder-data';
+import { Student, StudentAttendance } from "@/lib/placeholder-data";
 import { useToast } from '@/hooks/use-toast';
+import * as XLSX from 'xlsx';
 
 type AttendanceStatus = 'Present' | 'Absent' | 'Late' | 'Excused';
 
@@ -114,6 +115,29 @@ export function DailyAttendanceRegister() {
             setIsSaving(false);
         }
     };
+    
+    const handleExport = () => {
+        const dataToExport = filteredStudents.map((student, index) => ({
+            'Roll No.': index + 1,
+            'Student Name': `${student.firstName} ${student.lastName}`,
+            'Status': attendanceData[student.id] || 'Not Marked'
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(dataToExport);
+        
+        // Add header information
+        XLSX.utils.sheet_add_aoa(ws, [
+            [`Attendance Report for Class: ${selectedGrade} ${selectedSection}`, `Date: ${formattedDate}`],
+            [], // Empty row for spacing
+        ], { origin: "A1" });
+
+        // Adjust starting point of the main table data
+        XLSX.utils.sheet_add_json(ws, dataToExport, { origin: "A4", skipHeader: false });
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+        XLSX.writeFile(wb, `Attendance_Grade_${selectedGrade}-${selectedSection}_${formattedDate}.xlsx`);
+    };
 
     return (
         <Card>
@@ -138,6 +162,7 @@ export function DailyAttendanceRegister() {
                             </PopoverTrigger>
                             <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={selectedDate} onSelect={(d) => d && setSelectedDate(d)} initialFocus /></PopoverContent>
                         </Popover>
+                         <Button variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export</Button>
                     </div>
                 </div>
                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
