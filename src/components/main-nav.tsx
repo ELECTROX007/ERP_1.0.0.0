@@ -106,7 +106,7 @@ const AdminNav = () => {
                 <SidebarGroupLabel>Finance</SidebarGroupLabel>
                 {navItems.admin.finance.map((item) => (
                     <SidebarMenuItem key={item.label}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }} disabled={item.href === '#'}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href) && item.href !== '#'} tooltip={{ children: item.label }} disabled={item.href === '#'}>
                             <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
