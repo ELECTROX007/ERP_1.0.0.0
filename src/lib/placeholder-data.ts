@@ -650,6 +650,7 @@ export type FeePayment = {
     paymentDate: string;
     mode: 'Cash' | 'Cheque' | 'Card' | 'Online';
     receiptNumber: string;
+    status?: 'Valid' | 'Voided';
 };
 
 export const initialInvoices: Invoice[] = [
@@ -658,6 +659,62 @@ export const initialInvoices: Invoice[] = [
 ];
 
 export const initialFeePayments: FeePayment[] = [
-  { id: 'pay1', invoiceId: 'inv1', studentId: 'stu-10-a-01', amount: 12500, paymentDate: '2023-07-10', mode: 'Online', receiptNumber: 'REC-00102' },
-  { id: 'pay2', invoiceId: 'inv2', studentId: 'stu-10-a-01', amount: 10000, paymentDate: '2023-10-08', mode: 'Card', receiptNumber: 'REC-00155' },
+  { id: 'pay1', invoiceId: 'inv1', studentId: 'stu-10-a-01', amount: 12500, paymentDate: '2023-07-10', mode: 'Online', receiptNumber: 'REC-00102', status: 'Valid' },
+  { id: 'pay2', invoiceId: 'inv2', studentId: 'stu-10-a-01', amount: 10000, paymentDate: '2023-10-08', mode: 'Card', receiptNumber: 'REC-00155', status: 'Valid' },
+];
+
+export type FeeType = {
+    id: string;
+    name: string;
+    amount: number;
+    frequency: 'One-Time' | 'Monthly' | 'Quarterly' | 'Annual';
+};
+
+export type FeeStructure = {
+    id: string;
+    name: string;
+    description: string;
+    feeTypes: FeeType[];
+};
+
+export const initialFeeStructures: FeeStructure[] = [
+    {
+        id: 'fs-1',
+        name: 'Grade 9 Standard',
+        description: 'Standard fee for all Grade 9 students.',
+        feeTypes: [
+            { id: 'ft-1', name: 'Tuition Fee', amount: 12000, frequency: 'Quarterly' },
+            { id: 'ft-2', name: 'Lab Fee', amount: 1500, frequency: 'Annual' },
+            { id: 'ft-3', name: 'Library Fee', amount: 500, frequency: 'Annual' },
+            { id: 'ft-4', name: 'Exam Fee', amount: 1000, frequency: 'Quarterly' },
+            { id: 'ft-5', name: 'Sports Fee', amount: 800, frequency: 'Annual' },
+        ]
+    },
+    {
+        id: 'fs-2',
+        name: 'Grade 10 with Transport',
+        description: 'Includes monthly transport fee.',
+        feeTypes: [
+            { id: 'ft-1', name: 'Tuition Fee', amount: 12500, frequency: 'Quarterly' },
+            { id: 'ft-6', name: 'Transport Fee', amount: 2000, frequency: 'Monthly' },
+        ]
+    },
+    {
+        id: 'fs-3',
+        name: 'Grade 11 Science Stream',
+        description: 'Includes additional lab fees for science subjects.',
+        feeTypes: [
+            { id: 'ft-1', name: 'Tuition Fee', amount: 15000, frequency: 'Quarterly' },
+            { id: 'ft-2', name: 'Lab Fee', amount: 3000, frequency: 'Annual' },
+        ]
+    },
+     {
+        id: 'fs-4',
+        name: 'New Admission (Grade 9)',
+        description: 'One-time admission fees included.',
+        feeTypes: [
+             { id: 'ft-7', name: 'Admission Fee', amount: 25000, frequency: 'One-Time' },
+             { id: 'ft-8', name: 'Security Deposit', amount: 10000, frequency: 'One-Time' },
+        ]
+    }
 ];

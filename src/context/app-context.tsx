@@ -3,7 +3,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
-import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments, Invoice, initialInvoices, FeePayment, initialFeePayments } from "@/lib/placeholder-data";
+import { Student, Applicant, LeaveRequest, TCRequest, SeatManagementData, initialSeatManagementData, Staff, initialStaff, StaffLeaveRequest, initialStaffLeaveRequests, PerformanceAppraisal, initialPerformanceAppraisals, AcademicStructure, initialAcademicStructure, Subject, initialSubjects, Stream, initialStreams, UnitPlan, initialUnitPlans, Timetable, initialTimetables, Resource, initialResources, ResourceBooking, initialResourceBookings, WorkloadPolicy, initialWorkloadPolicies, DigitalResource, initialDigitalResources, Exam, initialExams, GradingScale, initialGradingScales, WeightageConfig, initialWeightageConfig, CoScholasticParameter, initialCoScholasticParameters, Book, initialBooks, BookIssuance, initialBookIssuances, Question, initialQuestions, PortfolioTemplate, initialPortfolios, StudentPortfolio, initialStudentPortfolios, PortfolioSubmission, FormativeAssessment, initialFormativeAssessments, Invoice, initialInvoices, FeePayment, initialFeePayments, FeeStructure, initialFeeStructures } from "@/lib/placeholder-data";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
@@ -66,6 +66,7 @@ interface AppContextType {
   formativeAssessments: FormativeAssessment[];
   invoices: Invoice[];
   feePayments: FeePayment[];
+  feeStructures: FeeStructure[];
 
   addStudent: (student: NewStudentData) => Promise<void>;
   bulkAddStudents: (students: NewStudentData[]) => Promise<void>;
@@ -151,6 +152,7 @@ interface AppContextType {
     formativeAssessments: boolean;
     invoices: boolean;
     feePayments: boolean;
+    feeStructures: boolean;
   };
 }
 
@@ -186,6 +188,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [formativeAssessments, setFormativeAssessments] = useState<FormativeAssessment[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [feePayments, setFeePayments] = useState<FeePayment[]>([]);
+  const [feeStructures, setFeeStructures] = useState<FeeStructure[]>([]);
   
   const [loading, setLoading] = useState({
     students: true,
@@ -215,6 +218,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     formativeAssessments: true,
     invoices: true,
     feePayments: true,
+    feeStructures: true,
   });
 
   const setLoadingState = (key: keyof AppContextType['loading'], value: boolean) => {
@@ -279,6 +283,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     seedData('formativeAssessments', initialFormativeAssessments);
     seedData('invoices', initialInvoices);
     seedData('feePayments', initialFeePayments);
+    seedData('feeStructures', initialFeeStructures);
 
 
     const unsubStudents = onSnapshot(collection(db, "students"), (snapshot) => {
@@ -465,6 +470,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setLoadingState('feePayments', false);
     }, (error) => { console.error("Fee Payments listener error:", error); setLoadingState('feePayments', false); });
 
+    const unsubFeeStructures = onSnapshot(collection(db, "feeStructures"), (snapshot) => {
+        const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FeeStructure));
+        setFeeStructures(list);
+        setLoadingState('feeStructures', false);
+    }, (error) => { console.error("Fee Structures listener error:", error); setLoadingState('feeStructures', false); });
+
 
     return () => {
         unsubStudents();
@@ -496,6 +507,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         unsubFormativeAssessments();
         unsubInvoices();
         unsubFeePayments();
+        unsubFeeStructures();
     };
   }, []);
 
@@ -985,6 +997,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         formativeAssessments,
         invoices,
         feePayments,
+        feeStructures,
         addStudent, 
         bulkAddStudents, 
         updateStudent, 
