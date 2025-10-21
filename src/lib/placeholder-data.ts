@@ -718,3 +718,26 @@ export const initialFeeStructures: FeeStructure[] = [
         ]
     }
 ];
+
+export type StudentAttendance = {
+    id: string;
+    date: string; // YYYY-MM-DD
+    grade: number;
+    section: string;
+    records: {
+        [studentId: string]: 'Present' | 'Absent' | 'Late' | 'Excused';
+    };
+};
+
+export const initialAttendance: StudentAttendance[] = [
+    {
+        id: 'att-2024-07-29-10-A',
+        date: '2024-07-29',
+        grade: 10,
+        section: 'A',
+        records: {
+            'stu-10-a-01': 'Present',
+            'stu-10-a-02': 'Absent',
+        }
+    }
+];
