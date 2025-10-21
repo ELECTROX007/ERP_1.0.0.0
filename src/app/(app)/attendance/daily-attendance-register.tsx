@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useApp } from '@/context/app-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,46 +17,71 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { CalendarIcon, CheckCheck, Loader2, Search, Check } from 'lucide-react';
+import { CalendarIcon, CheckCheck, Loader2, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { Student } from '@/lib/placeholder-data';
+import { Student, StudentAttendance } from '@/lib/placeholder-data';
+import { useToast } from '@/hooks/use-toast';
 
 type AttendanceStatus = 'Present' | 'Absent' | 'Late' | 'Excused';
 
 export function DailyAttendanceRegister() {
     const { students, attendance, updateAttendance, loading } = useApp();
     const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-    const [selectedGrade, setSelectedGrade] = useState('9');
+    const [selectedGrade, setSelectedGrade] = useState('10');
     const [selectedSection, setSelectedSection] = useState('A');
     const [searchQuery, setSearchQuery] = useState('');
-    const [filterStatus, setFilterStatus] = useState<AttendanceStatus | 'All'>('All');
+    const [filterStatus, setFilterStatus] = useState<AttendanceStatus | 'All' | 'Not Marked'>('All');
+    const { toast } = useToast();
+    const [isSaving, setIsSaving] = useState(false);
     
     const formattedDate = format(selectedDate, 'yyyy-MM-dd');
 
     const [attendanceData, setAttendanceData] = useState<Record<string, AttendanceStatus>>({});
 
+    const studentsForClass = useMemo(() => {
+        return students.filter(s => String(s.grade) === selectedGrade && s.section === selectedSection);
+    }, [students, selectedGrade, selectedSection]);
+
+
+    useEffect(() => {
+        const attendanceRecordForDate = attendance.find(a => a.date === formattedDate && a.grade === parseInt(selectedGrade) && a.section === selectedSection);
+        
+        const initialStatus: Record<string, AttendanceStatus> = {};
+        studentsForClass.forEach(student => {
+            if (attendanceRecordForDate && attendanceRecordForDate.records[student.id]) {
+                initialStatus[student.id] = attendanceRecordForDate.records[student.id];
+            } else {
+                // 'Not Marked' is an internal state, handled by lack of key
+            }
+        });
+        setAttendanceData(initialStatus);
+
+    }, [selectedDate, selectedGrade, selectedSection, attendance, studentsForClass, formattedDate]);
+
+
     const filteredStudents = useMemo(() => {
-        return students
-            .filter(s => String(s.grade) === selectedGrade && s.section === selectedSection)
+        return studentsForClass
             .filter(s => {
                 const searchLower = searchQuery.toLowerCase();
                 return `${s.firstName} ${s.lastName}`.toLowerCase().includes(searchLower) || String(s.id).toLowerCase().includes(searchLower);
             })
             .filter(s => {
                 if (filterStatus === 'All') return true;
-                return attendanceData[s.id] === filterStatus;
+                const status = attendanceData[s.id];
+                if (filterStatus === 'Not Marked') return !status;
+                return status === filterStatus;
             });
-    }, [students, selectedGrade, selectedSection, searchQuery, filterStatus, attendanceData]);
+    }, [studentsForClass, searchQuery, filterStatus, attendanceData]);
     
     const counts = useMemo(() => {
-        const classStudents = students.filter(s => String(s.grade) === selectedGrade && s.section === selectedSection);
-        const present = classStudents.filter(s => attendanceData[s.id] === 'Present').length;
-        const absent = classStudents.filter(s => attendanceData[s.id] === 'Absent').length;
-        const late = classStudents.filter(s => attendanceData[s.id] === 'Late').length;
-        const excused = classStudents.filter(s => attendanceData[s.id] === 'Excused').length;
-        return { all: classStudents.length, present, absent, late, excused };
-    }, [attendanceData, students, selectedGrade, selectedSection]);
+        const present = Object.values(attendanceData).filter(s => s === 'Present').length;
+        const absent = Object.values(attendanceData).filter(s => s === 'Absent').length;
+        const late = Object.values(attendanceData).filter(s => s === 'Late').length;
+        const excused = Object.values(attendanceData).filter(s => s === 'Excused').length;
+        const notMarked = studentsForClass.length - (present + absent + late + excused);
+        return { all: studentsForClass.length, present, absent, late, excused, notMarked };
+    }, [attendanceData, studentsForClass.length]);
 
 
     const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
@@ -64,15 +90,29 @@ export function DailyAttendanceRegister() {
     
     const handleMarkAllPresent = () => {
         const allPresent: Record<string, AttendanceStatus> = {};
-        students.filter(s => String(s.grade) === selectedGrade && s.section === selectedSection).forEach(s => {
+        studentsForClass.forEach(s => {
             allPresent[s.id] = 'Present';
         });
         setAttendanceData(allPresent);
     };
 
     const handleSave = async () => {
-        // Here you would call the context function to save to Firestore
-        console.log("Saving attendance for", formattedDate, attendanceData);
+        setIsSaving(true);
+        try {
+            await updateAttendance(formattedDate, parseInt(selectedGrade), selectedSection, attendanceData);
+            toast({
+                title: "Attendance Saved",
+                description: `Attendance for Grade ${selectedGrade}${selectedSection} on ${formattedDate} has been saved.`,
+            });
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to save attendance.",
+            });
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -101,12 +141,13 @@ export function DailyAttendanceRegister() {
                     </div>
                 </div>
                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
-                    <ToggleGroup type="single" variant="outline" value={filterStatus} onValueChange={(val: AttendanceStatus | 'All') => val && setFilterStatus(val)}>
+                    <ToggleGroup type="single" variant="outline" value={filterStatus} onValueChange={(val: AttendanceStatus | 'All' | 'Not Marked') => val && setFilterStatus(val)}>
                         <ToggleGroupItem value="All">All ({counts.all})</ToggleGroupItem>
                         <ToggleGroupItem value="Present">Present ({counts.present})</ToggleGroupItem>
                         <ToggleGroupItem value="Absent">Absent ({counts.absent})</ToggleGroupItem>
                         <ToggleGroupItem value="Late">Late ({counts.late})</ToggleGroupItem>
                         <ToggleGroupItem value="Excused">Excused ({counts.excused})</ToggleGroupItem>
+                        <ToggleGroupItem value="Not Marked">Not Marked ({counts.notMarked})</ToggleGroupItem>
                     </ToggleGroup>
                     <div className="flex items-center gap-2">
                          <div className="relative">
@@ -144,13 +185,24 @@ export function DailyAttendanceRegister() {
                                     </TableCell>
                                 </TableRow>
                             ))}
+                             {!loading.students && filteredStudents.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="h-24 text-center text-muted-foreground">
+                                        No students found for the selected filters.
+                                    </TableCell>
+                                </TableRow>
+                             )}
                         </TableBody>
                     </Table>
                 </div>
                  <div className="flex justify-end pt-4">
-                    <Button onClick={handleSave}>Save Attendance</Button>
+                    <Button onClick={handleSave} disabled={isSaving}>
+                        {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                        Save Attendance
+                    </Button>
                 </div>
             </CardContent>
         </Card>
     );
 }
+    
