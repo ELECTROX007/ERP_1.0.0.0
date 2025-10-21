@@ -1,0 +1,156 @@
+"use client";
+
+import { useState, useMemo } from 'react';
+import { useApp } from '@/context/app-context';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { CalendarIcon, CheckCheck, Loader2, Search, Check } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { Student } from '@/lib/placeholder-data';
+
+type AttendanceStatus = 'Present' | 'Absent' | 'Late' | 'Excused';
+
+export function DailyAttendanceRegister() {
+    const { students, attendance, updateAttendance, loading } = useApp();
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [selectedGrade, setSelectedGrade] = useState('9');
+    const [selectedSection, setSelectedSection] = useState('A');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [filterStatus, setFilterStatus] = useState<AttendanceStatus | 'All'>('All');
+    
+    const formattedDate = format(selectedDate, 'yyyy-MM-dd');
+
+    const [attendanceData, setAttendanceData] = useState<Record<string, AttendanceStatus>>({});
+
+    const filteredStudents = useMemo(() => {
+        return students
+            .filter(s => String(s.grade) === selectedGrade && s.section === selectedSection)
+            .filter(s => {
+                const searchLower = searchQuery.toLowerCase();
+                return `${s.firstName} ${s.lastName}`.toLowerCase().includes(searchLower) || String(s.id).toLowerCase().includes(searchLower);
+            })
+            .filter(s => {
+                if (filterStatus === 'All') return true;
+                return attendanceData[s.id] === filterStatus;
+            });
+    }, [students, selectedGrade, selectedSection, searchQuery, filterStatus, attendanceData]);
+    
+    const counts = useMemo(() => {
+        const classStudents = students.filter(s => String(s.grade) === selectedGrade && s.section === selectedSection);
+        const present = classStudents.filter(s => attendanceData[s.id] === 'Present').length;
+        const absent = classStudents.filter(s => attendanceData[s.id] === 'Absent').length;
+        const late = classStudents.filter(s => attendanceData[s.id] === 'Late').length;
+        const excused = classStudents.filter(s => attendanceData[s.id] === 'Excused').length;
+        return { all: classStudents.length, present, absent, late, excused };
+    }, [attendanceData, students, selectedGrade, selectedSection]);
+
+
+    const handleStatusChange = (studentId: string, status: AttendanceStatus) => {
+        setAttendanceData(prev => ({ ...prev, [studentId]: status }));
+    };
+    
+    const handleMarkAllPresent = () => {
+        const allPresent: Record<string, AttendanceStatus> = {};
+        students.filter(s => String(s.grade) === selectedGrade && s.section === selectedSection).forEach(s => {
+            allPresent[s.id] = 'Present';
+        });
+        setAttendanceData(allPresent);
+    };
+
+    const handleSave = async () => {
+        // Here you would call the context function to save to Firestore
+        console.log("Saving attendance for", formattedDate, attendanceData);
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <CardTitle>Today's Register</CardTitle>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Select value={selectedGrade} onValueChange={setSelectedGrade}>
+                            <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
+                            <SelectContent>{Array.from({length: 12}, (_, i) => String(i+1)).map(g => (<SelectItem key={g} value={g}>Class {g}</SelectItem>))}</SelectContent>
+                        </Select>
+                        <Select value={selectedSection} onValueChange={setSelectedSection}>
+                            <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="A">Section A</SelectItem><SelectItem value="B">Section B</SelectItem><SelectItem value="C">Section C</SelectItem></SelectContent>
+                        </Select>
+                         <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant={"outline"} className={cn("w-[240px] justify-start text-left font-normal", !selectedDate && "text-muted-foreground")}>
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={selectedDate} onSelect={(d) => d && setSelectedDate(d)} initialFocus /></PopoverContent>
+                        </Popover>
+                    </div>
+                </div>
+                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+                    <ToggleGroup type="single" variant="outline" value={filterStatus} onValueChange={(val: AttendanceStatus | 'All') => val && setFilterStatus(val)}>
+                        <ToggleGroupItem value="All">All ({counts.all})</ToggleGroupItem>
+                        <ToggleGroupItem value="Present">Present ({counts.present})</ToggleGroupItem>
+                        <ToggleGroupItem value="Absent">Absent ({counts.absent})</ToggleGroupItem>
+                        <ToggleGroupItem value="Late">Late ({counts.late})</ToggleGroupItem>
+                        <ToggleGroupItem value="Excused">Excused ({counts.excused})</ToggleGroupItem>
+                    </ToggleGroup>
+                    <div className="flex items-center gap-2">
+                         <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input placeholder="Search by name..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10"/>
+                         </div>
+                        <Button onClick={handleMarkAllPresent}><CheckCheck className="mr-2 h-4 w-4" /> Mark All Present</Button>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="rounded-md border">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[100px]">Roll No.</TableHead>
+                                <TableHead>Student Name</TableHead>
+                                <TableHead className="text-right">Status</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loading.students ? (
+                                <TableRow><TableCell colSpan={3} className="h-24 text-center"><Loader2 className="animate-spin text-muted-foreground" /></TableCell></TableRow>
+                            ) : filteredStudents.map((student, index) => (
+                                <TableRow key={student.id}>
+                                    <TableCell>{index + 1}</TableCell>
+                                    <TableCell className="font-medium">{student.firstName} {student.lastName}</TableCell>
+                                    <TableCell className="text-right">
+                                        <ToggleGroup type="single" size="sm" value={attendanceData[student.id]} onValueChange={(value) => handleStatusChange(student.id, value as AttendanceStatus)}>
+                                            <ToggleGroupItem value="Present" className="text-green-600 data-[state=on]:bg-green-100 data-[state=on]:text-green-700 border-green-200">Present</ToggleGroupItem>
+                                            <ToggleGroupItem value="Absent" className="text-red-600 data-[state=on]:bg-red-100 data-[state=on]:text-red-700 border-red-200">Absent</ToggleGroupItem>
+                                            <ToggleGroupItem value="Late" className="text-yellow-600 data-[state=on]:bg-yellow-100 data-[state=on]:text-yellow-700 border-yellow-200">Late</ToggleGroupItem>
+                                            <ToggleGroupItem value="Excused" className="text-blue-600 data-[state=on]:bg-blue-100 data-[state=on]:text-blue-700 border-blue-200">Excused</ToggleGroupItem>
+                                        </ToggleGroup>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+                 <div className="flex justify-end pt-4">
+                    <Button onClick={handleSave}>Save Attendance</Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
