@@ -119,6 +119,7 @@ export function DailyAttendanceRegister() {
     const handleExport = () => {
         const dataToExport = filteredStudents.map((student, index) => ({
             'Roll No.': index + 1,
+            'Admission No.': student.id,
             'Student Name': `${student.firstName} ${student.lastName}`,
             'Status': attendanceData[student.id] || 'Not Marked'
         }));
@@ -189,16 +190,18 @@ export function DailyAttendanceRegister() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-[100px]">Roll No.</TableHead>
+                                <TableHead>Admission No.</TableHead>
                                 <TableHead>Student Name</TableHead>
                                 <TableHead className="text-right">Status</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loading.students ? (
-                                <TableRow><TableCell colSpan={3} className="h-24 text-center"><Loader2 className="animate-spin text-muted-foreground" /></TableCell></TableRow>
+                                <TableRow><TableCell colSpan={4} className="h-24 text-center"><Loader2 className="animate-spin text-muted-foreground" /></TableCell></TableRow>
                             ) : filteredStudents.map((student, index) => (
                                 <TableRow key={student.id}>
                                     <TableCell>{index + 1}</TableCell>
+                                    <TableCell>{student.id}</TableCell>
                                     <TableCell className="font-medium">{student.firstName} {student.lastName}</TableCell>
                                     <TableCell className="text-right">
                                         <ToggleGroup type="single" size="sm" value={attendanceData[student.id]} onValueChange={(value) => handleStatusChange(student.id, value as AttendanceStatus)}>
@@ -212,7 +215,7 @@ export function DailyAttendanceRegister() {
                             ))}
                              {!loading.students && filteredStudents.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={3} className="h-24 text-center text-muted-foreground">
+                                    <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
                                         No students found for the selected filters.
                                     </TableCell>
                                 </TableRow>
