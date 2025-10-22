@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StaffDirectory } from "./staff-directory";
 import { LeaveManagement } from "./leave/leave-management";
 import { PerformanceManagement } from "./performance/performance-management";
+import { StaffAttendanceLeave } from "./attendance-leave";
 
 export default function StaffPage() {
   return (
@@ -28,14 +29,14 @@ export default function StaffPage() {
       <Tabs defaultValue="database">
         <TabsList>
           <TabsTrigger value="database">Staff Database</TabsTrigger>
-          <TabsTrigger value="leave">Leave Management</TabsTrigger>
+          <TabsTrigger value="attendance">Attendance &amp; Leave</TabsTrigger>
           <TabsTrigger value="performance">Performance Management</TabsTrigger>
         </TabsList>
         <TabsContent value="database" className="mt-6">
           <StaffDirectory />
         </TabsContent>
-        <TabsContent value="leave" className="mt-6">
-          <LeaveManagement />
+        <TabsContent value="attendance" className="mt-6">
+          <StaffAttendanceLeave />
         </TabsContent>
         <TabsContent value="performance" className="mt-6">
           <PerformanceManagement />
