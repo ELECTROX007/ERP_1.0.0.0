@@ -1,33 +1,60 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useApp } from "@/context/app-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Search } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 
 export function StaffAccessTab() {
     const { staff, loading } = useApp();
+    const [searchQuery, setSearchQuery] = useState("");
 
     const staffWithAccess = useMemo(() => {
-        return staff.map(s => ({
+        const baseData = staff.map(s => ({
             ...s,
             accessLevel: s.department === 'Administration' ? 'Admin' : 'Teacher',
             loginStatus: 'Active', // This would come from a user record in a real system
         }));
-    }, [staff]);
+        
+        if (!searchQuery) {
+            return baseData;
+        }
+
+        const lowercasedQuery = searchQuery.toLowerCase();
+        return baseData.filter(user => 
+            user.name.toLowerCase().includes(lowercasedQuery) ||
+            user.role.toLowerCase().includes(lowercasedQuery) ||
+            user.department.toLowerCase().includes(lowercasedQuery)
+        );
+
+    }, [staff, searchQuery]);
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Staff Access Control</CardTitle>
-                <CardDescription>Assign roles and manage login credentials for staff members.</CardDescription>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <CardTitle>Staff Access Control</CardTitle>
+                        <CardDescription>Assign roles and manage login credentials for staff members.</CardDescription>
+                    </div>
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Filter by name, role, department..." 
+                            className="pl-8"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+                </div>
             </CardHeader>
             <CardContent>
                 {loading.staff ? (
