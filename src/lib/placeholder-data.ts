@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -626,12 +627,6 @@ export const initialFormativeAssessments: FormativeAssessment[] = [
     { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
 ];
 
-export type InvoiceItem = {
-    description: string;
-    amount: number;
-    discount?: number;
-};
-
 export type Invoice = {
     id: string;
     studentId: string;
@@ -739,6 +734,29 @@ export const initialAttendance: StudentAttendance[] = [
         records: {
             'stu-10-a-01': 'Present',
             'stu-10-a-02': 'Absent',
+        }
+    }
+];
+
+export type StaffAttendance = {
+    id: string;
+    date: string; // YYYY-MM-DD
+    department: string;
+    records: {
+        [staffId: string]: 'Present' | 'Absent' | 'On Leave' | 'Half Day';
+    };
+};
+
+export const initialStaffAttendance: StaffAttendance[] = [
+    {
+        id: 'staff-att-2024-07-29-Academics',
+        date: '2024-07-29',
+        department: 'Academics',
+        records: {
+            'STF003': 'Present',
+            'STF005': 'On Leave',
+            'STF007': 'Present',
+            'STF008': 'Absent',
         }
     }
 ];
