@@ -20,7 +20,7 @@ const navItems = {
       administration: [
         { href: '/students', label: 'Student Management', icon: Users },
         { href: '/staff', label: 'Staff Management', icon: Briefcase },
-        { href: '/communication', label: 'Communication', icon: MessageSquare },
+        { href: '/communication', label: 'Access Control', icon: ShieldCheck },
       ],
       academic: [
         { href: '/curriculum', label: 'Curriculum', icon: FolderKanban },
