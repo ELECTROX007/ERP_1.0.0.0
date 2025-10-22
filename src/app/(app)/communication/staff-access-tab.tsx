@@ -127,18 +127,19 @@ export function StaffAccessTab() {
                                                 <DropdownMenuItem onClick={() => handleAction(user.id, 'resend')} disabled={user.status !== 'Invited'}>
                                                     Resend Invitation
                                                 </DropdownMenuItem>
-                                                {user.status === 'Active' ? (
-                                                     <DropdownMenuItem
-                                                        className="text-destructive focus:text-destructive"
-                                                        onClick={() => handleStatusChange(user.id, 'Disabled')}
-                                                    >
-                                                        Disable Account
-                                                    </DropdownMenuItem>
-                                                ) : (
-                                                    <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'Active')}>
-                                                        Enable Account
-                                                    </DropdownMenuItem>
-                                                )}
+                                                <DropdownMenuItem
+                                                    onClick={() => handleStatusChange(user.id, 'Active')}
+                                                    disabled={user.status === 'Active'}
+                                                >
+                                                    Enable Account
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    className="text-destructive focus:text-destructive"
+                                                    onClick={() => handleStatusChange(user.id, 'Disabled')}
+                                                    disabled={user.status === 'Disabled'}
+                                                >
+                                                    Disable Account
+                                                </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
