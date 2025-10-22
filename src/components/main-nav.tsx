@@ -19,7 +19,8 @@ const navItems = {
   admin: {
       administration: [
         { href: '/students', label: 'Student Management', icon: Users },
-        { href: '/staff', label: 'Staff Management', icon: Briefcase }
+        { href: '/staff', label: 'Staff Management', icon: Briefcase },
+        { href: '/communication', label: 'Communication', icon: MessageSquare },
       ],
       academic: [
         { href: '/curriculum', label: 'Curriculum', icon: FolderKanban },
@@ -41,11 +42,6 @@ const navItems = {
         { href: '#', label: 'Finance Settings', icon: Settings },
         { href: '#', label: 'Audit & Archive', icon: ShieldCheck },
       ],
-      communication: [
-        { href: '/communication?tab=notifications', label: 'Notifications', icon: Bell },
-        { href: '/communication?tab=events', label: 'Events', icon: Calendar },
-        { href: '/communication?tab=messaging', label: 'Messaging', icon: MessageSquare },
-      ]
   },
   teacher: {
       academic: [
@@ -109,16 +105,6 @@ const AdminNav = () => {
                 {navItems.admin.finance.map((item) => (
                     <SidebarMenuItem key={item.label}>
                         <SidebarMenuButton asChild isActive={pathname.startsWith(item.href) && item.href !== '#'} tooltip={{ children: item.label }} disabled={item.href === '#'}>
-                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarGroup>
-             <SidebarGroup>
-                <SidebarGroupLabel>Communication</SidebarGroupLabel>
-                {navItems.admin.communication.map((item) => (
-                    <SidebarMenuItem key={item.label}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith('/communication') && item.href.includes(usePathname())} tooltip={{ children: item.label }}>
                             <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
