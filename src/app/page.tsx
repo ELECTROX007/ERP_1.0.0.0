@@ -65,7 +65,7 @@ export default function Home() {
           <Logo />
           <div className="flex items-center gap-4">
             <Button asChild>
-                <Link href="/apply">Apply Now</Link>
+                <Link href="/apply">Apply for Admission</Link>
             </Button>
             <Button asChild variant="secondary">
                 <Link href="/login">Login</Link>

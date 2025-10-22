@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/context/auth-context";
@@ -5,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
-import { users } from "@/lib/placeholder-data";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -23,7 +24,7 @@ const formSchema = z.object({
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, fetchUser } = useAuth();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -35,22 +36,33 @@ export default function LoginPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    const user = users.find(u => u.email === values.email && u.role === values.role);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const user = await fetchUser(values.email, values.role);
 
-    if (user) {
-      login(values.email, values.role);
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${user.name}!`,
-      });
-      router.push("/dashboard");
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "Invalid email, password, or role. Please try again.",
-      });
+      if (user) {
+        // In a real app, you would also verify the password here.
+        // For this demo, we are skipping password verification.
+        login(user);
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${user.name}!`,
+        });
+        router.push("/dashboard");
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "No user found with that email and role. Please try again.",
+        });
+      }
+    } catch(e) {
+        console.error("Login error:", e);
+        toast({
+            variant: "destructive",
+            title: "Login Error",
+            description: "An unexpected error occurred during login.",
+        });
     }
   }
 
@@ -73,18 +85,18 @@ export default function LoginPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Email</FormLabel>
-                    <FormControl>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select your email" />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="admin@educentral.com">admin@educentral.com</SelectItem>
-                                <SelectItem value="teacher@educentral.com">teacher@educentral.com</SelectItem>
-                                <SelectItem value="student@educentral.com">student@educentral.com</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </FormControl>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="admin@educentral.com">admin@educentral.com</SelectItem>
+                            <SelectItem value="maria.g@educentral.com">maria.g@educentral.com (Teacher)</SelectItem>
+                            <SelectItem value="priya.sharma@example.com">priya.sharma@example.com (Student)</SelectItem>
+                        </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -127,7 +139,8 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Login
               </Button>
             </form>
