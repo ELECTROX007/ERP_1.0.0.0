@@ -7,6 +7,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,8 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useApp } from "@/context/app-context";
-import { User } from "@/lib/placeholder-data";
+import { User, Staff } from "@/lib/placeholder-data";
 
 const emailFormSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -32,7 +33,6 @@ const staffIdFormSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const { login, fetchUser } = useAuth();
-  const { staff } = useApp();
   const { toast } = useToast();
 
   const emailForm = useForm<z.infer<typeof emailFormSchema>>({
@@ -81,9 +81,11 @@ export default function LoginPage() {
 
   async function onStaffIdSubmit(values: z.infer<typeof staffIdFormSchema>) {
     try {
-      const staffMember = staff.find(s => s.id === values.staffId);
+      const staffDocRef = doc(db, "staff", values.staffId);
+      const staffDocSnap = await getDoc(staffDocRef);
 
-      if (staffMember) {
+      if (staffDocSnap.exists()) {
+        const staffMember = { id: staffDocSnap.id, ...staffDocSnap.data() } as Staff;
         const user: User = {
             id: staffMember.id,
             name: staffMember.name,
@@ -223,5 +225,3 @@ export default function LoginPage() {
     </main>
   );
 }
-
-    
