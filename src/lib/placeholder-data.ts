@@ -80,17 +80,19 @@ export type Staff = {
   email: string;
   phone: string;
   avatar: string;
-}
+  accessLevel: 'Admin' | 'Teacher' | 'Support Staff';
+  status: 'Active' | 'Invited' | 'Disabled';
+};
 
 export const initialStaff: Staff[] = [
-    { id: 'STF001', name: 'Dr. Evelyn Reed', role: 'Principal', department: 'Administration', email: 'principal@educentral.com', phone: '123-456-7890', avatar: 'https://picsum.photos/seed/staff1/100/100' },
-    { id: 'STF002', name: 'Mr. David Chen', role: 'Vice Principal', department: 'Administration', email: 'vp@educentral.com', phone: '123-456-7891', avatar: 'https://picsum.photos/seed/staff2/100/100' },
-    { id: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', department: 'Academics', email: 'maria.g@educentral.com', phone: '123-456-7892', avatar: 'https://picsum.photos/seed/staff3/100/100' },
-    { id: 'STF004', name: 'Mr. Samuel Jones', role: 'Librarian', department: 'Library', email: 'sam.j@educentral.com', phone: '123-456-7893', avatar: 'https://picsum.photos/seed/staff4/100/100' },
-    { id: 'STF005', name: 'Anjali Gupta', role: 'Science Teacher', department: 'Academics', email: 'anjali.g@educentral.com', phone: '123-456-7894', avatar: 'https://picsum.photos/seed/staff5/100/100' },
-    { id: 'STF006', name: 'Rajesh Singh', role: 'Sports Coach', department: 'Sports', email: 'rajesh.s@educentral.com', phone: '123-456-7895', avatar: 'https://picsum.photos/seed/staff6/100/100' },
-    { id: 'STF007', name: 'S. Verma', role: 'Physics Teacher', department: 'Academics', email: 's.verma@educentral.com', phone: '123-456-7896', avatar: 'https://picsum.photos/seed/staff7/100/100' },
-    { id: 'STF008', name: 'A. Kaur', role: 'Chemistry Teacher', department: 'Academics', email: 'a.kaur@educentral.com', phone: '123-456-7897', avatar: 'https://picsum.photos/seed/staff8/100/100' },
+    { id: 'STF001', name: 'Dr. Evelyn Reed', role: 'Principal', department: 'Administration', email: 'principal@educentral.com', phone: '123-456-7890', avatar: 'https://picsum.photos/seed/staff1/100/100', accessLevel: 'Admin', status: 'Active' },
+    { id: 'STF002', name: 'Mr. David Chen', role: 'Vice Principal', department: 'Administration', email: 'vp@educentral.com', phone: '123-456-7891', avatar: 'https://picsum.photos/seed/staff2/100/100', accessLevel: 'Admin', status: 'Active' },
+    { id: 'STF003', name: 'Ms. Maria Garcia', role: 'Head of Mathematics', department: 'Academics', email: 'maria.g@educentral.com', phone: '123-456-7892', avatar: 'https://picsum.photos/seed/staff3/100/100', accessLevel: 'Teacher', status: 'Active' },
+    { id: 'STF004', name: 'Mr. Samuel Jones', role: 'Librarian', department: 'Library', email: 'sam.j@educentral.com', phone: '123-456-7893', avatar: 'https://picsum.photos/seed/staff4/100/100', accessLevel: 'Support Staff', status: 'Active' },
+    { id: 'STF005', name: 'Anjali Gupta', role: 'Science Teacher', department: 'Academics', email: 'anjali.g@educentral.com', phone: '123-456-7894', avatar: 'https://picsum.photos/seed/staff5/100/100', accessLevel: 'Teacher', status: 'Active' },
+    { id: 'STF006', name: 'Rajesh Singh', role: 'Sports Coach', department: 'Sports', email: 'rajesh.s@educentral.com', phone: '123-456-7895', avatar: 'https://picsum.photos/seed/staff6/100/100', accessLevel: 'Support Staff', status: 'Invited' },
+    { id: 'STF007', name: 'S. Verma', role: 'Physics Teacher', department: 'Academics', email: 's.verma@educentral.com', phone: '123-456-7896', avatar: 'https://picsum.photos/seed/staff7/100/100', accessLevel: 'Teacher', status: 'Active' },
+    { id: 'STF008', name: 'A. Kaur', role: 'Chemistry Teacher', department: 'Academics', email: 'a.kaur@educentral.com', phone: '123-456-7897', avatar: 'https://picsum.photos/seed/staff8/100/100', accessLevel: 'Teacher', status: 'Disabled' },
 ];
 
 export const initialStudents: Student[] = [
@@ -626,6 +628,12 @@ export const initialFormativeAssessments: FormativeAssessment[] = [
     { id: 'fa3', studentId: 'stu-10-b-01', studentName: 'Rohan Verma', grade: 10, section: 'B', subject: 'Science', quiz: '9/10', project: 'A+', observation: 'Excellent participation' },
     { id: 'fa4', studentId: 'stu-9-a-01', studentName: 'Meera Krishnan', grade: 9, section: 'A', subject: 'Mathematics', quiz: '7/10', project: 'A', observation: 'Shows strong analytical skills.' },
 ];
+
+export type InvoiceItem = {
+    description: string;
+    amount: number;
+    discount?: number;
+};
 
 export type Invoice = {
     id: string;

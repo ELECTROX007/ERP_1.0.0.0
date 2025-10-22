@@ -12,30 +12,50 @@ import { MoreHorizontal, Search } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Staff } from "@/lib/placeholder-data";
 
 export function StaffAccessTab() {
-    const { staff, loading } = useApp();
+    const { staff, loading, updateStaffMember } = useApp();
     const [searchQuery, setSearchQuery] = useState("");
+    const { toast } = useToast();
 
-    const staffWithAccess = useMemo(() => {
-        const baseData = staff.map(s => ({
-            ...s,
-            accessLevel: s.department === 'Administration' ? 'Admin' : 'Teacher',
-            loginStatus: 'Active', // This would come from a user record in a real system
-        }));
-        
+    const filteredStaff = useMemo(() => {
         if (!searchQuery) {
-            return baseData;
+            return staff;
         }
 
         const lowercasedQuery = searchQuery.toLowerCase();
-        return baseData.filter(user => 
+        return staff.filter(user => 
             user.name.toLowerCase().includes(lowercasedQuery) ||
             user.role.toLowerCase().includes(lowercasedQuery) ||
             user.department.toLowerCase().includes(lowercasedQuery)
         );
 
     }, [staff, searchQuery]);
+
+    const handleAccessLevelChange = async (staffId: string, accessLevel: Staff['accessLevel']) => {
+        try {
+            await updateStaffMember(staffId, { accessLevel });
+            toast({ title: "Success", description: "Access level updated." });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update access level." });
+        }
+    };
+    
+    const handleStatusChange = async (staffId: string, status: Staff['status']) => {
+        try {
+            await updateStaffMember(staffId, { status });
+            toast({ title: "Success", description: "Login status updated." });
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: "Failed to update status." });
+        }
+    };
+    
+    const handleAction = (staffId: string, action: 'reset' | 'resend') => {
+        toast({ title: "Action Triggered", description: `The '${action}' action for staff ID ${staffId} would be handled here.`});
+    };
+
 
     return (
         <Card>
@@ -74,13 +94,13 @@ export function StaffAccessTab() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {staffWithAccess.map(user => (
+                            {filteredStaff.map(user => (
                                 <TableRow key={user.id}>
                                     <TableCell className="font-medium">{user.name}</TableCell>
                                     <TableCell>{user.department}</TableCell>
                                     <TableCell>{user.role}</TableCell>
                                     <TableCell>
-                                        <Select value={user.accessLevel}>
+                                        <Select value={user.accessLevel} onValueChange={(value: Staff['accessLevel']) => handleAccessLevelChange(user.id, value)}>
                                             <SelectTrigger className="w-32">
                                                 <SelectValue />
                                             </SelectTrigger>
@@ -92,7 +112,10 @@ export function StaffAccessTab() {
                                         </Select>
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant={user.loginStatus === 'Active' ? 'default' : 'secondary'}>{user.loginStatus}</Badge>
+                                        <Badge variant={
+                                            user.status === 'Active' ? 'default' : 
+                                            user.status === 'Disabled' ? 'destructive' : 'secondary'
+                                        }>{user.status}</Badge>
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <DropdownMenu>
@@ -100,9 +123,16 @@ export function StaffAccessTab() {
                                                 <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem>Reset Password</DropdownMenuItem>
-                                                <DropdownMenuItem>Resend Invitation</DropdownMenuItem>
-                                                <DropdownMenuItem className="text-destructive focus:text-destructive">Disable Account</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleAction(user.id, 'reset')}>Reset Password</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleAction(user.id, 'resend')} disabled={user.status !== 'Invited'}>
+                                                    Resend Invitation
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem 
+                                                    className="text-destructive focus:text-destructive"
+                                                    onClick={() => handleStatusChange(user.id, user.status === 'Disabled' ? 'Active' : 'Disabled')}
+                                                >
+                                                    {user.status === 'Disabled' ? 'Enable Account' : 'Disable Account'}
+                                                </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
