@@ -19,7 +19,6 @@ import { Logo } from "@/components/logo";
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(1, { message: "Password is required." }),
-  role: z.enum(["admin", "teacher", "student"], { required_error: "You must select a role." }),
 });
 
 export default function LoginPage() {
@@ -32,13 +31,13 @@ export default function LoginPage() {
     defaultValues: {
       email: "",
       password: "password", // Pre-filled for demo purposes
-      role: undefined,
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      const user = await fetchUser(values.email, values.role);
+      // The role is now determined by the fetchUser function
+      const user = await fetchUser(values.email);
 
       if (user) {
         // In a real app, you would also verify the password here.
@@ -53,7 +52,7 @@ export default function LoginPage() {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: "No user found with that email and role. Please try again.",
+          description: "No user found with that email. Please check your credentials and try again.",
         });
       }
     } catch(e) {
@@ -74,7 +73,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Login</CardTitle>
-          <CardDescription>Select your role and enter your credentials to access your dashboard.</CardDescription>
+          <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -92,7 +91,7 @@ export default function LoginPage() {
                             </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                            <SelectItem value="admin@educentral.com">admin@educentral.com</SelectItem>
+                            <SelectItem value="admin@educentral.com">admin@educentral.com (Admin)</SelectItem>
                             <SelectItem value="maria.g@educentral.com">maria.g@educentral.com (Teacher)</SelectItem>
                             <SelectItem value="priya.sharma@example.com">priya.sharma@example.com (Student)</SelectItem>
                         </SelectContent>
@@ -113,28 +112,6 @@ export default function LoginPage() {
                     <FormDescription>
                         Use `password` for the demo.
                     </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Role</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a role" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="admin">Admin</SelectItem>
-                        <SelectItem value="teacher">Teacher</SelectItem>
-                        <SelectItem value="student">Student</SelectItem>
-                      </SelectContent>
-                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -20,7 +20,7 @@ const AuthContext = createContext<
   | (AuthState & {
       login: (user: User) => void;
       logout: () => void;
-      fetchUser: (email: string, role: Role) => Promise<User | null>;
+      fetchUser: (email: string) => Promise<User | null>;
     })
   | undefined
 >(undefined);
@@ -47,14 +47,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: "LOGOUT" });
   };
   
-  const fetchUser = async (email: string, role: Role): Promise<User | null> => {
-    let q;
-    let userRecord: User | null = null;
-    
-    // In a real app, you'd have a single 'users' collection.
-    // For this demo, we check students and staff collections.
-    // The admin user remains a special case from placeholder data.
-    if (email === 'admin@educentral.com' && role === 'admin') {
+  const fetchUser = async (email: string): Promise<User | null> => {
+    if (email === 'admin@educentral.com') {
         return {
           id: '1', 
           name: 'Admin Ali', 
@@ -64,37 +58,47 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
     }
 
-    if (role === 'student') {
-        q = query(collection(db, "students"), where("email", "==", email), limit(1));
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-            const studentDoc = querySnapshot.docs[0];
-            const studentData = studentDoc.data() as Student;
-            userRecord = {
-                id: studentDoc.id,
-                name: `${studentData.firstName} ${studentData.lastName}`,
-                email: studentData.email,
-                avatar: studentData.avatar,
-                role: 'student'
-            };
+    // Check staff collection first
+    let q = query(collection(db, "staff"), where("email", "==", email), limit(1));
+    let querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+        const staffDoc = querySnapshot.docs[0];
+        const staffData = staffDoc.data() as Staff;
+        // Determine role from accessLevel
+        let role: Role = 'teacher'; // Default for staff
+        if (staffData.accessLevel === 'Admin') {
+            role = 'admin';
+        } else if (staffData.accessLevel === 'Teacher') {
+            role = 'teacher';
         }
-    } else if (role === 'teacher') {
-        q = query(collection(db, "staff"), where("email", "==", email), where("department", "==", "Academics"), limit(1));
-        const querySnapshot = await getDocs(q);
-        if (!querySnapshot.empty) {
-            const staffDoc = querySnapshot.docs[0];
-            const staffData = staffDoc.data() as Staff;
-            userRecord = {
-                id: staffDoc.id,
-                name: staffData.name,
-                email: staffData.email,
-                avatar: staffData.avatar,
-                role: 'teacher'
-            };
-        }
+        
+        return {
+            id: staffDoc.id,
+            name: staffData.name,
+            email: staffData.email,
+            avatar: staffData.avatar,
+            role: role
+        };
+    }
+
+    // If not in staff, check students collection
+    q = query(collection(db, "students"), where("email", "==", email), limit(1));
+    querySnapshot = await getDocs(q);
+
+    if (!querySnapshot.empty) {
+        const studentDoc = querySnapshot.docs[0];
+        const studentData = studentDoc.data() as Student;
+        return {
+            id: studentDoc.id,
+            name: `${studentData.firstName} ${studentData.lastName}`,
+            email: studentData.email,
+            avatar: studentData.avatar,
+            role: 'student'
+        };
     }
     
-    return userRecord;
+    return null;
   }
 
 
