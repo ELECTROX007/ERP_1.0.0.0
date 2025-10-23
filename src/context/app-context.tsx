@@ -8,8 +8,8 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc, writeBatch, onSnapshot, query, where, getDoc, setDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { addDays, format } from "date-fns";
 
-type NewStudentData = Omit<Student, 'id' | 'avatar' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
-type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date }>;
+type NewStudentData = Omit<Student, 'id' | 'status' | 'grades' | 'dateOfBirth' | 'section'> & { dateOfBirth: Date };
+type UpdateStudentData = Partial<Omit<Student, 'id' | 'dateOfBirth'> & { dateOfBirth?: Date | string }>;
 type NewStaffData = Omit<Staff, 'avatar'>;
 type UpdateStaffData = Partial<Omit<Staff, 'id' | 'avatar'>>;
 type NewSubjectData = Omit<Subject, 'id'>;
@@ -563,11 +563,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
 
-  const addStudent = async (studentData: NewStudentData) => {
+  const addStudent = async (studentData: NewStudentData & { avatar?: string | null }) => {
+      const { avatar, ...restOfStudentData } = studentData;
       const newStudentPayload = {
-        ...studentData,
+        ...restOfStudentData,
         dateOfBirth: studentData.dateOfBirth.toISOString().split('T')[0],
-        avatar: `https://picsum.photos/seed/student${Date.now()}/100/100`,
+        avatar: avatar || `https://picsum.photos/seed/student${Date.now()}/100/100`,
         status: 'Active',
         section: ['A', 'B', 'C'][Math.floor(Math.random() * 3)],
         grades: {},
@@ -618,9 +619,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const updateStudent = async (id: string, studentData: UpdateStudentData) => {
     const studentDoc = doc(db, "students", id);
     const updatedData: { [key: string]: any } = { ...studentData };
-    if (studentData.dateOfBirth) {
+    if (studentData.dateOfBirth && studentData.dateOfBirth instanceof Date) {
         updatedData.dateOfBirth = studentData.dateOfBirth.toISOString().split('T')[0];
     }
+    // Remove file objects if they exist to avoid serialization issues with Firestore
+    delete updatedData.passportPhotoUrl;
+    delete updatedData.birthCertificateUrl;
+    
     await updateDoc(studentDoc, updatedData);
   };
 
@@ -1121,3 +1126,5 @@ export const useApp = () => {
   }
   return context;
 };
+
+    

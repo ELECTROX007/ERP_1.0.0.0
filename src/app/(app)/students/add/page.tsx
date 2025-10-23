@@ -22,6 +22,8 @@ import { useApp } from "@/context/app-context";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Textarea } from "@/components/ui/textarea";
 import { AutofillStudentForm } from "./autofill-student-form";
+import React, { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const addStudentSchema = z.object({
   // Student Details
@@ -34,8 +36,8 @@ const addStudentSchema = z.object({
   nationality: z.string().min(1, "Nationality is required."),
   
   // Identity
-  passportPhotoUrl: z.string().url().optional().or(z.literal('')),
-  birthCertificateUrl: z.string().url().optional().or(z.literal('')),
+  passportPhotoUrl: z.any().optional(),
+  birthCertificateUrl: z.any().optional(),
 
   // Medical Info
   bloodGroup: z.string().optional(),
@@ -77,6 +79,7 @@ export default function AddStudentPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { addStudent } = useApp();
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const form = useForm<AddStudentFormValues>({
     resolver: zodResolver(addStudentSchema),
@@ -113,7 +116,11 @@ export default function AddStudentPage() {
 
   async function onSubmit(values: AddStudentFormValues) {
     try {
-        await addStudent(values);
+        const payload = {
+          ...values,
+          avatar: avatarPreview, // Pass the data URL of the previewed avatar
+        };
+        await addStudent(payload as any);
         toast({
             title: "Student Added",
             description: `${values.firstName} ${values.lastName} has been successfully enrolled.`,
@@ -130,8 +137,6 @@ export default function AddStudentPage() {
   }
 
   const handleAutofill = (data: any) => {
-    const formData = { ...form.getValues() };
-    
     for (const key in data) {
       if (key === 'dateOfBirth' && data.dateOfBirth) {
         form.setValue(key, new Date(data.dateOfBirth));
@@ -148,6 +153,17 @@ export default function AddStudentPage() {
       title: "Form Autofilled",
       description: "The student details have been filled in. Please review and complete the form.",
     });
+  };
+  
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -183,19 +199,26 @@ export default function AddStudentPage() {
                         <AccordionContent className="p-2">
                             <FormDescription className="mb-4">Upload student's photo and birth certificate. File upload functionality is for demonstration.</FormDescription>
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                <FormField
-                                  control={form.control}
-                                  name="passportPhotoUrl"
-                                  render={({ field }) => (
-                                    <FormItem>
-                                      <FormLabel>Passport Photo</FormLabel>
-                                      <FormControl>
-                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
+                                <div className="flex items-center gap-4">
+                                  <Avatar className="h-20 w-20 border">
+                                    <AvatarImage src={avatarPreview || undefined} />
+                                    <AvatarFallback>Photo</AvatarFallback>
+                                  </Avatar>
+                                  <FormField
+                                    control={form.control}
+                                    name="passportPhotoUrl"
+                                    render={({ field }) => (
+                                      <FormItem className="flex-1">
+                                        <FormLabel>Passport Photo</FormLabel>
+                                        <FormControl>
+                                          <Input type="file" accept="image/*" onChange={handlePhotoUpload}/>
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+                                </div>
+
                                 <FormField
                                   control={form.control}
                                   name="birthCertificateUrl"
@@ -203,7 +226,7 @@ export default function AddStudentPage() {
                                     <FormItem>
                                       <FormLabel>Birth Certificate</FormLabel>
                                       <FormControl>
-                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                        <Input type="file" />
                                       </FormControl>
                                       <FormMessage />
                                     </FormItem>

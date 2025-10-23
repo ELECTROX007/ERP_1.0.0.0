@@ -46,8 +46,8 @@ const applicationSchema = z.object({
   nationality: z.string().min(1, "Nationality is required."),
 
   // Identity
-  passportPhotoUrl: z.string().optional(),
-  birthCertificateUrl: z.string().optional(),
+  passportPhotoUrl: z.any().optional(),
+  birthCertificateUrl: z.any().optional(),
   
   // Family Details
   fatherName: z.string().min(2, "Father's name is required."),
@@ -165,7 +165,7 @@ export default function ApplyPage() {
                                             <FormItem>
                                             <FormLabel>Passport Photo</FormLabel>
                                             <FormControl>
-                                                <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                                <Input type="file" accept="image/*" />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
@@ -178,7 +178,7 @@ export default function ApplyPage() {
                                             <FormItem>
                                             <FormLabel>Birth Certificate</FormLabel>
                                             <FormControl>
-                                                <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                                <Input type="file" />
                                             </FormControl>
                                             <FormMessage />
                                             </FormItem>
@@ -203,7 +203,7 @@ export default function ApplyPage() {
                                     <h4 className="font-medium mb-4">Mother's Details</h4>
                                     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                         <FormField control={form.control} name="motherName" render={({ field }) => ( <FormItem><FormLabel>Mother's Name</FormLabel><FormControl><Input placeholder="Anita Doe" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                        <FormField control={form.control} name="motherContact" render={({ field }) => ( <FormItem><FormLabel>Mother's Contact</FormLabel><FormControl><Input placeholder="876-543-2109" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                        <FormField control={form.control} name="motherContact" render={({ field }) => ( <FormItem><FormLabel>Mother's Contact</FormLabel><FormControl><Input placeholder="876-543-2109" {...field} /></FormControl><FormMessage /></FormMessage> )} />
                                         <FormField control={form.control} name="motherOccupation" render={({ field }) => ( <FormItem><FormLabel>Mother's Occupation</FormLabel><FormControl><Input placeholder="Doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                     </div>
                                     </div>

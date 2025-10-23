@@ -24,6 +24,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Student } from "@/lib/placeholder-data";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const editStudentSchema = z.object({
   // Student Details
@@ -37,8 +38,8 @@ const editStudentSchema = z.object({
   status: z.string().min(1, "Status is required."),
   
   // Identity
-  passportPhotoUrl: z.string().url().optional().or(z.literal('')),
-  birthCertificateUrl: z.string().url().optional().or(z.literal('')),
+  passportPhotoUrl: z.any().optional(),
+  birthCertificateUrl: z.any().optional(),
 
   // Medical Info
   bloodGroup: z.string().optional(),
@@ -83,6 +84,7 @@ export default function EditStudentPage() {
   const { toast } = useToast();
   const { students, updateStudent, loading: studentsLoading } = useApp();
   const [student, setStudent] = useState<Student | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const form = useForm<EditStudentFormValues>({
     resolver: zodResolver(editStudentSchema),
@@ -98,6 +100,7 @@ export default function EditStudentPage() {
           ...currentStudent,
           dateOfBirth: new Date(currentStudent.dateOfBirth),
         });
+        setAvatarPreview(currentStudent.avatar);
       }
     }
   }, [students, studentId, studentsLoading, form]);
@@ -106,7 +109,18 @@ export default function EditStudentPage() {
   async function onSubmit(values: EditStudentFormValues) {
     try {
         if (!studentId) return;
-        await updateStudent(studentId, values);
+        
+        const dataToUpdate: Partial<Student> & { avatar?: string } = {
+          ...values,
+          dateOfBirth: values.dateOfBirth.toISOString().split('T')[0]
+        };
+
+        if (avatarPreview && avatarPreview !== student?.avatar) {
+          dataToUpdate.avatar = avatarPreview;
+        }
+
+        await updateStudent(studentId, dataToUpdate);
+        
         toast({
             title: "Student Updated",
             description: `${values.firstName} ${values.lastName}'s details have been successfully updated.`,
@@ -121,6 +135,18 @@ export default function EditStudentPage() {
         })
     }
   }
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
 
    if (studentsLoading || !student) {
     return (
@@ -171,34 +197,40 @@ export default function EditStudentPage() {
                     <AccordionItem value="item-2">
                         <AccordionTrigger>Identity & Photos</AccordionTrigger>
                         <AccordionContent className="p-2">
-                            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                <FormField
-                                  control={form.control}
-                                  name="passportPhotoUrl"
-                                  render={({ field }) => (
-                                    <FormItem>
-                                      <FormLabel>Passport Photo</FormLabel>
-                                      <FormControl>
-                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
-                                <FormField
-                                  control={form.control}
-                                  name="birthCertificateUrl"
-                                  render={({ field }) => (
-                                    <FormItem>
-                                      <FormLabel>Birth Certificate</FormLabel>
-                                      <FormControl>
-                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
+                          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                            <div className="flex items-center gap-4">
+                              <Avatar className="h-20 w-20 border">
+                                <AvatarImage src={avatarPreview || undefined} />
+                                <AvatarFallback>Photo</AvatarFallback>
+                              </Avatar>
+                              <FormField
+                                control={form.control}
+                                name="passportPhotoUrl"
+                                render={({ field }) => (
+                                  <FormItem className="flex-1">
+                                    <FormLabel>Passport Photo</FormLabel>
+                                    <FormControl>
+                                      <Input type="file" accept="image/*" onChange={handlePhotoUpload} />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
                             </div>
+                            <FormField
+                              control={form.control}
+                              name="birthCertificateUrl"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Birth Certificate</FormLabel>
+                                  <FormControl>
+                                    <Input type="file" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          </div>
                         </AccordionContent>
                     </AccordionItem>
 
