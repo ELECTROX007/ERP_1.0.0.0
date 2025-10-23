@@ -181,10 +181,34 @@ export default function AddStudentPage() {
                     <AccordionItem value="item-2">
                         <AccordionTrigger>Identity & Photos</AccordionTrigger>
                         <AccordionContent className="p-2">
-                            <FormDescription className="mb-4">Provide links to hosted documents. Photo upload functionality is not yet implemented.</FormDescription>
+                            <FormDescription className="mb-4">Upload student's photo and birth certificate. File upload functionality is for demonstration.</FormDescription>
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                <FormField control={form.control} name="passportPhotoUrl" render={({ field }) => ( <FormItem><FormLabel>Passport Photo URL</FormLabel><FormControl><Input placeholder="https://example.com/photo.jpg" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                <FormField control={form.control} name="birthCertificateUrl" render={({ field }) => ( <FormItem><FormLabel>Birth Certificate URL</FormLabel><FormControl><Input placeholder="https://example.com/birth-cert.pdf" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                                <FormField
+                                  control={form.control}
+                                  name="passportPhotoUrl"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Passport Photo</FormLabel>
+                                      <FormControl>
+                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                <FormField
+                                  control={form.control}
+                                  name="birthCertificateUrl"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Birth Certificate</FormLabel>
+                                      <FormControl>
+                                        <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
                             </div>
                         </AccordionContent>
                     </AccordionItem>
@@ -282,3 +306,5 @@ export default function AddStudentPage() {
     </div>
   );
 }
+
+    

@@ -44,6 +44,10 @@ const applicationSchema = z.object({
   grade: z.coerce.number().min(1, "Grade is required.").max(12, "Grade must be between 1 and 12."),
   gender: z.string().min(1, "Gender is required."),
   nationality: z.string().min(1, "Nationality is required."),
+
+  // Identity
+  passportPhotoUrl: z.string().optional(),
+  birthCertificateUrl: z.string().optional(),
   
   // Family Details
   fatherName: z.string().min(2, "Father's name is required."),
@@ -149,6 +153,41 @@ export default function ApplyPage() {
                                 </AccordionContent>
                             </AccordionItem>
                             
+                             <AccordionItem value="item-identity">
+                                <AccordionTrigger>Documents</AccordionTrigger>
+                                <AccordionContent className="p-2">
+                                    <FormDescription className="mb-4">Upload student's photo and birth certificate. File upload functionality is for demonstration.</FormDescription>
+                                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                        <FormField
+                                        control={form.control}
+                                        name="passportPhotoUrl"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Passport Photo</FormLabel>
+                                            <FormControl>
+                                                <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                        />
+                                        <FormField
+                                        control={form.control}
+                                        name="birthCertificateUrl"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                            <FormLabel>Birth Certificate</FormLabel>
+                                            <FormControl>
+                                                <Input type="file" onChange={(e) => field.onChange(e.target.files?.[0]?.name)} />
+                                            </FormControl>
+                                            <FormMessage />
+                                            </FormItem>
+                                        )}
+                                        />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+
                             <AccordionItem value="item-2">
                                 <AccordionTrigger>Family Details</AccordionTrigger>
                                 <AccordionContent className="p-2 space-y-6">
@@ -223,3 +262,5 @@ export default function ApplyPage() {
     </div>
   );
 }
+
+    
