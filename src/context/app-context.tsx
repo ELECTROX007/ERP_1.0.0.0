@@ -618,13 +618,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const updateStudent = async (id: string, studentData: UpdateStudentData) => {
     const studentDoc = doc(db, "students", id);
-    const updatedData: { [key: string]: any } = { ...studentData };
+    const { passportPhotoUrl, birthCertificateUrl, ...restOfData } = studentData;
+    const updatedData: { [key: string]: any } = { ...restOfData };
+    
     if (studentData.dateOfBirth && studentData.dateOfBirth instanceof Date) {
         updatedData.dateOfBirth = studentData.dateOfBirth.toISOString().split('T')[0];
+    } else if (typeof studentData.dateOfBirth === 'string') {
+        updatedData.dateOfBirth = studentData.dateOfBirth;
     }
-    // Remove file objects if they exist to avoid serialization issues with Firestore
-    delete updatedData.passportPhotoUrl;
-    delete updatedData.birthCertificateUrl;
     
     await updateDoc(studentDoc, updatedData);
   };
@@ -1126,5 +1127,3 @@ export const useApp = () => {
   }
   return context;
 };
-
-    
