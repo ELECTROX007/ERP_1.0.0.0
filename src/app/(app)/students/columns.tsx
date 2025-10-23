@@ -144,9 +144,12 @@ const DataTableColumnHeader = ({
 
 export const columns: ColumnDef<Student>[] = [
   {
-    accessorKey: "id",
+    id: "admNo",
     header: "Adm No.",
-    cell: ({ row }) => <div className="truncate w-24">{row.getValue("id")}</div>,
+    cell: ({ row }) => {
+        const sequentialId = String(row.index + 1).padStart(3, '0');
+        return <div className="font-mono">STU{sequentialId}</div>
+    },
   },
   {
     accessorKey: "firstName",
