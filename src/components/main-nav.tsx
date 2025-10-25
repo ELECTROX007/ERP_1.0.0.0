@@ -94,20 +94,21 @@ const AdminNav = () => {
             <SidebarGroup>
                 <SidebarGroupLabel>Academic</SidebarGroupLabel>
                 {navItems.admin.academic.map((item) => {
-                    const isActive = activeModules.includes(item.href);
+                    const isModuleActive = activeModules.includes(item.href);
                     return (
                         <SidebarMenuItem key={item.label}>
-                            <SidebarMenuButton 
-                                asChild={isActive}
-                                isActive={pathname.startsWith(item.href)} 
-                                tooltip={{ children: item.label }} 
-                                disabled={!isActive}
-                                {...(!isActive && { href: undefined })}
+                            <SidebarMenuButton
+                                asChild={isModuleActive}
+                                isActive={pathname.startsWith(item.href)}
+                                tooltip={{ children: item.label }}
+                                disabled={!isModuleActive}
                             >
-                                {isActive ? (
+                                {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <div><item.icon /><span>{item.label}</span></div>
+                                    <>
+                                        <item.icon /><span>{item.label}</span>
+                                    </>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -118,20 +119,21 @@ const AdminNav = () => {
             <SidebarGroup>
                 <SidebarGroupLabel>Finance</SidebarGroupLabel>
                 {navItems.admin.finance.map((item) => {
-                    const isActive = activeModules.includes(item.href);
+                    const isModuleActive = activeModules.includes(item.href);
                     return (
                         <SidebarMenuItem key={item.label}>
-                            <SidebarMenuButton 
-                                asChild={isActive}
-                                isActive={pathname.startsWith(item.href)} 
-                                tooltip={{ children: item.label }} 
-                                disabled={!isActive}
-                                {...(!isActive && { href: undefined })}
+                           <SidebarMenuButton
+                                asChild={isModuleActive}
+                                isActive={pathname.startsWith(item.href)}
+                                tooltip={{ children: item.label }}
+                                disabled={!isModuleActive}
                             >
-                                {isActive ? (
+                                {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <div><item.icon /><span>{item.label}</span></div>
+                                    <>
+                                        <item.icon /><span>{item.label}</span>
+                                    </>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
