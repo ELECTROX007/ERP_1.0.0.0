@@ -106,7 +106,7 @@ const AdminNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <><item.icon /><span>{item.label}</span></>
+                                    <div><item.icon /><span>{item.label}</span></div>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -129,7 +129,7 @@ const AdminNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <><item.icon /><span>{item.label}</span></>
+                                    <div><item.icon /><span>{item.label}</span></div>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -168,7 +168,7 @@ const TeacherNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <><item.icon /><span>{item.label}</span></>
+                                    <div><item.icon /><span>{item.label}</span></div>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -181,7 +181,7 @@ const TeacherNav = () => {
                 {navItems.teacher.nonAcademic.map((item) => (
                     <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} disabled tooltip={{ children: item.label }}>
-                           <><item.icon /><span>{item.label}</span></>
+                           <div><item.icon /><span>{item.label}</span></div>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
