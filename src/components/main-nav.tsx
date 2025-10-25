@@ -142,13 +142,13 @@ const AdminNav = () => {
 
 const TeacherNav = () => {
     const pathname = usePathname();
-    const activeTeacherModules = ['/attendance', '/dashboard'];
+    const activeTeacherModules = ['/attendance'];
     return (
         <SidebarMenu>
             <SidebarGroup>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }} disabled>
-                        <Link href="/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
+                    <SidebarMenuButton isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }} disabled>
+                        <LayoutDashboard /><span>Dashboard</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarGroup>
@@ -168,7 +168,9 @@ const TeacherNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <div><item.icon /><span>{item.label}</span></div>
+                                    <>
+                                        <item.icon /><span>{item.label}</span>
+                                    </>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -180,8 +182,8 @@ const TeacherNav = () => {
                 <SidebarGroupLabel>Other Modules</SidebarGroupLabel>
                 {navItems.teacher.nonAcademic.map((item) => (
                     <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} disabled tooltip={{ children: item.label }}>
-                           <div><item.icon /><span>{item.label}</span></div>
+                        <SidebarMenuButton isActive={pathname.startsWith(item.href)} disabled tooltip={{ children: item.label }}>
+                           <item.icon /><span>{item.label}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
