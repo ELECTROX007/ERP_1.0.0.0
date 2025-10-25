@@ -3,12 +3,10 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  projectId: "studio-7376850351-7719a",
-  appId: "1:1070971818621:web:0fa24c6964786b3a47d714",
-  apiKey: "AIzaSyAIj5EvzWqFt0qcydBsq82Ittkc6wp6t2o",
-  authDomain: "studio-7376850351-7719a.firebaseapp.com",
-  measurementId: "",
-  messagingSenderId: "1070971818621"
+  projectId: process.env.NEXT_PUBLIC_PROJECT_ID,
+  appId: process.env.NEXT_PUBLIC_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_AUTH_DOMAIN,
 };
 
 // Initialize Firebase
