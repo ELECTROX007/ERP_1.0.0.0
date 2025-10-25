@@ -106,9 +106,7 @@ const AdminNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <>
-                                        <item.icon /><span>{item.label}</span>
-                                    </>
+                                    <><item.icon /><span>{item.label}</span></>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -131,9 +129,7 @@ const AdminNav = () => {
                                 {isModuleActive ? (
                                     <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                                 ) : (
-                                    <>
-                                        <item.icon /><span>{item.label}</span>
-                                    </>
+                                    <><item.icon /><span>{item.label}</span></>
                                 )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -146,11 +142,12 @@ const AdminNav = () => {
 
 const TeacherNav = () => {
     const pathname = usePathname();
+    const activeTeacherModules = ['/attendance', '/dashboard'];
     return (
         <SidebarMenu>
             <SidebarGroup>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }}>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }} disabled>
                         <Link href="/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -158,13 +155,25 @@ const TeacherNav = () => {
 
             <SidebarGroup>
                 <SidebarGroupLabel>Academic Modules</SidebarGroupLabel>
-                 {navItems.teacher.academic.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }}>
-                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                 {navItems.teacher.academic.map((item) => {
+                     const isModuleActive = activeTeacherModules.includes(item.href);
+                     return (
+                        <SidebarMenuItem key={item.href}>
+                            <SidebarMenuButton
+                                asChild={isModuleActive}
+                                isActive={pathname.startsWith(item.href)}
+                                tooltip={{ children: item.label }}
+                                disabled={!isModuleActive}
+                            >
+                                {isModuleActive ? (
+                                    <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                                ) : (
+                                    <><item.icon /><span>{item.label}</span></>
+                                )}
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                     )
+                 })}
             </SidebarGroup>
 
             <SidebarGroup>
@@ -172,7 +181,7 @@ const TeacherNav = () => {
                 {navItems.teacher.nonAcademic.map((item) => (
                     <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} disabled tooltip={{ children: item.label }}>
-                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                           <><item.icon /><span>{item.label}</span></>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
