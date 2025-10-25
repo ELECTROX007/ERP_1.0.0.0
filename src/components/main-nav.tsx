@@ -68,7 +68,7 @@ const navItems = {
 
 const AdminNav = () => {
     const pathname = usePathname();
-    const activeModules = ['/students', '/staff', '/communication', '/attendance', '/finance', '/dashboard'];
+    const activeModules = ['/students', '/staff', '/communication', '/attendance', '/dashboard'];
 
     return (
         <SidebarMenu>
