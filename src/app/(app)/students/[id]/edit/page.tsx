@@ -148,7 +148,7 @@ export default function EditStudentPage() {
   };
 
 
-   if (studentsLoading || !student) {
+   if (studentsLoading || !student || !form.formState.isDirty) {
     return (
       <div>
         <PageHeader
@@ -327,5 +327,3 @@ export default function EditStudentPage() {
     </div>
   );
 }
-
-    
