@@ -30,17 +30,17 @@ const navItems = {
         { href: '/assessments', label: 'Assessments', icon: FileClock },
         { href: '/library', label: 'Library', icon: Library },
         { href: '/grades', label: 'Grades', icon: BookOpenCheck },
-        { href: '#', label: 'Assignments', icon: ClipboardCheck },
-        { href: '#', label: 'Progress & Analytics', icon: LineChart },
-        { href: '#', label: 'Support & Development', icon: LifeBuoy },
+        { href: '/assignments', label: 'Assignments', icon: ClipboardCheck },
+        { href: '/progress-analytics', label: 'Progress & Analytics', icon: LineChart },
+        { href: '/support', label: 'Support & Development', icon: LifeBuoy },
       ],
       finance: [
         { href: '/finance', label: 'Fee Collection', icon: Receipt },
-        { href: '#', label: 'Expenses', icon: TrendingDown },
-        { href: '#', label: 'Discounts', icon: Percent },
-        { href: '#', label: 'Financial Reports', icon: CircleDollarSign },
-        { href: '#', label: 'Finance Settings', icon: Settings },
-        { href: '#', label: 'Audit & Archive', icon: ShieldCheck },
+        { href: '/expenses', label: 'Expenses', icon: TrendingDown },
+        { href: '/discounts', label: 'Discounts', icon: Percent },
+        { href: '/financial-reports', label: 'Financial Reports', icon: CircleDollarSign },
+        { href: '/finance-settings', label: 'Finance Settings', icon: Settings },
+        { href: '/audit-archive', label: 'Audit & Archive', icon: ShieldCheck },
       ],
   },
   teacher: {
@@ -68,7 +68,6 @@ const navItems = {
 
 const AdminNav = () => {
     const pathname = usePathname();
-    const activeModules = ['/students', '/staff', '/communication', '/attendance', '/dashboard'];
 
     return (
         <SidebarMenu>
@@ -93,48 +92,32 @@ const AdminNav = () => {
 
             <SidebarGroup>
                 <SidebarGroupLabel>Academic</SidebarGroupLabel>
-                {navItems.admin.academic.map((item) => {
-                    const isModuleActive = activeModules.includes(item.href);
-                    return (
-                        <SidebarMenuItem key={item.label}>
-                            <SidebarMenuButton
-                                asChild={isModuleActive}
-                                isActive={pathname.startsWith(item.href)}
-                                tooltip={{ children: item.label }}
-                                disabled={!isModuleActive}
-                            >
-                                {isModuleActive ? (
-                                    <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                ) : (
-                                    <div><item.icon /><span>{item.label}</span></div>
-                                )}
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    );
-                })}
+                {navItems.admin.academic.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname.startsWith(item.href)}
+                            tooltip={{ children: item.label }}
+                        >
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
             </SidebarGroup>
 
             <SidebarGroup>
                 <SidebarGroupLabel>Finance</SidebarGroupLabel>
-                {navItems.admin.finance.map((item) => {
-                    const isModuleActive = activeModules.includes(item.href);
-                    return (
-                        <SidebarMenuItem key={item.label}>
-                           <SidebarMenuButton
-                                asChild={isModuleActive}
-                                isActive={pathname.startsWith(item.href)}
-                                tooltip={{ children: item.label }}
-                                disabled={!isModuleActive}
-                            >
-                                {isModuleActive ? (
-                                    <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                ) : (
-                                    <div><item.icon /><span>{item.label}</span></div>
-                                )}
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    );
-                })}
+                {navItems.admin.finance.map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname.startsWith(item.href)}
+                            tooltip={{ children: item.label }}
+                        >
+                           <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
             </SidebarGroup>
         </SidebarMenu>
     )
@@ -142,48 +125,37 @@ const AdminNav = () => {
 
 const TeacherNav = () => {
     const pathname = usePathname();
-    const activeTeacherModules = ['/attendance'];
     return (
         <SidebarMenu>
             <SidebarGroup>
                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }} disabled>
-                        <LayoutDashboard /><span>Dashboard</span>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard')} tooltip={{ children: 'Dashboard' }}>
+                        <Link href="/dashboard"><LayoutDashboard /><span>Dashboard</span></Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarGroup>
 
             <SidebarGroup>
                 <SidebarGroupLabel>Academic Modules</SidebarGroupLabel>
-                 {navItems.teacher.academic.map((item) => {
-                     const isModuleActive = activeTeacherModules.includes(item.href);
-                     return (
-                        <SidebarMenuItem key={item.href}>
-                            <SidebarMenuButton
-                                asChild={isModuleActive}
-                                isActive={pathname.startsWith(item.href)}
-                                tooltip={{ children: item.label }}
-                                disabled={!isModuleActive}
-                            >
-                                {isModuleActive ? (
-                                    <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
-                                ) : (
-                                    <>
-                                        <item.icon /><span>{item.label}</span>
-                                    </>
-                                )}
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                     )
-                 })}
+                 {navItems.teacher.academic.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname.startsWith(item.href)}
+                            tooltip={{ children: item.label }}
+                        >
+                            <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                 ))}
             </SidebarGroup>
 
             <SidebarGroup>
                 <SidebarGroupLabel>Other Modules</SidebarGroupLabel>
                 {navItems.teacher.nonAcademic.map((item) => (
                     <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton isActive={pathname.startsWith(item.href)} disabled tooltip={{ children: item.label }}>
-                           <item.icon /><span>{item.label}</span>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={{ children: item.label }}>
+                           <Link href={item.href}><item.icon /><span>{item.label}</span></Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
