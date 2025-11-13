@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -35,10 +36,6 @@ const addStudentSchema = z.object({
   gender: z.string().min(1, "Gender is required."),
   nationality: z.string().min(1, "Nationality is required."),
   
-  // Identity
-  passportPhotoUrl: z.any().optional(),
-  birthCertificateUrl: z.any().optional(),
-
   // Medical Info
   bloodGroup: z.string().optional(),
   allergies: z.string().optional(),
@@ -90,8 +87,6 @@ export default function AddStudentPage() {
         grade: undefined,
         gender: "",
         nationality: "",
-        passportPhotoUrl: "",
-        birthCertificateUrl: "",
         bloodGroup: "",
         allergies: "",
         medicalConditions: "",
@@ -116,11 +111,10 @@ export default function AddStudentPage() {
 
   async function onSubmit(values: AddStudentFormValues) {
     try {
-        const payload = {
+        await addStudent({
           ...values,
-          avatar: avatarPreview, // Pass the data URL of the previewed avatar
-        };
-        await addStudent(payload as any);
+          avatar: avatarPreview,
+        } as any);
         toast({
             title: "Student Added",
             description: `${values.firstName} ${values.lastName} has been successfully enrolled.`,
@@ -147,6 +141,9 @@ export default function AddStudentPage() {
       } else if (data[key] !== undefined && data[key] !== null) {
         form.setValue(key as keyof AddStudentFormValues, data[key]);
       }
+    }
+    if (data.passportPhotoUrl) {
+      setAvatarPreview(data.passportPhotoUrl);
     }
 
     toast({
@@ -204,34 +201,22 @@ export default function AddStudentPage() {
                                     <AvatarImage src={avatarPreview || undefined} />
                                     <AvatarFallback>Photo</AvatarFallback>
                                   </Avatar>
-                                  <FormField
-                                    control={form.control}
-                                    name="passportPhotoUrl"
-                                    render={({ field }) => (
-                                      <FormItem className="flex-1">
-                                        <FormLabel>Passport Photo</FormLabel>
-                                        <FormControl>
-                                          <Input type="file" accept="image/*" onChange={handlePhotoUpload}/>
-                                        </FormControl>
-                                        <FormMessage />
-                                      </FormItem>
-                                    )}
-                                  />
+                                  <FormItem className="flex-1">
+                                    <FormLabel>Passport Photo</FormLabel>
+                                    <FormControl>
+                                      <Input type="file" accept="image/*" onChange={handlePhotoUpload}/>
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
                                 </div>
 
-                                <FormField
-                                  control={form.control}
-                                  name="birthCertificateUrl"
-                                  render={({ field }) => (
-                                    <FormItem>
-                                      <FormLabel>Birth Certificate</FormLabel>
-                                      <FormControl>
-                                        <Input type="file" />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
-                                />
+                                <FormItem>
+                                  <FormLabel>Birth Certificate</FormLabel>
+                                  <FormControl>
+                                    <Input type="file" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
                             </div>
                         </AccordionContent>
                     </AccordionItem>
