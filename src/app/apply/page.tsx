@@ -203,7 +203,7 @@ export default function ApplyPage() {
                                     <h4 className="font-medium mb-4">Mother's Details</h4>
                                     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                         <FormField control={form.control} name="motherName" render={({ field }) => ( <FormItem><FormLabel>Mother's Name</FormLabel><FormControl><Input placeholder="Anita Doe" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                                        <FormField control={form.control} name="motherContact" render={({ field }) => ( <FormItem><FormLabel>Mother's Contact</FormLabel><FormControl><Input placeholder="876-543-2109" {...field} /></FormControl><FormMessage /></FormMessage> )} />
+                                        <FormField control={form.control} name="motherContact" render={({ field }) => ( <FormItem><FormLabel>Mother's Contact</FormLabel><FormControl><Input placeholder="876-543-2109" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                         <FormField control={form.control} name="motherOccupation" render={({ field }) => ( <FormItem><FormLabel>Mother's Occupation</FormLabel><FormControl><Input placeholder="Doctor" {...field} /></FormControl><FormMessage /></FormItem> )} />
                                     </div>
                                     </div>
