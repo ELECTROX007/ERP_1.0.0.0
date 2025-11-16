@@ -30,23 +30,6 @@ const attendance = [
 export function OperationsSafety() {
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Live GPS Tracking Map</CardTitle>
-          <CardDescription>Real-time monitoring of all school vehicles.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="relative h-96 w-full rounded-lg bg-muted flex items-center justify-center">
-            <Image src="https://picsum.photos/seed/map/1200/400" alt="Map of bus routes" layout="fill" objectFit="cover" className="rounded-lg" />
-            <div className="absolute inset-0 bg-black/20 rounded-lg"></div>
-            <div className="absolute flex items-center justify-center flex-col text-white">
-                <Map className="h-12 w-12 mb-2" />
-                <p className="font-semibold text-lg">Live Map View</p>
-                <p>Real-time vehicle positions would be shown here.</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
