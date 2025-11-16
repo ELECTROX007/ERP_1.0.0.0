@@ -11,7 +11,7 @@ import {
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase, FolderKanban, BookCopy, FileClock, ClipboardCheck, Library, LineChart, LifeBuoy, CircleDollarSign, Receipt, TrendingDown, Percent, Settings, ShieldCheck, MessageSquare, Bell } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpenCheck, Calendar, GraduationCap, Briefcase, FolderKanban, BookCopy, FileClock, ClipboardCheck, Library, LineChart, LifeBuoy, CircleDollarSign, Receipt, TrendingDown, Percent, Settings, ShieldCheck, MessageSquare, Bell, Home, Archive } from 'lucide-react';
 
 type Role = 'admin' | 'teacher' | 'student';
 
@@ -21,6 +21,9 @@ const navItems = {
         { href: '/students', label: 'Student Management', icon: Users },
         { href: '/staff', label: 'Staff Management', icon: Briefcase },
         { href: '/communication', label: 'Access Control', icon: ShieldCheck },
+        { href: '/hostel', label: 'Hostel Management', icon: Home },
+        { href: '/transport', label: 'Transport Management', icon: Users },
+        { href: '/inventory', label: 'Inventory & Assets', icon: Archive },
       ],
       academic: [
         { href: '/curriculum', label: 'Curriculum', icon: FolderKanban },
