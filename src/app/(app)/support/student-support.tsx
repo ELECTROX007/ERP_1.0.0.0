@@ -43,7 +43,7 @@ export function StudentSupport() {
               <CardDescription>
                 Automatically flag students based on performance, attendance,
                 and engagement data.
-              </cardDescription>
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">14 Students Identified</p>
@@ -61,7 +61,7 @@ export function StudentSupport() {
               <CardDescription>
                 Create and manage customized learning plans for identified
                 students.
-              </cardDescription>
+              </CardDescription>
             </CardHeader>
             <CardContent className="h-20">
                 {/* Content can go here if needed */}
@@ -78,7 +78,7 @@ export function StudentSupport() {
               </CardTitle>
               <CardDescription>
                 Schedule remedial sessions without timetable conflicts.
-              </cardDescription>
+              </CardDescription>
             </CardHeader>
              <CardContent className="h-20">
                 {/* Content can go here if needed */}
