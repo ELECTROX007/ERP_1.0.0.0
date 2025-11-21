@@ -99,14 +99,6 @@ declare module 'lucide-react' {
     export const MessageSquare: LucideIcon;
     export const ShieldAlert: LucideIcon;
     export const Languages: LucideIcon;
-    export const CheckCheck: LucideIcon;
-    export const Phone: LucideIcon;
-    export const Video: LucideIcon;
-    export const Paperclip: LucideIcon;
-    export const Archive: LucideIcon;
-    export const Home: LucideIcon;
-    export const Bus: LucideIcon;
-    export const RotateCcw: LucideIcon;
-    export const Eye: LucideIcon;
+    export const History: LucideIcon;
     // Add other icons as needed...
 }

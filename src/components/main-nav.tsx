@@ -20,7 +20,6 @@ const navItems = {
       administration: [
         { href: '/students', label: 'Student Management', icon: Users },
         { href: '/staff', label: 'Staff Management', icon: Briefcase },
-        { href: '/communication/access-control', label: 'Access Control', icon: ShieldCheck },
         { href: '/hostel', label: 'Hostel Management', icon: Home },
         { href: '/transport', label: 'Transport Management', icon: Bus },
         { href: '/inventory', label: 'Inventory & Assets', icon: Archive },
@@ -33,7 +32,6 @@ const navItems = {
         { href: '/assessments', label: 'Assessments', icon: FileClock },
         { href: '/library', label: 'Library', icon: Library },
         { href: '/grades', label: 'Grades', icon: BookOpenCheck },
-        { href: '/assignments', label: 'Assignments', icon: ClipboardCheck },
         { href: '/progress-analytics', label: 'Progress & Analytics', icon: LineChart },
         { href: '/support', label: 'Support & Development', icon: LifeBuoy },
       ],
@@ -41,13 +39,10 @@ const navItems = {
         { href: '/expenses', label: 'Expense Management', icon: TrendingDown },
         { href: '/finance', label: 'Fee Collection', icon: Receipt },
         { href: '/financial-reports', label: 'Financial Reports', icon: CircleDollarSign },
-        { href: '/finance-settings', label: 'Finance Settings', icon: Settings },
         { href: '/audit-archive', label: 'Audit & Archive', icon: ShieldCheck },
       ],
       communication: [
-        { href: '/communication/notifications', label: 'Notifications', icon: Bell },
-        { href: '/communication/events', label: 'Events', icon: Calendar },
-        { href: '/communication/messaging', label: 'Messaging', icon: MessageSquare },
+        { href: '/communication', label: 'Communication', icon: Bell },
       ]
   },
   teacher: {
@@ -63,7 +58,7 @@ const navItems = {
       ],
       nonAcademic: [
         { href: '/students', label: 'Student Information', icon: Users },
-        { href: '/communication/messaging', label: 'Communication', icon: MessageSquare },
+        { href: '/communication', label: 'Communication', icon: MessageSquare },
       ]
   },
   student: [

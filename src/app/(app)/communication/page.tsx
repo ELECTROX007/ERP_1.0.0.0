@@ -11,25 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-function NotificationsTab() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Notifications</CardTitle>
-        <CardDescription>
-          Send announcements, alerts, and updates to different user groups.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <p className="text-muted-foreground">Notification creation and management UI will be here.</p>
-          <Button className="mt-4">Create New Notification</Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+import { NotificationsTab } from "./notifications-tab";
+import { ShieldAlert } from "lucide-react";
 
 function EventsTab() {
   return (
@@ -74,10 +57,12 @@ export default function CommunicationPage() {
       <PageHeader
         title="Communication Center"
         description="Manage all school-wide communication, from alerts to direct messaging."
-      />
+      >
+        <Button variant="destructive"><ShieldAlert className="mr-2 h-4 w-4" /> Emergency Broadcast</Button>
+      </PageHeader>
       <Tabs defaultValue="notifications">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications & Alerts</TabsTrigger>
           <TabsTrigger value="events">Events</TabsTrigger>
           <TabsTrigger value="messaging">Messaging</TabsTrigger>
         </TabsList>
