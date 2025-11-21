@@ -14,24 +14,8 @@ import { Button } from "@/components/ui/button";
 import { NotificationsTab } from "./notifications-tab";
 import { ShieldAlert } from "lucide-react";
 import { EventsTab } from "./events-tab";
+import { MessagingTab } from "./messaging-tab";
 
-function MessagingTab() {
-    return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Messaging</CardTitle>
-        <CardDescription>
-          Engage in direct, secure one-on-one or group conversations.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <p className="text-muted-foreground">A chat interface for messaging will be implemented here.</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function CommunicationPage() {
   return (
