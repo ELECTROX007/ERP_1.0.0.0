@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Badge } from "@/components/ui/badge";
@@ -5,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Send, Download, BarChart } from "lucide-react";
-import { ResponsiveContainer, Bar, XAxis, YAxis, Tooltip } from "recharts";
+import { Send, Download, BarChart as BarChartIcon } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
 
 const balanceData = [
   { student: 'Priya Sharma', parent: 'Rohan Sharma', contact: '9876543210', amountDue: 5000, overdueDays: 15 },
