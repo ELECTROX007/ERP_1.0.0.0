@@ -13,25 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { NotificationsTab } from "./notifications-tab";
 import { ShieldAlert } from "lucide-react";
-
-function EventsTab() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Events</CardTitle>
-        <CardDescription>
-          Manage the school's calendar of events, holidays, and activities.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <p className="text-muted-foreground">Event calendar and management UI will be here.</p>
-           <Button className="mt-4">Create New Event</Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+import { EventsTab } from "./events-tab";
 
 function MessagingTab() {
     return (
