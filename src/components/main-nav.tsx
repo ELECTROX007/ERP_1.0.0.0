@@ -38,9 +38,8 @@ const navItems = {
         { href: '/support', label: 'Support & Development', icon: LifeBuoy },
       ],
       finance: [
+        { href: '/expenses', label: 'Expense Management', icon: TrendingDown },
         { href: '/finance', label: 'Fee Collection', icon: Receipt },
-        { href: '/expenses', label: 'Expenses', icon: TrendingDown },
-        { href: '/discounts', label: 'Discounts', icon: Percent },
         { href: '/financial-reports', label: 'Financial Reports', icon: CircleDollarSign },
         { href: '/finance-settings', label: 'Finance Settings', icon: Settings },
         { href: '/audit-archive', label: 'Audit & Archive', icon: ShieldCheck },
