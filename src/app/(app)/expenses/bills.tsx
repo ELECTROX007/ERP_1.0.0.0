@@ -14,10 +14,11 @@ import { initialBills } from '@/lib/placeholder-data';
 import { RecordBillDialog } from './record-bill-dialog';
 
 export function Bills() {
-  const [bills, setBills] = useState(initialBills);
+  const [bills, setBills] = useState(initialBills || []);
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredBills = useMemo(() => {
+    if (!bills) return [];
     return bills.filter(bill => 
       bill.vendor.toLowerCase().includes(searchQuery.toLowerCase()) ||
       bill.billNumber.toLowerCase().includes(searchQuery.toLowerCase())
